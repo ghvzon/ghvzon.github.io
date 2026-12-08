@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>聲波沙畫實驗室</title>
+<meta name="claude:search" content="聲波沙畫互動實驗頁。振動板和頻率滑桿、共振圖案按鈕排在同一個畫面裡，拖動頻率時沙粒會在方形板上跳動，排成克拉尼圖形，也能播放對應頻率的聲音、自動掃頻，或用自己的聲音（錄音檔，獨立開啟時可用麥克風）讓沙子跟著音高排圖案。深色金屬板配金色沙粒，往下捲有原理說明。又稱 Chladni figures、cymatics、聲音可視化。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
+<style>
+/* 版面：第一屏就是整個實驗台（板子在上、操作在下，剛好一個螢幕高）；原理說明在第二屏。寬螢幕改成左板右控。冷灰實驗桌、黃銅強調色，板子永遠是黑鋼板。 */
+:root{--bg:#e8ecf0;--surface:#f6f8fa;--ink:#16202b;--muted:#566473;--line:#c8d0d9;--accent:#95590c;--on-accent:#fff;--good:#1f7a4d;
+  --plate:#12171d;--display:"Noto Serif TC","Songti TC",serif;--body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0c1116;--surface:#151c24;--ink:#e7ecf1;--muted:#93a1b0;--line:#2a3541;--accent:#e2b05a;--on-accent:#1b1305;--good:#5fd39a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0c1116;--surface:#151c24;--ink:#e7ecf1;--muted:#93a1b0;--line:#2a3541;--accent:#e2b05a;--on-accent:#1b1305;--good:#5fd39a}
+*{box-sizing:border-box}
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 var(--body)}
+h1,h2{text-wrap:balance;margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.screen{height:100%;min-height:430px;max-width:1100px;margin:0 auto;padding:10px 16px 12px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bar h1{font:900 19px/1.3 var(--display);letter-spacing:.03em}
+.more{border:0;background:none;padding:4px 0 4px 8px;font-size:13px;font-weight:500;color:var(--accent);cursor:pointer;white-space:nowrap}
+.stage{container-type:size;display:grid;place-items:center;min-height:0;min-width:0;padding:6px}
+.plate{position:relative;width:min(100cqw,100cqh);aspect-ratio:1;background:var(--plate);border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px #000,0 0 0 6px #2b333d,0 6px 18px rgba(0,0,0,.25)}
+.plate canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+.plate::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:#5b6672;box-shadow:inset 0 0 0 2px #2b333d;pointer-events:none}
+</style>
+<main class="screen" id="lab">
+  <header class="bar">
+    <h1>聲波沙畫實驗室</h1>
+    <button class="more" id="more" type="button">原理說明 ↓</button>
+  </header>
+  <div class="stage" id="stage"><div class="plate" id="box"><canvas id="plate" role="img" aria-label="沙粒在振動板上排出的圖案"></canvas></div></div>
+
+<style>
+.ctl{display:grid;gap:8px;min-width:0}
+.read{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
+.hz{font:600 30px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em;min-width:4.6ch}
+.hz small{font-size:13px;font-weight:500;color:var(--muted);margin-left:3px}
+.read canvas{width:100%;height:34px;display:block}
+.state{display:grid;gap:2px;justify-items:end;font-size:11px;line-height:1.3;color:var(--muted);white-space:nowrap}
+.pill{font-size:12px;font-weight:700;padding:1px 9px;border-radius:999px;border:1.5px solid var(--line);color:var(--muted)}
+.pill[data-s="near"]{border-color:var(--accent);color:var(--accent)}
+.pill[data-s="on"]{border-color:var(--good);background:var(--good);color:var(--surface)}
+.meter{display:block;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.meter b{display:block;height:100%;width:0;background:var(--accent);border-radius:3px}
+.freq{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:6px;align-items:end}
+.track{display:grid;min-width:0}
+.ticks{position:relative;height:8px;margin:0 11px}
+.ticks s{position:absolute;bottom:0;width:2px;margin-left:-1px;height:7px;background:var(--muted);opacity:.55;border-radius:1px}
+.track input{width:100%;height:32px;margin:0;accent-color:var(--accent)}
+.btns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.btns .btn{font-size:13px}
+@media (max-width:345px){.btns .btn{font-size:11.5px}}
+.btn{min-height:42px;padding:4px 2px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);font-weight:500;font-size:14px;cursor:pointer;line-height:1.2;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn[aria-pressed="true"],.btn.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+.btn:disabled{opacity:.5;cursor:default}
+.chips{display:flex;gap:6px;overflow-x:auto;min-width:0;padding:3px;margin:-3px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 50px;display:grid;gap:2px;justify-items:center;padding:4px 2px 3px;border-radius:7px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font:500 11px/1.2 var(--mono);font-variant-numeric:tabular-nums}
+.chip canvas{width:38px;height:38px;border-radius:3px;display:block;background:var(--plate)}
+.chip[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.voice{display:grid;gap:6px;min-width:0}
+.voice p{margin:0;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.vbtns{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.vbtns .btn{min-height:40px}
+.pick{display:grid;place-items:center;text-align:center;position:relative}
+.pick:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+@media (min-width:880px) and (min-height:520px){
+  .screen{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto minmax(0,1fr);column-gap:28px;padding:16px 24px 20px}
+  .bar{grid-column:1/-1}
+  .ctl{align-self:center;gap:14px}
+  .hz{font-size:40px}
+  .chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}
+  .chip{flex:none}
+  .chip canvas{width:100%;height:auto;max-width:54px;aspect-ratio:1}
+}
+</style>
+  <section class="ctl" aria-label="操作">
+    <div class="read">
+      <div class="hz"><span id="hz">687</span><small>Hz</small></div>
+      <canvas id="wave" aria-hidden="true"></canvas>
+      <div class="state"><span class="pill" id="pill" data-s="on">共振中</span><span id="mode">圖案 2×3 正</span></div>
+    </div>
+    <span class="meter" role="img" aria-label="共振強度"><b id="meter"></b></span>
+    <div class="freq">
+      <button class="btn" id="prev" type="button" aria-label="上一個共振頻率">◀</button>
+      <div class="track">
+        <div class="ticks" id="ticks" aria-hidden="true"></div>
+        <input id="freq" type="range" min="180" max="2450" step="1" value="687" aria-label="頻率（赫茲）">
+      </div>
+      <button class="btn" id="next" type="button" aria-label="下一個共振頻率">▶</button>
+    </div>
+    <div class="btns">
+      <button class="btn main" id="sound" type="button" aria-pressed="false">播放聲音</button>
+      <button class="btn" id="sweep" type="button" aria-pressed="false">自動掃頻</button>
+      <button class="btn" id="voice" type="button" aria-pressed="false">我的聲音</button>
+      <button class="btn" id="pause" type="button" aria-pressed="false">暫停振動</button>
+      <button class="btn" id="sand" type="button">重新撒沙</button>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="25 種共振圖案"></div>
+    <div class="voice" id="vpanel" hidden>
+      <p id="vmsg"></p>
+      <div class="vbtns">
+        <label class="btn pick" id="pick"><input class="sr" type="file" id="vfile" accept="audio/*"><span id="pickT">錄音／選音檔</span></label>
+        <button class="btn main" id="vplay" type="button" hidden>播放錄音</button>
+        <button class="btn" id="vexit" type="button">返回圖案</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<style>
+.learn{max-width:1100px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:16px}
+.lede{margin:0;color:var(--muted);max-width:36em}
+.cols{display:grid;gap:16px}
+@media (min-width:880px){.learn{padding:28px 24px 56px}.cols{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:12px}
+.panel h2{font:700 17px/1.4 var(--body)}
+.panel ol,.panel ul{margin:0;padding-left:1.3em;display:grid;gap:8px}
+.fine{margin:0;font-size:13px;color:var(--muted);max-width:60em}
+</style>
+<div class="learn" id="learn">
+  <p class="lede">換一個頻率，板子的振動方式就跟著變。沙粒會被彈離振動的地方，停在不動的線上，排成圖案。</p>
+  <div class="cols">
+    <section class="panel">
+      <h2>為什麼沙子會排隊？</h2>
+      <ol>
+        <li><b>聲音讓板子振動。</b>聲波一下一下地推著金屬板，板子跟著上下抖動。</li>
+        <li><b>板子不是每個地方都在動。</b>頻率剛好對上時會發生共振，板子上出現固定的振動形狀：有些地方跳得很大，叫做<b>波腹</b>；有些線條幾乎不動，叫做<b>節線</b>。</li>
+        <li><b>沙子逃到不動的地方。</b>波腹會把沙粒彈開，沙粒一路跳，最後停在節線上。你看到的圖案，就是節線的形狀。</li>
+      </ol>
+    </section>
+    <section class="panel">
+      <h2>動手試試看</h2>
+      <ul>
+        <li>把頻率慢慢拉高，線條變多還是變少？</li>
+        <li>哪些頻率下沙子跳得最快？那就是共振頻率。</li>
+        <li>停在兩個刻度中間，沙子還跳得動嗎？</li>
+        <li>打開聲音，聽聽看每個圖案是什麼音高。</li>
+      </ul>
+    </section>
+    <section class="panel">
+      <h2>操作小提醒</h2>
+      <ul>
+        <li>滑桿上方的刻度是會共振的頻率，◀ ▶ 可以直接跳過去。</li>
+        <li>數字下方的橫條是共振強度，越長沙子跳得越兇。</li>
+        <li>點一下板子，可以在那裡撒一把沙。</li>
+        <li>「我的聲音」會讓沙子跟著你的音高排圖案，越大聲跳得越兇；低於 180 Hz 的聲音會先升高八度。在 Claude 裡要先錄音或選音檔；把這頁放到自己的 https 網址單獨開啟，就能直接用麥克風。</li>
+        <li id="soundNote">聲音較尖，請先把音量調小。手機沒聲音時，請關掉靜音模式。</li>
+      </ul>
+    </section>
+  </div>
+  <p class="fine">這種圖案由德國物理學家克拉尼（Ernst Chladni）在 1787 年發表，所以叫克拉尼圖形。本頁用簡化的方形板數學模型計算，頻率數字只是示意；真實金屬板的共振頻率會隨材質、厚度和固定方式而不同。</p>
+</div>
+
+<script>
+(function(){
+"use strict";
+var PI=Math.PI,FMIN=180,FMAX=2450,N=22000,KICK=0.02,JIT=0.0009;
+var $=function(id){return document.getElementById(id)};
+var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+
+/* 共振模態：方形板 cos(nπx)cos(mπy) ± cos(mπx)cos(nπy) */
+var MODES=[];
+for(var n=1;n<=5;n++)for(var m=n;m<=5;m++){
+  var f0=120+45*(n*n+m*m);
+  if(n===m)MODES.push({n:n,m:m,s:1,f:Math.round(f0)});
+  else{MODES.push({n:n,m:m,s:1,f:Math.round(f0*0.975)});MODES.push({n:n,m:m,s:-1,f:Math.round(f0*1.025)});}
+}
+MODES.sort(function(a,b){return a.f-b.f});
+MODES.forEach(function(o){o.np=o.n*PI;o.mp=o.m*PI;o.w=0;o.wg=0});
+function phi(o,x,y){return Math.cos(o.np*x)*Math.cos(o.mp*y)+o.s*Math.cos(o.mp*x)*Math.cos(o.np*y)}
+
+var freq=687,active=[],wmax=1,top=MODES[0],drive=1,gam=0.01,voiceOn=false;
+var px=new Float32Array(N),py=new Float32Array(N);
+function scatterAll(){for(var i=0;i<N;i++){px[i]=Math.random();py[i]=Math.random()}}
+
+function step(){
+  var L=active.length;
+  for(var i=0;i<N;i++){
+    var x=px[i],y=py[i],u=0;
+    for(var k=0;k<L;k++){var a=active[k];u+=a.wg*(Math.cos(a.np*x)*Math.cos(a.mp*y)+a.s*Math.cos(a.mp*x)*Math.cos(a.np*y))}
+    var st=((u<0?-u:u)*KICK+JIT)*drive;
+    x+=(Math.random()*2-1)*st;y+=(Math.random()*2-1)*st;
+    if(x<0)x=-x;else if(x>1)x=2-x;
+    if(y<0)y=-y;else if(y>1)y=2-y;
+    px[i]=x;py[i]=y;
+  }
+}
+
+/* 板子繪製 */
+var stage=$("stage"),box=$("box"),plate=$("plate"),pc=plate.getContext("2d"),S=0,img,buf32,cnt,big=false;
+var hasCq=window.CSS&&CSS.supports&&CSS.supports("width","1cqw");
+function rgba(r,g,b){return (255<<24|b<<16|g<<8|r)>>>0}
+var PLATE=rgba(18,23,29),LUT=[PLATE,rgba(150,121,70),rgba(196,160,96),rgba(226,192,124),rgba(244,218,160),rgba(255,236,196),rgba(255,246,224)];
+function sizePlate(){
+  if(!hasCq){var side=Math.max(120,Math.floor(Math.min(stage.clientWidth,stage.clientHeight))-12);box.style.width=side+"px"}
+  var w=plate.clientWidth||320,d=Math.min(window.devicePixelRatio||1,3);
+  var s=Math.max(240,Math.min(Math.round(w*d),640));
+  if(s===S)return;
+  S=s;plate.width=plate.height=S;big=S>430;
+  img=pc.createImageData(S,S);buf32=new Uint32Array(img.data.buffer);cnt=new Uint8Array(S*S);
+}
+function render(){
+  cnt.fill(0);buf32.fill(PLATE);
+  var top6=LUT.length-1,S1=S-1;
+  for(var i=0;i<N;i++){
+    var ix=(px[i]*S)|0,iy=(py[i]*S)|0;if(ix>S1)ix=S1;if(iy>S1)iy=S1;
+    var id=iy*S+ix,c=cnt[id];if(c<top6)cnt[id]=++c;buf32[id]=LUT[c];
+    if(big&&ix<S1&&iy<S1){
+      var j=id+1;c=cnt[j];if(c<top6)cnt[j]=++c;buf32[j]=LUT[c];
+      j=id+S;c=cnt[j];if(c<top6)cnt[j]=++c;buf32[j]=LUT[c];
+      j=id+S+1;c=cnt[j];if(c<top6)cnt[j]=++c;buf32[j]=LUT[c];
+    }
+  }
+  pc.putImageData(img,0,0);
+}
+
+/* 聲波波形 */
+var wave=$("wave"),wc=wave.getContext("2d"),waveCol="#95590c",phase=0;
+function readColors(){var cs=getComputedStyle(document.documentElement);waveCol=cs.getPropertyValue("--accent").trim()||waveCol}
+function sizeWave(){var d=Math.min(window.devicePixelRatio||1,3);wave.width=Math.max(40,Math.round((wave.clientWidth||120)*d));wave.height=Math.round((wave.clientHeight||34)*d)}
+function drawWave(){
+  var W=wave.width,H=wave.height,d=Math.min(window.devicePixelRatio||1,3),cyc=freq/90*(W/(360*d));
+  wc.clearRect(0,0,W,H);
+  wc.strokeStyle=waveCol;wc.lineWidth=1.75*d;wc.lineJoin="round";wc.beginPath();
+  if(voiceOn){
+    if(!voiceLive()){wc.moveTo(0,H/2);wc.lineTo(W,H/2);wc.stroke();return}
+    var s0=0,pk=0.04,span=900,i;
+    for(i=1;i<1000;i++)if(tbuf[i-1]<0&&tbuf[i]>=0){s0=i;break}
+    for(i=s0;i<s0+span;i++){var av=tbuf[i]<0?-tbuf[i]:tbuf[i];if(av>pk)pk=av}
+    for(i=0;i<span;i+=2){var vx=i/span*W,vy=H/2-tbuf[s0+i]/pk*H*0.42;if(i)wc.lineTo(vx,vy);else wc.moveTo(vx,vy)}
+    wc.stroke();return;
+  }
+  for(var x=0;x<=W;x+=1){var y=H/2-Math.sin(x/W*cyc*2*PI-phase)*H*0.38;if(x)wc.lineTo(x,y);else wc.moveTo(x,y)}
+  wc.stroke();
+}
+
+/* 聲音 */
+var actx=null,osc=null,gn=null,soundOn=false,soundDead=false;
+function ensureCtx(){
+  if(!actx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error("no audio");actx=new AC()}
+  if(actx.state==="suspended")actx.resume();
+  return actx;
+}
+function vol(){return 0.13*Math.sqrt(Math.min(1,600/freq))}
+function setSound(on){
+  var b=$("sound");
+  try{
+    if(on&&!osc){
+      ensureCtx();osc=actx.createOscillator();gn=actx.createGain();
+      osc.type="sine";osc.frequency.value=freq;gn.gain.value=0;osc.connect(gn);gn.connect(actx.destination);osc.start();
+    }
+    if(on)ensureCtx();
+    if(gn)gn.gain.setTargetAtTime(on?vol():0,actx.currentTime,0.04);
+    soundOn=on;
+  }catch(e){
+    soundOn=false;soundDead=true;b.disabled=true;b.textContent="無法播放";b.setAttribute("aria-pressed","false");
+    $("soundNote").textContent="這個瀏覽器沒辦法播放聲音，圖案仍然可以照常操作。";return;
+  }
+  b.setAttribute("aria-pressed",soundOn);b.textContent=soundOn?"關閉聲音":"播放聲音";
+}
+
+/* 頻率 → 各模態的共振權重 */
+var slider=$("freq"),chipsEl=$("chips"),chipEls=[],lastChip=-1;
+function setFreq(f,fromSlider){
+  freq=Math.max(FMIN,Math.min(FMAX,f));
+  MODES.forEach(function(o){var d=(freq-o.f)/(gam*o.f),q=1+d*d;o.w=1/(q*q)});
+  var sorted=MODES.slice().sort(function(a,b){return b.w-a.w});
+  top=sorted[0];wmax=top.w;
+  active=sorted.filter(function(o,i){return i<2||(i<4&&o.w>0.004)});
+  var g=wmax<0.15?0.15/wmax:1;
+  active.forEach(function(o){o.wg=o.w*g});
+  var r=Math.round(freq);
+  if(!fromSlider)slider.value=r;
+  $("hz").textContent=r;
+  if(voiceOn)return;
+  $("meter").style.width=Math.round(wmax*100)+"%";
+  var pill=$("pill"),s=wmax>0.6?"on":wmax>0.12?"near":"off";
+  pill.dataset.s=s;pill.textContent=s==="on"?"共振中":s==="near"?"接近共振":"還沒共振";
+  $("mode").textContent=(s==="off"?"最近 ":"圖案 ")+top.n+"×"+top.m+(top.n===top.m?"":top.s>0?" 正":" 反");
+  var ti=MODES.indexOf(top),on=wmax>0.6;
+  chipEls.forEach(function(el,i){el.setAttribute("aria-pressed",on&&i===ti)});
+  if(ti!==lastChip&&chipEls[ti]){
+    lastChip=ti;
+    if(chipsEl.scrollWidth>chipsEl.clientWidth+4){
+      var el=chipEls[ti];chipsEl.scrollTo({left:el.offsetLeft-chipsEl.offsetLeft-(chipsEl.clientWidth-el.offsetWidth)/2,behavior:reduce?"auto":"smooth"});
+    }
+  }
+  if(actx&&osc){osc.frequency.setTargetAtTime(freq,actx.currentTime,0.03);if(soundOn)gn.gain.setTargetAtTime(vol(),actx.currentTime,0.05)}
+}
+
+/* 刻度與圖案按鈕 */
+(function(){
+  var ticks=$("ticks");
+  MODES.forEach(function(o){
+    var t=document.createElement("s");t.style.left=((o.f-FMIN)/(FMAX-FMIN)*100)+"%";ticks.appendChild(t);
+    var b=document.createElement("button");b.type="button";b.className="chip";b.setAttribute("aria-pressed","false");
+    b.setAttribute("aria-label","圖案 "+o.n+"×"+o.m+"，"+o.f+" 赫茲");
+    var c=document.createElement("canvas"),T=76;c.width=c.height=T;
+    var x=c.getContext("2d"),im=x.createImageData(T,T),d=new Uint32Array(im.data.buffer);
+    for(var j=0;j<T;j++)for(var i=0;i<T;i++){var v=Math.abs(phi(o,(i+.5)/T,(j+.5)/T));d[j*T+i]=v<0.2?LUT[4]:PLATE}
+    x.putImageData(im,0,0);
+    b.appendChild(c);b.appendChild(document.createTextNode(o.f));
+    b.addEventListener("click",function(){stopSweep();setFreq(o.f)});
+    chipsEl.appendChild(b);chipEls.push(b);
+  });
+})();
+
+/* 我的聲音：單獨開啟時用麥克風；嵌在別的頁面裡（例如 Claude）時改用錄音檔 */
+var framed=(function(){try{return window.self!==window.top}catch(e){return true}})();
+var canLive=!framed&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+var analyser=null,tbuf=new Float32Array(2048),bbuf=null,xbuf=new Float32Array(1024),nsdf=new Float32Array(342);
+var micStream=null,micSrc=null,voiceBuf=null,bufSrc=null,playing=false,voiceHz=0,pend=0,lastPitchT=-1e9,level=0;
+var vmsg=$("vmsg"),vplay=$("vplay"),pick=$("pick");
+var MSG_FILE="這個頁面在 Claude 裡不能直接開麥克風。請錄一段聲音或選一個音檔，沙子會跟著你的音高排圖案。";
+function voiceLive(){return !!(analyser&&(micSrc||playing))}
+function ensureAnalyser(){ensureCtx();if(!analyser){analyser=actx.createAnalyser();analyser.fftSize=2048;analyser.smoothingTimeConstant=0}}
+function readTime(){
+  if(analyser.getFloatTimeDomainData){analyser.getFloatTimeDomainData(tbuf);return}
+  if(!bbuf)bbuf=new Uint8Array(2048);analyser.getByteTimeDomainData(bbuf);
+  for(var i=0;i<2048;i++)tbuf[i]=(bbuf[i]-128)/128;
+}
+/* 音高偵測：正規化自相關，取第一個夠高的峰 */
+function detect(){
+  var n=1024,sr=actx.sampleRate/2,i,t,e=0;
+  for(i=0;i<n;i++){var v=tbuf[i*2];xbuf[i]=v;e+=v*v}
+  var rms=Math.sqrt(e/n);
+  if(rms<0.008)return {f:0,rms:rms};
+  var maxLag=Math.min(340,Math.floor(sr/72)),W=n-maxLag;
+  for(t=2;t<=maxLag;t++){var ac=0,m=0;for(i=0;i<W;i++){var a=xbuf[i],b=xbuf[i+t];ac+=a*b;m+=a*a+b*b}nsdf[t]=m>0?2*ac/m:0}
+  t=2;while(t<maxLag&&nsdf[t]>0)t++;
+  var peaks=[],gmax=0,best=0;
+  for(;t<maxLag;t++)if(nsdf[t]>0&&nsdf[t]>nsdf[t-1]&&nsdf[t]>=nsdf[t+1]){peaks.push(t);if(nsdf[t]>gmax)gmax=nsdf[t]}
+  if(gmax<0.6)return {f:0,rms:rms};
+  for(i=0;i<peaks.length;i++)if(nsdf[peaks[i]]>=0.9*gmax){best=peaks[i];break}
+  var y0=nsdf[best-1],y1=nsdf[best],y2=nsdf[best+1],dd=y0-2*y1+y2;
+  return {f:sr/(best+(dd?0.5*(y0-y2)/dd:0)),rms:rms};
+}
+function voiceReadout(now){
+  var on=now-lastPitchT<350,pill=$("pill"),mult=1,pf=voiceHz;
+  while(pf&&pf<FMIN){pf*=2;mult*=2}
+  pill.dataset.s=on?"on":"off";pill.textContent=on?"收到聲音":"等待聲音";
+  $("mode").textContent=voiceHz?"聲音 "+Math.round(voiceHz)+" Hz"+(mult>1?" ×"+mult:""):"還沒測到音高";
+  $("meter").style.width=(on?Math.round(level*100):0)+"%";
+}
+function voiceTick(now){
+  readTime();
+  if(frames%3===0){
+    var r=detect(),ok=false;
+    if(r.f>70&&r.f<2500){
+      if(voiceHz&&Math.abs(Math.log(r.f/voiceHz))<0.09){voiceHz=Math.sqrt(voiceHz*r.f);ok=true}
+      else if(pend&&Math.abs(Math.log(r.f/pend))<0.09){voiceHz=r.f;pend=0;ok=true}
+      else pend=r.f;
+    }
+    if(ok){
+      lastPitchT=now;level=Math.min(1,Math.max(0,(r.rms-0.008)/0.07));
+      var pf=voiceHz;while(pf<FMIN)pf*=2;while(pf>FMAX)pf/=2;
+      setFreq(pf);
+    }
+    voiceReadout(now);
+  }
+  drive+=((now-lastPitchT<350?0.4+0.6*level:0)-drive)*0.25;
+}
+function stopMic(){
+  if(micStream)micStream.getTracks().forEach(function(t){t.stop()});
+  if(micSrc)try{micSrc.disconnect()}catch(e){}
+  micStream=micSrc=null;
+}
+function startMic(){
+  vmsg.textContent="正在開啟麥克風…";
+  var p;
+  try{ensureAnalyser();p=navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){p=Promise.reject(e)}
+  p.then(function(s){
+    if(!voiceOn){s.getTracks().forEach(function(t){t.stop()});return}
+    micStream=s;micSrc=actx.createMediaStreamSource(s);micSrc.connect(analyser);
+    vmsg.textContent="麥克風已開。拉長音唱「啊——」或吹口哨，換不同音高試試。";
+  }).catch(function(){
+    vmsg.textContent="麥克風開不起來（沒有權限，或這個瀏覽器不支援）。可以改選一段錄音。";pick.hidden=false;
+  });
+}
+function stopBuf(){
+  if(bufSrc){var b=bufSrc;bufSrc=null;try{b.onended=null;b.stop();b.disconnect()}catch(e){}}
+  playing=false;if(voiceBuf)vplay.textContent="播放錄音";
+}
+function startBuf(){
+  ensureAnalyser();stopBuf();
+  var me=actx.createBufferSource();me.buffer=voiceBuf;me.connect(analyser);me.connect(actx.destination);
+  me.onended=function(){if(bufSrc===me){bufSrc=null;playing=false;vplay.textContent="再播一次"}};
+  bufSrc=me;me.start();playing=true;vplay.textContent="停止播放";
+}
+function lockTone(b){["freq","prev","next","sweep"].forEach(function(id){$(id).disabled=b});$("sound").disabled=b||soundDead}
+function enterVoice(){
+  stopSweep();if(soundOn)setSound(false);
+  voiceOn=true;gam=0.035;drive=0;voiceHz=0;pend=0;lastPitchT=-1e9;level=0;
+  chipsEl.hidden=true;$("vpanel").hidden=false;$("voice").setAttribute("aria-pressed","true");lockTone(true);
+  vplay.hidden=!voiceBuf;
+  if(canLive){pick.hidden=true;startMic()}
+  else{pick.hidden=false;vmsg.textContent=voiceBuf?"按「播放錄音」，沙子會跟著你的音高排圖案。":MSG_FILE}
+  voiceReadout(0);
+}
+function exitVoice(){
+  stopMic();stopBuf();
+  voiceOn=false;gam=0.01;drive=1;lastChip=-1;
+  $("vpanel").hidden=true;chipsEl.hidden=false;$("voice").setAttribute("aria-pressed","false");lockTone(false);
+  setFreq(freq);
+}
+$("voice").addEventListener("click",function(){if(voiceOn)exitVoice();else enterVoice()});
+$("vexit").addEventListener("click",exitVoice);
+vplay.addEventListener("click",function(){
+  try{if(playing)stopBuf();else startBuf()}catch(e){vmsg.textContent="這個瀏覽器沒辦法播放錄音。"}
+});
+$("vfile").addEventListener("change",function(){
+  var f=this.files&&this.files[0];this.value="";if(!f)return;
+  function fail(){vmsg.textContent="這個檔案讀不了。請改用 m4a、mp3 或 wav 格式的錄音。"}
+  stopBuf();vmsg.textContent="讀取中…";
+  var fr=new FileReader();
+  fr.onerror=fail;
+  fr.onload=function(){
+    try{
+      ensureAnalyser();
+      actx.decodeAudioData(fr.result,function(b){
+        voiceBuf=b;vplay.hidden=false;vplay.textContent="播放錄音";$("pickT").textContent="換一段";
+        vmsg.textContent="錄音已載入（"+b.duration.toFixed(1)+" 秒）。按「播放錄音」，沙子會跟著你的音高排圖案。";
+      },fail);
+    }catch(e){fail()}
+  };
+  fr.readAsArrayBuffer(f);
+});
+
+/* 控制 */
+var running=true,sweeping=false;
+function stopSweep(){sweeping=false;$("sweep").setAttribute("aria-pressed","false");$("sweep").textContent="自動掃頻"}
+slider.addEventListener("input",function(){stopSweep();setFreq(+slider.value,true)});
+$("prev").addEventListener("click",function(){stopSweep();var t=null;MODES.forEach(function(o){if(o.f<freq-0.5)t=o});setFreq((t||MODES[MODES.length-1]).f)});
+$("next").addEventListener("click",function(){stopSweep();var t=null;for(var i=0;i<MODES.length;i++)if(MODES[i].f>freq+0.5){t=MODES[i];break}setFreq((t||MODES[0]).f)});
+$("sound").addEventListener("click",function(){setSound(!soundOn)});
+$("sweep").addEventListener("click",function(){
+  sweeping=!sweeping;this.setAttribute("aria-pressed",sweeping);this.textContent=sweeping?"停止掃頻":"自動掃頻";
+  if(sweeping&&!running)togglePause();
+});
+function togglePause(){running=!running;var b=$("pause");b.setAttribute("aria-pressed",!running);b.textContent=running?"暫停振動":"繼續振動";if(!running)stopSweep()}
+$("pause").addEventListener("click",togglePause);
+$("sand").addEventListener("click",function(){scatterAll();render()});
+$("more").addEventListener("click",function(){$("learn").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"})});
+plate.addEventListener("pointerdown",function(e){
+  var r=plate.getBoundingClientRect(),cx=(e.clientX-r.left)/r.width,cy=(e.clientY-r.top)/r.height;
+  for(var k=0;k<900;k++){var i=(Math.random()*N)|0,a=Math.random()*2*PI,d=Math.sqrt(Math.random())*0.07;
+    px[i]=Math.min(1,Math.max(0,cx+Math.cos(a)*d));py[i]=Math.min(1,Math.max(0,cy+Math.sin(a)*d))}
+  if(!running)render();
+});
+
+/* 主迴圈 */
+var last=0,frames=0;
+function loop(t){
+  var dt=Math.min(50,t-last||16);last=t;
+  if(running){
+    if(sweeping){var nf=freq*(1+0.00012*dt*(1-0.94*wmax));setFreq(nf>=FMAX?FMIN:nf)}
+    if(voiceOn&&voiceLive())voiceTick(t);else if(voiceOn){drive*=0.8;if(frames%12===0)voiceReadout(t)}
+    if(drive>0.02){step();step()}
+    render();phase+=dt*0.006;
+  }
+  drawWave();
+  if((frames++&127)===0)readColors();
+  requestAnimationFrame(loop);
+}
+function resize(){sizePlate();sizeWave();render();drawWave()}
+window.addEventListener("resize",resize);
+if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);
+
+scatterAll();setFreq(687);sizePlate();sizeWave();readColors();
+for(var i=0;i<140;i++)step();
+render();drawWave();
+if(reduce)togglePause();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
