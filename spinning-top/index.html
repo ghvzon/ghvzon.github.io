@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>陀螺遊戲</title>
+<meta name="claude:search" content="陀螺遊戲是一款 3D 陀螺對戰小遊戲。先選一個動物角色，按「比賽」後倒數 3、2、1、GO，用手指帶著陀螺在碗形場地裡撞電腦對手，先得 3 分獲勝。贏了拿點數，到商店買木、鐵、石、金、鑽石等更強的陀螺。畫面是明亮的玩具貼紙風格，類似戰鬥陀螺對戰遊戲。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Titan+One&family=Noto+Sans+TC:wght@500;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chiron+GoRound+TC:wght@500;900&display=swap" rel="stylesheet">
+<style>
+/* 版面想法：整個畫面是 3D 玩具場地，介面像貼在上面的貼紙（粗墨線、硬陰影）。單一主題，不分深淺色。 */
+:root{
+  --ink:#1b2145; --paper:#fff6dc; --sky:#35bfc4; --sun:#ffd23f; --orange:#ff7a1a; --me:#2f6bff; --foe:#ef3e4a;
+  --display:"Titan One","Chiron GoRound TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  --body:"Chiron GoRound TC","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--sky);color:var(--ink);font-family:var(--body);font-weight:500;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--me);outline-offset:3px}
+.stk{background:var(--paper);border:3px solid var(--ink);border-radius:16px;box-shadow:0 5px 0 var(--ink)}
+button.stk{font-family:var(--display);font-weight:900;transition:transform .06s,box-shadow .06s}
+button.stk:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+button.stk:disabled{opacity:.55;cursor:default}
+.veil{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:rgba(27,33,69,.5);pointer-events:auto;overflow:auto}
+.ava{display:block;flex:none} .ava svg{display:block;width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#ui{position:fixed;inset:0;z-index:1;pointer-events:none}
+#ui button{pointer-events:auto}
+</style>
+<canvas id="stage" aria-label="陀螺比賽場地"></canvas>
+<div id="ui">
+
+<style>
+#chip{position:absolute;top:14px;left:14px;display:flex;align-items:center;gap:10px;padding:6px 14px 6px 6px;text-align:left}
+#chip .ava{width:50px;height:50px}
+#chip b{display:block;font-family:var(--display);font-weight:900;font-size:18px;line-height:1.15}
+#chip span{font-size:14px} #chip span strong{font-family:var(--display);font-size:20px;color:var(--orange);margin:0 2px}
+#shopBtn{position:absolute;top:14px;right:14px;width:clamp(76px,19vw,100px);aspect-ratio:1;font-size:clamp(22px,5.6vw,30px);display:grid;place-items:center;border-radius:14px}
+#homeBottom{position:absolute;left:0;right:0;bottom:max(22px,4vh);display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 16px}
+#using{background:var(--ink);color:var(--paper);padding:5px 16px;border-radius:99px;font-size:15px}
+#playBtn{width:min(72vw,340px);height:78px;background:var(--sun);font-size:38px;letter-spacing:.2em;text-indent:.2em;border-radius:18px;box-shadow:0 7px 0 var(--ink)}
+#soundBtn{position:absolute;left:14px;bottom:max(22px,4vh);border:0;background:none;font-size:14px;color:var(--ink);text-decoration:underline;padding:8px 4px}
+@media (max-width:520px){#soundBtn{bottom:auto;top:84px}}
+</style>
+<div id="home" hidden>
+  <button id="chip" class="stk" aria-label="換角色"><span class="ava" id="chipAva"></span><span><b id="chipName"></b><span>點數<strong id="chipPts">0</strong></span></span></button>
+  <button id="shopBtn" class="stk">商店</button>
+  <div id="homeBottom">
+    <p id="using">現在用：木陀螺</p>
+    <button id="playBtn" class="stk">比賽</button>
+  </div>
+  <button id="soundBtn">聲音：開</button>
+</div>
+
+<style>
+#hud{position:absolute;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+#hud .side{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;min-width:0;width:min(42vw,230px)}
+#hud .foe{flex-direction:row-reverse;padding:6px 6px 6px 10px;text-align:right}
+#hud .ava{width:44px;height:44px}
+#hud .col{display:grid;gap:4px;min-width:0;flex:1}
+#hud b{font-family:var(--display);font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pips{display:flex;gap:5px} .foe .pips{justify-content:flex-end}
+.pips i{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--ink);background:#fff}
+.me .pips i.on{background:var(--me)} .foe .pips i.on{background:var(--foe)}
+.bar{display:block;height:10px;border-radius:99px;border:2.5px solid var(--ink);background:#fff;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--me)} .foe .bar i{background:var(--foe);margin-left:auto}
+#quitBtn{font-size:13px;padding:6px 10px;border-radius:12px;box-shadow:0 3px 0 var(--ink);flex:none}
+</style>
+<div id="hud" hidden>
+  <div class="side me stk"><span class="ava" id="hudMeAva"></span><span class="col"><b id="hudMeName"></b><span class="pips" id="pipsMe"><i></i><i></i><i></i></span><span class="bar" title="轉速"><i id="barMe"></i></span></span></div>
+  <button id="quitBtn" class="stk">離開</button>
+  <div class="side foe stk"><span class="ava" id="hudFoeAva"></span><span class="col"><b id="hudFoeName"></b><span class="pips" id="pipsFoe"><i></i><i></i><i></i></span><span class="bar" title="轉速"><i id="barFoe"></i></span></span></div>
+</div>
+
+<style>
+#big{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-size:clamp(96px,30vw,230px);line-height:1;color:var(--sun);-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;text-shadow:0 10px 0 var(--ink);opacity:0}
+#big.pop{animation:popin .32s cubic-bezier(.2,1.4,.4,1) both}
+#big.pop.go{color:#fff;animation:pop .8s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes popin{from{opacity:0;transform:scale(.3) rotate(-8deg)}to{opacity:1;transform:scale(1)}}
+@keyframes pop{0%{opacity:0;transform:scale(.3) rotate(-8deg)}25%{opacity:1;transform:scale(1.08)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.25)}}
+#banner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) rotate(-3deg);padding:14px 26px;text-align:center;white-space:nowrap;animation:drop .35s cubic-bezier(.2,1.5,.4,1) both}
+#banner b{display:block;font-family:var(--display);font-weight:900;font-size:clamp(30px,8vw,46px)}
+#banner.me b{color:var(--me)} #banner.foe b{color:var(--foe)}
+#banner span{font-size:16px}
+@keyframes drop{from{opacity:0;transform:translate(-50%,-90%) rotate(-3deg) scale(.7)}}
+#hint{position:absolute;left:50%;bottom:max(24px,5vh);transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:9px 18px;border-radius:99px;font-size:16px;width:max-content;max-width:calc(100% - 32px);text-align:center}
+</style>
+<div id="big" aria-live="assertive"></div>
+<div id="banner" class="stk" hidden><b id="bannerT"></b><span id="bannerS"></span></div>
+<p id="hint" hidden>按住場地，陀螺會衝向手指。手指滑得越快，陀螺衝得越快！</p>
+
+<style>
+.card{width:min(100%,460px);padding:22px 20px 24px;text-align:center;display:grid;gap:14px;justify-items:center}
+.card h1{font-family:var(--display);font-weight:900;font-size:clamp(38px,11vw,54px);line-height:1.1;color:var(--orange);-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;text-shadow:0 5px 0 var(--ink);letter-spacing:.04em}
+.card h2{font-family:var(--display);font-weight:900;font-size:clamp(32px,9vw,44px);line-height:1.15;text-wrap:balance}
+.card p{font-size:18px;text-wrap:balance}
+.big-btn{background:var(--sun);font-size:26px;padding:12px 34px;min-width:180px}
+#chars{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%}
+#chars button{padding:10px 4px 8px;display:grid;justify-items:center;gap:4px;font-size:18px;box-shadow:0 4px 0 var(--ink);background:#fff}
+#chars button[aria-pressed="true"]{background:var(--sun);transform:translateY(-3px);box-shadow:0 7px 0 var(--ink)}
+#chars .ava{width:min(20vw,84px);height:min(20vw,84px)}
+</style>
+<section id="pick" class="veil">
+  <div class="card stk">
+    <h1>陀螺遊戲</h1>
+    <p>選一個角色</p>
+    <div id="chars"></div>
+    <button id="pickOk" class="stk big-btn" disabled>決定</button>
+  </div>
+</section>
+
+<style>
+#wait .ava{width:92px;height:92px}
+#wait .dots::after{content:"";animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"．"}50%{content:"．．"}75%{content:"．．．"}}
+#waitSpin{width:64px;height:64px;animation:turn .5s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+#wait strong{font-family:var(--display);color:var(--orange);font-size:24px;margin:0 3px}
+</style>
+<section id="wait" class="veil" hidden>
+  <div class="card stk">
+    <div id="waitSeek" style="display:grid;gap:14px;justify-items:center">
+      <svg id="waitSpin" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="#fff6dc" stroke="#1b2145" stroke-width="4"/><path d="M32 32 L32 5 A27 27 0 0 1 55.4 18.5Z M32 32 L55.4 45.5 A27 27 0 0 1 32 59Z M32 32 L8.6 45.5 A27 27 0 0 1 8.6 18.5Z" fill="#2f6bff"/><circle cx="32" cy="32" r="6" fill="#1b2145"/></svg>
+      <h2 class="dots">等對手</h2>
+    </div>
+    <div id="waitFound" hidden style="display:grid;gap:10px;justify-items:center">
+      <p>找到對手了！</p>
+      <span class="ava" id="foundAva"></span>
+      <h2 id="foundName"></h2>
+      <p>對手用 <b id="foundTop"></b></p>
+      <p>贏了可以拿<strong id="foundPts"></strong>點</p>
+    </div>
+  </div>
+</section>
+
+<style>
+#result .pts{font-family:var(--display);font-size:22px}
+#result .pts strong{color:var(--orange);font-size:40px;margin:0 4px}
+#result .row{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+#result .row button{font-size:21px;padding:12px 22px}
+#resTip{background:var(--sun);border-radius:12px;padding:6px 14px;font-size:16px}
+</style>
+<section id="result" class="veil" hidden>
+  <div class="card stk">
+    <h2 id="resTitle"></h2>
+    <p id="resScore"></p>
+    <p class="pts" id="resPts"></p>
+    <p id="resTip" hidden></p>
+    <div class="row"><button id="againBtn" class="stk big-btn">再比一場</button><button id="homeBtn" class="stk">回主畫面</button></div>
+  </div>
+</section>
+
+<style>
+#shop .sheet{width:min(100%,560px);max-height:100%;display:flex;flex-direction:column;overflow:hidden}
+#shop header{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:3px solid var(--ink);background:var(--sun)}
+#shop h2{font-family:var(--display);font-weight:900;font-size:28px;flex:1}
+#shop header span{font-size:15px} #shop header strong{font-family:var(--display);font-size:24px;margin:0 3px}
+#shopClose{width:44px;height:44px;font-size:22px;border-radius:12px;box-shadow:0 3px 0 var(--ink);background:#fff}
+#shopList{list-style:none;padding:12px;display:grid;gap:10px;overflow:auto;-webkit-overflow-scrolling:touch}
+#shopList li{display:grid;grid-template-columns:76px 1fr auto;align-items:center;gap:10px;padding:8px 10px 8px 6px;border:3px solid var(--ink);border-radius:14px;background:#fff}
+#shopList li.use{background:#dff3ff}
+#shopList li.lock img{filter:saturate(.75)}
+#shopList img{width:76px;height:76px;object-fit:contain}
+#shopList b{font-family:var(--display);font-weight:900;font-size:19px}
+#shopList em{font-style:normal;font-size:12px;background:var(--ink);color:var(--paper);border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.stats{display:grid;gap:3px;margin-top:5px;max-width:210px}
+.stats span{display:grid;grid-template-columns:2.6em 1fr;align-items:center;gap:6px;font-size:12px}
+.stats i{height:8px;border-radius:99px;background:#e9e1c8;overflow:hidden;display:block}
+.stats i::after{content:"";display:block;height:100%;width:calc(var(--v)*100%);background:var(--orange);border-radius:99px}
+#shopList button{font-size:17px;padding:8px 12px;min-width:84px;box-shadow:0 4px 0 var(--ink);display:grid;justify-items:center;line-height:1.2}
+#shopList button.buy{background:var(--sun)}
+#shopList button small{font-family:var(--body);font-weight:500;font-size:11px}
+#shopList .on{font-family:var(--display);font-weight:900;font-size:15px;color:var(--me);min-width:84px;text-align:center}
+</style>
+<section id="shop" class="veil" hidden>
+  <div class="sheet stk">
+    <header><h2>商店</h2><span>點數<strong id="shopPts">0</strong></span><button id="shopClose" class="stk" aria-label="關掉商店">✕</button></header>
+    <ul id="shopList"></ul>
+  </div>
+</section>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const show=(id,on=true)=>{$(id).hidden=!on;};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+/* ---------- 資料 ---------- */
+const TOPS=[
+  {name:'木陀螺',     price:0,   atk:1.0,  def:1.0,  sta:1.0},
+  {name:'鐵陀螺',     price:6,   atk:1.35, def:1.15, sta:1.1},
+  {name:'石陀螺',     price:15,  atk:1.35, def:1.55, sta:1.25},
+  {name:'金陀螺',     price:30,  atk:1.7,  def:1.6,  sta:1.5},
+  {name:'鑽石陀螺 1', price:50,  atk:2.0,  def:1.9,  sta:1.7},
+  {name:'鑽石陀螺 2', price:80,  atk:2.35, def:2.2,  sta:1.9},
+  {name:'鑽石陀螺 3', price:120, atk:2.7,  def:2.5,  sta:2.2},
+];
+const CHARS=[
+  {name:'小虎',fur:'#ff9d3d',ear:'round',mark:'tiger'},
+  {name:'兔兔',fur:'#fff1f1',ear:'long', mark:'blush'},
+  {name:'阿熊',fur:'#b9794a',ear:'round',mark:'muzzle'},
+  {name:'狐狐',fur:'#ff6f3c',ear:'point',mark:'cheek'},
+  {name:'咪咪',fur:'#aab3c5',ear:'point',mark:'whisker'},
+  {name:'呱呱',fur:'#5fcf6a',ear:'bump', mark:'frog'},
+];
+const INK='#1b2145';
+function avatar(i){
+  const k=CHARS[i]; let ears='',marks='',ey=37;
+  if(k.ear==='round') ears='<circle cx="14" cy="19" r="9"/><circle cx="50" cy="19" r="9"/>';
+  if(k.ear==='long')  ears='<ellipse cx="22" cy="13" rx="6" ry="13"/><ellipse cx="42" cy="13" rx="6" ry="13"/>';
+  if(k.ear==='point') ears='<path d="M9 30 L11 5 L29 19Z"/><path d="M55 30 L53 5 L35 19Z"/>';
+  if(k.ear==='bump')  ears='<circle cx="19" cy="20" r="10"/><circle cx="45" cy="20" r="10"/>';
+  if(k.mark==='tiger')   marks=`<path d="M32 17v8M25 19l2 7M39 19l-2 7M11 38h7M53 38h-7" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`;
+  if(k.mark==='blush')   marks='<circle cx="19" cy="44" r="4" fill="#ff9db0"/><circle cx="45" cy="44" r="4" fill="#ff9db0"/>';
+  if(k.mark==='muzzle')  marks=`<ellipse cx="32" cy="46" rx="10" ry="8" fill="#f1d3ae"/><ellipse cx="32" cy="42" rx="3.4" ry="2.6" fill="${INK}"/>`;
+  if(k.mark==='cheek')   marks=`<path d="M12 44 Q22 40 32 50 Q42 40 52 44 Q46 58 32 59 Q18 58 12 44Z" fill="#fff6dc"/><circle cx="32" cy="45" r="2.8" fill="${INK}"/>`;
+  if(k.mark==='whisker') marks=`<path d="M8 44h9M8 49l9-2M56 44h-9M56 49l-9-2" stroke="${INK}" stroke-width="2" stroke-linecap="round"/><path d="M30 43h4l-2 3z" fill="#ff8fa3"/>`;
+  let eyes=`<circle cx="24" cy="${ey}" r="3.3" fill="${INK}"/><circle cx="40" cy="${ey}" r="3.3" fill="${INK}"/>`;
+  if(k.mark==='frog') eyes=`<circle cx="19" cy="20" r="5.5" fill="#fff"/><circle cx="45" cy="20" r="5.5" fill="#fff"/><circle cx="20" cy="21" r="3" fill="${INK}"/><circle cx="44" cy="21" r="3" fill="${INK}"/>`;
+  const mouth=k.mark==='frog'?'M20 46 Q32 56 44 46':'M27 49 Q32 54 37 49';
+  return `<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="${k.fur}" stroke="${INK}" stroke-width="3" stroke-linejoin="round">${ears}<circle cx="32" cy="39" r="22"/></g>${marks}${eyes}<path d="${mouth}" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+}
+
+/* ---------- 存檔（只存在這台裝置的瀏覽器裡） ---------- */
+const S={char:-1,points:0,owned:[0],use:0,wins:0,played:0,sound:true,hint2:false};
+const KEY='tuoluo-game-v1';
+function merge(d){
+  if(!d||typeof d!=='object') return;
+  if(Number.isInteger(d.char)&&d.char>=-1&&d.char<CHARS.length) S.char=d.char;
+  if(Number.isFinite(d.points)&&d.points>=0) S.points=Math.floor(d.points);
+  if(Array.isArray(d.owned)){const o=d.owned.filter(i=>Number.isInteger(i)&&i>=0&&i<TOPS.length); S.owned=[...new Set([0,...o])];}
+  if(Number.isInteger(d.use)&&S.owned.includes(d.use)) S.use=d.use;
+  if(Number.isFinite(d.wins)) S.wins=d.wins; if(Number.isFinite(d.played)) S.played=d.played;
+  if(typeof d.sound==='boolean') S.sound=d.sound; if(typeof d.hint2==='boolean') S.hint2=d.hint2;
+}
+function load(){try{merge(JSON.parse(localStorage.getItem(KEY)||'null'));}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+/* ---------- 聲音 ---------- */
+let AC=null;
+function wake(){ if(!S.sound) return; try{ if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended') AC.resume(); }catch(e){AC=null;} }
+function tone(f,d,type,v,when){
+  if(!S.sound||!AC) return;
+  try{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+(when||0);
+    o.type=type||'square'; o.frequency.setValueAtTime(f,t);
+    g.gain.setValueAtTime(v||.1,t); g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+d+.03);}catch(e){}
+}
+function clashSound(p){
+  if(!S.sound||!AC) return;
+  try{const n=Math.floor(AC.sampleRate*.12),buf=AC.createBuffer(1,n,AC.sampleRate),a=buf.getChannelData(0);
+    for(let i=0;i<n;i++) a[i]=(Math.random()*2-1)*(1-i/n);
+    const s=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();
+    s.buffer=buf; f.type='highpass'; f.frequency.value=1800; g.gain.value=Math.min(.35,.1+.25*p);
+    s.connect(f); f.connect(g); g.connect(AC.destination); s.start();}catch(e){}
+  tone(rnd(900,1500),.16,'triangle',Math.min(.2,.06+.14*p));
+  tone(rnd(2000,2600),.09,'sine',.05);
+}
+const jingle=(ns,type)=>ns.forEach((f,i)=>tone(f,.22,type||'square',.1,i*.13));
+
+/* ---------- 物理（平面上的圓，場地是碗） ---------- */
+const R=10,H=1.5,LEDGE=1.4,ACC=15,VSTEER=9.5,VMAX=22,DECAY=2.2,RC=8.4,HE=H-.35;   // RC 是碗的最高一圈，過了就往外滑
+function heightAt(r){ if(r<=RC) return H*(r/RC)*(r/RC); const k=Math.min(1,(r-RC)/(R-RC)); return H-(H-HE)*k*k; }
+function newBody(tier,x,z){
+  const t=TOPS[tier];
+  return {tier,x,z,vx:0,vz:0,y:heightAt(Math.hypot(x,z)),vy:0,spin:100,atk:t.atk,def:t.def,sta:t.sta,m:.7+.3*t.def,rad:1.15,out:false,dead:false};
+}
+function stepBody(b,dt,sx,sz){
+  if(b.out){
+    b.x+=b.vx*dt; b.z+=b.vz*dt;
+    if(Math.hypot(b.x,b.z)>R+LEDGE+.6){b.vy-=32*dt; b.y+=b.vy*dt;}
+    else {const f=Math.exp(-.8*dt); b.vx*=f; b.vz*=f;}
+    b.spin=Math.max(0,b.spin-10*dt); return;
+  }
+  const r=Math.hypot(b.x,b.z),sr=b.spin/100,ar=r<RC?-.8*r:6*(r-RC);
+  let ax=r>.001?b.x/r*ar:0,az=r>.001?b.z/r*ar:0;
+  if(!b.dead){
+    if(r>.05){const s=1.4*sr; ax+=-b.z/r*s; az+=b.x/r*s;}          // 陀螺自己會繞圈
+    if(sx||sz){const a=ACC*(.45+.55*sr); ax+=sx*a; az+=sz*a;}
+  }
+  b.vx+=ax*dt; b.vz+=az*dt;
+  const f=Math.exp(-(b.dead?2.6:.6)*dt); b.vx*=f; b.vz*=f;
+  const sp=Math.hypot(b.vx,b.vz); if(sp>VMAX){b.vx*=VMAX/sp; b.vz*=VMAX/sp;}
+  b.x+=b.vx*dt; b.z+=b.vz*dt;
+  if(!b.dead){b.spin-=DECAY/b.sta*dt; if(b.spin<=0){b.spin=0; b.dead=true;}}
+  const r2=Math.hypot(b.x,b.z);
+  if(r2>R+.35){b.out=true; b.y=HE; b.vy=0;} else b.y=heightAt(r2);
+}
+function collide(a,b){
+  if(a.out||b.out) return null;
+  const dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz)||.001,min=a.rad+b.rad;
+  if(d>=min) return null;
+  const nx=dx/d,nz=dz/d,ia=1/a.m,ib=1/b.m,s=(min-d)/(ia+ib);
+  a.x-=nx*s*ia; a.z-=nz*s*ia; b.x+=nx*s*ib; b.z+=nz*s*ib;
+  const van=a.vx*nx+a.vz*nz,vbn=b.vx*nx+b.vz*nz,app=van-vbn;
+  if(app<=0) return null;
+  const sa=a.dead?0:a.spin/100,sb=b.dead?0:b.spin/100;
+  const j=1.65*app/(ia+ib)+2.5*(sa+sb)/2;
+  a.vx-=j*ia*nx; a.vz-=j*ia*nz; b.vx+=j*ib*nx; b.vz+=j*ib*nz;
+  const tk=1.2*(sa+sb)/2;                                               // 旋轉把彼此往旁邊彈開
+  a.vx+=-nz*tk*ia; a.vz+=nx*tk*ia; b.vx-=-nz*tk*ib; b.vz-=nx*tk*ib;
+  if(!a.dead&&!b.dead){
+    const dB=(.6+.55*Math.max(0,van)+.1*app)*Math.sqrt(a.atk/b.def), dA=(.6+.55*Math.max(0,-vbn)+.1*app)*Math.sqrt(b.atk/a.def);   // 衝過去撞的人比較佔便宜
+    a.spin=Math.max(0,a.spin-dA); b.spin=Math.max(0,b.spin-dB);
+    if(a.spin<=0) a.dead=true; if(b.spin<=0) b.dead=true;
+  }
+  return {x:(a.x+b.x)/2,z:(a.z+b.z)/2,power:Math.min(1,app/16)};
+}
+function seek(b,tx,tz,str,bx,bz){      // 朝目標衝，快到了會自己煞車；bx,bz 是手指滑動多給的速度
+  const dx=tx-b.x,dz=tz-b.z,d=Math.hypot(dx,dz),sp=Math.min(VSTEER,d*3);
+  let ax=((d>.001?dx/d*sp:0)+(bx||0)-b.vx)*.5,az=((d>.001?dz/d*sp:0)+(bz||0)-b.vz)*.5; const m=Math.hypot(ax,az);
+  if(m>1){ax/=m; az/=m;} return [ax*str,az*str];
+}
+function aiSteer(o,p,ai,dt){
+  ai.t-=dt;
+  if(ai.t<=0){
+    ai.t=rnd(.35,1.05); const q=Math.random();
+    ai.mode=q<.45+.45*ai.skill?'hit':(q<.9?'drift':'mid');
+    ai.jx=rnd(-3,3)*(1-ai.skill); ai.jz=rnd(-3,3)*(1-ai.skill);
+  }
+  let tx,tz;
+  if(Math.hypot(o.x,o.z)>R*.62||ai.mode==='mid'){tx=0;tz=0;}
+  else if(ai.mode==='hit'){tx=p.x+p.vx*.25+ai.jx; tz=p.z+p.vz*.25+ai.jz;}
+  else return [0,0];
+  return seek(o,tx,tz,.5+.45*ai.skill);
+}
+
+/* ---------- 3D 場景 ---------- */
+const canvas=$('stage');
+let renderer,scene,camera,envTex,sparks,targetRing,meRing,flash;
+const camPos=new THREE.Vector3(0,14,16),camLook=new THREE.Vector3(),goalPos=new THREE.Vector3(),goalLook=new THREE.Vector3();
+let shake=0,clock=0;
+const thumbs=[];
+
+const col=h=>new THREE.Color(h).convertSRGBToLinear();
+function canvasTex(w,h,draw){const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; return t;}
+let woodTex,faceTexMe,faceTexFoe;
+function faceDraw(col){return (g,w)=>{const c=w/2;
+  for(let i=0;i<6;i++){g.beginPath(); g.moveTo(c,c); g.arc(c,c,c,i*Math.PI/3,(i+1)*Math.PI/3); g.closePath(); g.fillStyle=i%2?'#fff6dc':col; g.fill();}
+  g.beginPath(); g.arc(c,c,c-5,0,7); g.lineWidth=10; g.strokeStyle=INK; g.stroke();};}
+
+function initScene(){
+  renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  scene=new THREE.Scene(); scene.background=new THREE.Color(0x35bfc4); scene.fog=new THREE.Fog(0x35bfc4,60,140); scene.fog.color.copy(col(0x35bfc4));
+  camera=new THREE.PerspectiveCamera(42,1,.5,400);
+
+  // 給金屬和鑽石反光用的小環境
+  const es=new THREE.Scene(),B=THREE.MeshBasicMaterial;
+  es.add(new THREE.Mesh(new THREE.BoxGeometry(40,40,40),new B({color:col(0x40566b),side:THREE.BackSide})));
+  [[0,19,0,26,1,26,0xffffff],[-19,4,0,1,14,18,0xffe6b0],[19,-2,6,1,10,14,0x9fe8ff],[0,2,-19,22,10,1,0xffffff]].forEach(p=>{
+    const m=new THREE.Mesh(new THREE.BoxGeometry(p[3],p[4],p[5]),new B({color:col(p[6])})); m.position.set(p[0],p[1],p[2]); es.add(m);});
+  const pm=new THREE.PMREMGenerator(renderer); envTex=pm.fromScene(es,.03).texture; pm.dispose(); scene.environment=envTex;
+
+  scene.add(new THREE.HemisphereLight(0xffffff,0x9fd6d9,.5));
+  const sun=new THREE.DirectionalLight(0xffffff,.7); sun.position.set(9,22,8); sun.castShadow=true;
+  const sc=sun.shadow.camera; sc.left=-15; sc.right=15; sc.top=15; sc.bottom=-15; sc.near=1; sc.far=60;
+  sun.shadow.mapSize.set(1024,1024); sun.shadow.bias=-.0006; sun.shadow.normalBias=.04; scene.add(sun);
+
+  // 碗形場地：邊緣到中心
+  const pts=[]; for(let i=50;i>=0;i--){const r=R*i/50; pts.push(new THREE.Vector2(Math.max(r,.001),heightAt(r)));}
+  const dishT=canvasTex(64,512,(g,w,h)=>{       // 上面是中心，下面是邊緣
+    g.fillStyle='#27377a'; g.fillRect(0,0,w,h);
+    g.fillStyle='#3a4c9a'; g.fillRect(0,0,w,h*.34);
+    g.fillStyle='#ff7a1a'; g.fillRect(0,0,w,26);
+    g.fillStyle='#fff6dc'; g.fillRect(0,26,w,6); g.fillRect(0,h*.34,w,6);
+    g.fillStyle='#ef3e4a'; g.fillRect(0,h*.84,w,h*.16); g.fillStyle='#fff6dc'; g.fillRect(0,h*.84,w/2,h*.16); g.fillRect(0,h*.84-6,w,6);
+  });
+  dishT.wrapS=THREE.RepeatWrapping; dishT.repeat.set(20,1);
+  const dish=new THREE.Mesh(new THREE.LatheGeometry(pts,72),new THREE.MeshStandardMaterial({map:dishT,roughness:.5,metalness:.05,side:THREE.DoubleSide}));
+  dish.receiveShadow=true; scene.add(dish);
+  const lp=[[R,HE],[R+LEDGE,HE],[R+LEDGE+.25,HE-.3],[R+LEDGE-.1,-1.7],[R+LEDGE-1,-2.2]].map(p=>new THREE.Vector2(p[0],p[1]));
+  const ledge=new THREE.Mesh(new THREE.LatheGeometry(lp,72),new THREE.MeshStandardMaterial({color:col(0xff7a1a),roughness:.45,metalness:.05,side:THREE.DoubleSide}));
+  ledge.receiveShadow=true; scene.add(ledge);
+  const lip=new THREE.Mesh(new THREE.TorusGeometry(R+.02,.09,8,72),new THREE.MeshStandardMaterial({color:col(0xfff6dc),roughness:.5}));
+  lip.rotation.x=Math.PI/2; lip.position.y=HE; scene.add(lip);
+  const ground=new THREE.Mesh(new THREE.CircleGeometry(160,48),new THREE.MeshBasicMaterial({color:col(0x35bfc4)}));
+  ground.rotation.x=-Math.PI/2; ground.position.y=-2.2; ground.receiveShadow=true; scene.add(ground);
+
+  woodTex=canvasTex(8,64,(g,w,h)=>{const cs=['#b8763a','#c98a4b','#a9682f','#c48444','#9f6029','#bd7c3e']; for(let i=0;i<16;i++){g.fillStyle=cs[i%cs.length]; g.fillRect(0,i*4,w,4);}});
+  faceTexMe=canvasTex(128,128,faceDraw('#2f6bff')); faceTexFoe=canvasTex(128,128,faceDraw('#ef3e4a'));
+
+  // 火花
+  const N=90,pos=new Float32Array(N*3).fill(-999),geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const pts3=new THREE.Points(geo,new THREE.PointsMaterial({color:col(0xffe45c),size:.42,depthWrite:false})); pts3.frustumCulled=false; scene.add(pts3);
+  sparks={N,pos,vel:new Float32Array(N*3),life:new Float32Array(N),geo,next:0};
+  flash=new THREE.Mesh(new THREE.RingGeometry(.7,1,32),new THREE.MeshBasicMaterial({color:col(0xffffff),transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));
+  flash.rotation.x=-Math.PI/2; scene.add(flash);
+  targetRing=new THREE.Mesh(new THREE.RingGeometry(.5,.72,32),new THREE.MeshBasicMaterial({color:col(0x8fb4ff),transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false}));
+  targetRing.rotation.x=-Math.PI/2; targetRing.visible=false; scene.add(targetRing);
+  meRing=new THREE.Mesh(new THREE.ConeGeometry(.42,.75,4),new THREE.MeshBasicMaterial({color:col(0x2f6bff)}));   // 我的陀螺頭上的箭頭
+  meRing.rotation.x=Math.PI; meRing.visible=false; scene.add(meRing);
+}
+
+function topMat(t){
+  const M=THREE.MeshStandardMaterial;
+  if(t===0) return new M({map:woodTex,roughness:.75});
+  if(t===1) return new M({color:col(0xa3adbc),roughness:.3,metalness:1});
+  if(t===2) return new M({color:col(0xa19c90),roughness:.95,flatShading:true});
+  if(t===3) return new M({color:col(0xffc22e),roughness:.2,metalness:1});
+  if(t===4) return new M({color:col(0x86e9ff),roughness:.06,metalness:.85,flatShading:true,emissive:col(0x0b6f8f),emissiveIntensity:.4});
+  if(t===5) return new M({color:col(0xa093ff),roughness:.06,metalness:.85,flatShading:true,emissive:col(0x3a2bb0),emissiveIntensity:.45});
+  return new M({color:col(0xffa3ea),roughness:.05,metalness:.85,flatShading:true,emissive:col(0xa0207a),emissiveIntensity:.5});
+}
+function buildTop(tier,mine){
+  const root=new THREE.Group(),tilt=new THREE.Group(),spin=new THREE.Group(); root.add(tilt); tilt.add(spin);
+  const mat=topMat(tier),seg=tier===2?7:(tier>=4?8:40),S3=THREE.MeshStandardMaterial;
+  const prof=[[.001,0],[.18,.34],[.98,.8],[1.08,.95],[.98,1.1],[.8,1.18],[.001,1.18]].map(p=>new THREE.Vector2(p[0],p[1]));
+  const add=(m,shadow)=>{if(shadow!==false) m.castShadow=true; spin.add(m); return m;};
+  add(new THREE.Mesh(new THREE.LatheGeometry(prof,seg),mat));
+  const face=add(new THREE.Mesh(new THREE.CircleGeometry(.76,32),new S3({map:mine?faceTexMe:faceTexFoe,roughness:.5})),false);
+  face.rotation.x=-Math.PI/2; face.position.y=1.186;
+  const hm=new S3({color:col(mine?0x2f6bff:0xef3e4a),roughness:.55});
+  add(new THREE.Mesh(new THREE.CylinderGeometry(.14,.19,.46,16),hm)).position.y=1.41;
+  add(new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),hm)).position.y=1.68;
+  const blades=[0,3,4,5,6,6,8][tier];
+  if(tier===0){const band=add(new THREE.Mesh(new THREE.TorusGeometry(1.05,.09,8,40),new S3({color:col(0x7a4a22),roughness:.8}))); band.rotation.x=Math.PI/2; band.position.y=.95;}
+  for(let i=0;i<blades;i++){
+    const pv=new THREE.Group(); pv.rotation.y=i/blades*Math.PI*2;
+    const len=.5+.05*tier,b=new THREE.Mesh(new THREE.ConeGeometry(.2+.01*tier,len,4),mat);
+    b.rotation.z=-Math.PI/2; b.rotation.x=.5; b.position.set(1.0+len/2-.08,.95,0); b.castShadow=true; pv.add(b); spin.add(pv);
+  }
+  if(tier>=5){
+    const gm=new THREE.MeshBasicMaterial({color:col(tier===5?0xd9d4ff:0xffe0f7)});
+    for(let k=0;k<tier-4;k++){const h=new THREE.Mesh(new THREE.TorusGeometry(1.32+.16*k,.035,6,48),gm); h.rotation.x=Math.PI/2; h.position.y=.6+.7*k; spin.add(h);}
+  }
+  spin.scale.setScalar(1+.03*tier);
+  return {root,tilt,spin};
+}
+function dropModel(m){ if(!m) return; scene.remove(m.root); m.root.traverse(o=>{if(o.geometry) o.geometry.dispose();}); }
+
+function makeThumbs(){
+  try{
+    const sz=256,rt=new THREE.WebGLRenderTarget(sz,sz); rt.texture.encoding=THREE.sRGBEncoding;
+    const ts=new THREE.Scene(); ts.environment=envTex; ts.add(new THREE.HemisphereLight(0xffffff,0x8899aa,.6));
+    const dl=new THREE.DirectionalLight(0xffffff,.85); dl.position.set(3,6,4); ts.add(dl);
+    const cam=new THREE.PerspectiveCamera(32,1,.1,50); cam.position.set(2.6,3.0,3.4); cam.lookAt(0,.72,0);
+    const px=new Uint8Array(sz*sz*4),c=document.createElement('canvas'); c.width=c.height=sz; const g=c.getContext('2d'),img=g.createImageData(sz,sz);
+    const oc=new THREE.Color(); renderer.getClearColor(oc); const oa=renderer.getClearAlpha();
+    renderer.setClearColor(0x000000,0);
+    for(let i=0;i<TOPS.length;i++){
+      const m=buildTop(i,true); m.tilt.rotation.z=.16; m.spin.rotation.y=.5; ts.add(m.root);
+      renderer.setRenderTarget(rt); renderer.clear(); renderer.render(ts,cam); renderer.readRenderTargetPixels(rt,0,0,sz,sz,px);
+      for(let y=0;y<sz;y++) img.data.set(px.subarray((sz-1-y)*sz*4,(sz-y)*sz*4),y*sz*4);
+      g.putImageData(img,0,0); thumbs[i]=c.toDataURL('image/png');
+      ts.remove(m.root); m.root.traverse(o=>{if(o.geometry) o.geometry.dispose();});
+    }
+    renderer.setRenderTarget(null); renderer.setClearColor(oc,oa); rt.dispose();
+  }catch(e){ renderer.setRenderTarget(null); }
+  for(let i=0;i<TOPS.length;i++) if(!thumbs[i]) thumbs[i]='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+}
+
+/* ---------- 遊戲狀態 ---------- */
+const G={phase:'home',t:0,cd:-1,score:[0,0],oppTier:0,oppChar:0,reward:3,found:false};
+const P={b:newBody(0,0,0),model:null,ang:0,tiltA:.04,prec:0,lx:0,lz:0};
+const O={b:newBody(0,0,0),model:null,ang:0,tiltA:.04,prec:0,lx:0,lz:0};
+const AI={t:0,mode:'hit',jx:0,jz:0,skill:.3};
+const input={on:false,tx:0,tz:0,kx:0,kz:0,fx:0,fz:0,ft:0,fvx:0,fvz:0,boost:0};
+const BOOST=7;   // 手指滑最快時，多加的速度
+const axis=new THREE.Vector3(),leanAxis=new THREE.Vector3(),leanQ=new THREE.Quaternion(),ringA=col(0x8fb4ff),ringB=col(0xffd23f);
+
+function setTop(T,tier,mine){ dropModel(T.model); T.model=buildTop(tier,mine); scene.add(T.model.root); T.b=newBody(tier,T.b.x,T.b.z); T.tiltA=.04; }
+function setPhase(p){G.phase=p; G.t=0;}
+
+function refreshHome(){
+  $('chipAva').innerHTML=avatar(S.char); $('chipName').textContent=CHARS[S.char].name; $('chipPts').textContent=S.points;
+  $('using').textContent='現在用：'+TOPS[S.use].name; $('soundBtn').textContent='聲音：'+(S.sound?'開':'關');
+}
+function goHome(){
+  ['hud','wait','result','banner','hint','shop','pick'].forEach(id=>show(id,false));
+  dropModel(O.model); O.model=null; P.b=newBody(S.use,0,0); input.on=false; targetRing.visible=false; meRing.visible=false;
+  $('big').className=''; refreshHome(); show('home'); setPhase('home');
+}
+function startMatch(){
+  wake();
+  let t=S.use+[-1,0,0,0,1][Math.floor(Math.random()*5)]; if(S.played<2) t=Math.min(t,S.use);
+  G.oppTier=Math.max(0,Math.min(TOPS.length-1,t));
+  do{G.oppChar=Math.floor(Math.random()*CHARS.length);}while(G.oppChar===S.char);
+  G.reward=3+2*G.oppTier; AI.skill=Math.min(.8,.2+.06*G.oppTier+Math.min(.18,S.wins*.01));
+  G.score=[0,0]; G.found=false;
+  show('home',false); show('result',false); show('waitSeek'); show('waitFound',false); show('wait');
+  setPhase('waiting');
+}
+function showFound(){
+  const c=CHARS[G.oppChar];
+  $('foundAva').innerHTML=avatar(G.oppChar); $('foundName').textContent='電腦・'+c.name;
+  $('foundTop').textContent=TOPS[G.oppTier].name; $('foundPts').textContent=G.reward;
+  show('waitSeek',false); show('waitFound'); tone(660,.12); tone(990,.2,'square',.1,.12);
+  setTop(O,G.oppTier,false); placeStart();
+  $('hudMeAva').innerHTML=avatar(S.char); $('hudMeName').textContent=CHARS[S.char].name;
+  $('hudFoeAva').innerHTML=avatar(G.oppChar); $('hudFoeName').textContent='電腦・'+c.name;
+  pips();
+}
+function placeStart(){ P.b=newBody(S.use,0,5.6); O.b=newBody(G.oppTier,0,-5.6); P.tiltA=O.tiltA=.04; AI.t=.4; }
+function pips(){
+  [...$('pipsMe').children].forEach((e,i)=>e.classList.toggle('on',i<G.score[0]));
+  [...$('pipsFoe').children].forEach((e,i)=>e.classList.toggle('on',i<G.score[1]));
+}
+function beginRound(){ placeStart(); show('banner',false); show('hud'); G.cd=-1; input.on=false; meRing.visible=true; if(!S.hint2) show('hint'); setPhase('countdown'); }
+function big(txt,cls){ const e=$('big'); e.textContent=txt; e.className=''; void e.offsetWidth; e.className='pop'+(cls?' '+cls:''); }
+function launch(){ P.b.vx=3; P.b.vz=-4.5; O.b.vx=-3; O.b.vz=4.5; }
+function endRound(){
+  const pl=P.b.out||P.b.dead,ol=O.b.out||O.b.dead; if(!pl&&!ol) return;
+  const b=$('banner'); let t,s;
+  if(pl&&ol){b.className='stk'; t='平手！'; s='這一局再來一次';}
+  else if(ol){G.score[0]++; b.className='stk me'; t='你得 1 分！'; s=O.b.out?'對手被撞出場了':'對手的陀螺停了'; jingle([660,880]);}
+  else{G.score[1]++; b.className='stk foe'; t='對手得 1 分'; s=P.b.out?'你被撞出場了':'你的陀螺停了'; jingle([330,247],'triangle');}
+  $('bannerT').textContent=t; $('bannerS').textContent=s; show('banner'); pips();
+  input.on=false; targetRing.visible=false; show('hint',false); if(!S.hint2){S.hint2=true; save();}
+  setPhase('roundEnd');
+}
+function afterRound(){
+  show('banner',false);
+  if(G.score[0]<3&&G.score[1]<3){beginRound(); return;}
+  const win=G.score[0]>=3; S.played++;
+  if(win){S.wins++; S.points+=G.reward; jingle([523,659,784,1047]);} else jingle([392,330,262],'triangle');
+  save();
+  $('resTitle').textContent=win?'你贏了！':'這次輸了';
+  $('resScore').textContent='比數 '+G.score[0]+'：'+G.score[1];
+  $('resPts').innerHTML=win?'得到<strong>'+G.reward+'</strong>點，現在有 '+S.points+' 點':'沒有拿到點數，再試一次！';
+  const next=Math.max(...S.owned)+1;
+  const tip=$('resTip'); tip.hidden=!(win&&next<TOPS.length&&S.points>=TOPS[next].price);
+  if(!tip.hidden) tip.textContent='點數夠了，可以去商店買「'+TOPS[next].name+'」！';
+  meRing.visible=false; show('hud',false); show('result'); setPhase('result');
+}
+
+function playerSteer(){
+  const b=P.b;
+  if(input.kx||input.kz){const d=Math.hypot(input.kx,input.kz); return seek(b,b.x+input.kx/d*5,b.z+input.kz/d*5,1);}
+  if(!input.on){input.boost=0; return [0,0];}
+  let bx=input.fvx*.3,bz=input.fvz*.3; const bm=Math.hypot(bx,bz);       // 手指滑越快，加越多速度，方向跟著手指滑的方向
+  if(bm>BOOST){bx*=BOOST/bm; bz*=BOOST/bm;}
+  input.boost=Math.min(1,bm/BOOST);
+  return seek(b,input.tx,input.tz,1+.8*input.boost,bx,bz);
+}
+function onHit(h){
+  const y=heightAt(Math.hypot(h.x,h.z))+.95,n=6+Math.floor(h.power*14),sp=sparks;
+  for(let i=0;i<n;i++){const k=sp.next=(sp.next+1)%sp.N,a=Math.random()*6.283,v=rnd(3,9)*(.5+h.power);
+    sp.pos[k*3]=h.x; sp.pos[k*3+1]=y; sp.pos[k*3+2]=h.z; sp.vel[k*3]=Math.cos(a)*v; sp.vel[k*3+1]=rnd(3,8); sp.vel[k*3+2]=Math.sin(a)*v; sp.life[k]=rnd(.3,.6);}
+  flash.position.set(h.x,y,h.z); flash.scale.setScalar(.6); flash.material.opacity=.9;
+  shake=Math.max(shake,.15+.5*h.power); clashSound(h.power);
+}
+function syncModel(T,dt){
+  const b=T.b,m=T.model,sr=b.spin/100; if(!m) return;
+  m.root.position.set(b.x,b.y,b.z);
+  T.ang+=(b.dead?0:6+36*sr)*dt; m.spin.rotation.y=-T.ang;
+  const goal=b.dead?1.22:(b.out?.8:.04+.4*(1-sr)*(1-sr));
+  T.tiltA+=(goal-T.tiltA)*Math.min(1,dt*(b.dead?4:7));
+  if(!b.dead) T.prec+=(1.5+7*(1-sr))*dt;
+  axis.set(Math.cos(T.prec),0,Math.sin(T.prec)); m.tilt.quaternion.setFromAxisAngle(axis,T.tiltA);
+  const sp=Math.hypot(b.vx,b.vz),la=(b.dead||b.out)?0:Math.min(.45,sp*.032),k=Math.min(1,dt*8);   // 跑越快，往前傾越多
+  T.lx+=((sp>.01?b.vx/sp*la:0)-T.lx)*k; T.lz+=((sp>.01?b.vz/sp*la:0)-T.lz)*k;
+  const l=Math.hypot(T.lx,T.lz);
+  if(l>.002){leanAxis.set(T.lz/l,0,-T.lx/l); leanQ.setFromAxisAngle(leanAxis,l); m.tilt.quaternion.premultiply(leanQ);}
+}
+function update(dt){
+  clock+=dt; G.t+=dt; const ph=G.phase;
+  if(ph==='waiting'){
+    if(!G.found&&G.t>1.9){G.found=true; showFound();}
+    if(G.t>4){show('wait',false); beginRound();}
+  }else if(ph==='countdown'){
+    const i=Math.floor(G.t/.8);
+    if(i!==G.cd){G.cd=i;
+      if(i<3){big(String(3-i)); tone(440,.16);}
+      else{big('GO!','go'); tone(880,.45); launch(); setPhase('play');}
+    }
+  }else if(ph==='play'||ph==='roundEnd'){
+    const h=dt/2;
+    for(let k=0;k<2;k++){
+      let ps=[0,0],os=[0,0];
+      if(G.phase==='play'){ps=playerSteer(); os=aiSteer(O.b,P.b,AI,h);}
+      stepBody(P.b,h,ps[0],ps[1]); stepBody(O.b,h,os[0],os[1]);
+      const hit=collide(P.b,O.b); if(hit) onHit(hit);
+      if(G.phase==='play') endRound();
+    }
+    if(G.phase==='roundEnd'&&G.t>2.3) afterRound();
+  }
+  const fd=Math.exp(-5*dt); input.fvx*=fd; input.fvz*=fd;      // 手指停下來，加速就慢慢消失
+  syncModel(P,dt); syncModel(O,dt);
+  if(G.phase==='play'||G.phase==='countdown'||G.phase==='roundEnd'){
+    $('barMe').style.width=P.b.spin+'%'; $('barFoe').style.width=O.b.spin+'%';
+    meRing.position.set(P.b.x,P.b.y+3+Math.sin(clock*5)*.15,P.b.z); meRing.rotation.y=clock*2; meRing.visible=!P.b.out;
+  }
+  targetRing.visible=G.phase==='play'&&input.on;
+  if(targetRing.visible){targetRing.position.set(input.tx,heightAt(Math.hypot(input.tx,input.tz))+.16,input.tz); targetRing.rotation.z=clock*3;
+    targetRing.scale.setScalar(1+.9*input.boost); targetRing.material.color.copy(ringA).lerp(ringB,input.boost);}
+  // 火花
+  const sp=sparks; for(let k=0;k<sp.N;k++){ if(sp.life[k]<=0) continue; sp.life[k]-=dt; const j=k*3;
+    if(sp.life[k]<=0){sp.pos[j+1]=-999; continue;} sp.vel[j+1]-=22*dt; sp.pos[j]+=sp.vel[j]*dt; sp.pos[j+1]+=sp.vel[j+1]*dt; sp.pos[j+2]+=sp.vel[j+2]*dt; }
+  sp.geo.attributes.position.needsUpdate=true;
+  if(flash.material.opacity>0){flash.material.opacity=Math.max(0,flash.material.opacity-dt*3.5); flash.scale.addScalar(dt*9);}
+  // 鏡頭
+  const asp=camera.aspect,tf=Math.tan(camera.fov*Math.PI/360);
+  if(G.phase==='home'){const a=clock*.22,d=asp<1?13.5:8.5; goalPos.set(Math.sin(a)*d,asp<1?6.4:4.4,Math.cos(a)*d); goalLook.set(0,.85,0);}
+  else{const ey=asp<1?.9:.8,ez=Math.sqrt(1-ey*ey),ext=asp<1?R+.6:R+LEDGE+.5,d=Math.max(ext/(tf*asp),(ext*ey+2.2)/tf)*1.03,lz=-.9;
+    goalPos.set(0,ey*d,ez*d+lz); goalLook.set(0,0,lz);}
+  const kk=1-Math.exp(-3.2*dt); camPos.lerp(goalPos,kk); camLook.lerp(goalLook,kk);
+  shake=Math.max(0,shake-dt*2.2);
+  camera.position.set(camPos.x+rnd(-1,1)*shake,camPos.y+rnd(-1,1)*shake,camPos.z+rnd(-1,1)*shake*.5); camera.lookAt(camLook);
+  const cd=camPos.length(); scene.fog.near=cd+25; scene.fog.far=cd+110;
+}
+
+/* ---------- 商店 ---------- */
+const statBar=(n,v)=>`<span>${n}<i style="--v:${(v/2.7).toFixed(3)}"></i></span>`;
+function renderShop(){
+  $('shopPts').textContent=S.points;
+  $('shopList').innerHTML=TOPS.map((t,i)=>{
+    const own=S.owned.includes(i),use=S.use===i,can=S.points>=t.price;
+    const act=use?'<span class="on">使用中</span>':own?`<button class="stk" data-use="${i}">使用</button>`
+      :`<button class="stk buy" data-buy="${i}" ${can?'':'disabled'}>${t.price} 點<small>${can?'買這顆':'點數不夠'}</small></button>`;
+    return `<li class="${use?'use':''} ${own?'':'lock'}"><img src="${thumbs[i]}" alt=""><div><b>${t.name}</b>${own?'<em>我的</em>':''}<div class="stats">${statBar('攻擊',t.atk)}${statBar('防守',t.def)}${statBar('耐力',t.sta)}</div></div>${act}</li>`;
+  }).join('');
+}
+function equip(i){ S.use=i; save(); setTop(P,i,true); P.b=newBody(i,0,0); refreshHome(); renderShop(); }
+
+/* ---------- 選角色 ---------- */
+let pickSel=-1;
+function renderPick(){
+  $('chars').innerHTML=CHARS.map((c,i)=>`<button class="stk" data-c="${i}" aria-pressed="${i===pickSel}"><span class="ava">${avatar(i)}</span>${c.name}</button>`).join('');
+  $('pickOk').disabled=pickSel<0;
+}
+
+/* ---------- 開始 ---------- */
+function resize(){ const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+function start(data){
+  load(); if(data&&data.save) merge(data.save);
+  if(!window.THREE){ $('pick').querySelector('p').textContent='3D 畫面載不出來，請重新整理一次。'; return; }
+  try{ initScene(); }catch(e){ $('pick').querySelector('p').textContent='這台裝置開不了 3D 畫面。'; return; }
+  makeThumbs(); resize(); addEventListener('resize',resize);
+  setTop(P,S.use,true);
+  pickSel=S.char; renderPick();
+  if(S.char>=0) goHome(); else { show('pick'); }
+
+  $('chars').addEventListener('click',e=>{const b=e.target.closest('[data-c]'); if(!b) return; wake(); pickSel=+b.dataset.c; tone(520+pickSel*60,.1); renderPick();});
+  $('pickOk').addEventListener('click',()=>{ if(pickSel<0) return; wake(); S.char=pickSel; save(); jingle([523,784]); goHome(); });
+  $('chip').addEventListener('click',()=>{ pickSel=S.char; renderPick(); show('home',false); show('pick'); });
+  $('playBtn').addEventListener('click',startMatch);
+  $('againBtn').addEventListener('click',startMatch);
+  $('homeBtn').addEventListener('click',goHome);
+  $('quitBtn').addEventListener('click',goHome);
+  $('shopBtn').addEventListener('click',()=>{ wake(); renderShop(); show('shop'); });
+  $('shopClose').addEventListener('click',()=>show('shop',false));
+  $('shop').addEventListener('click',e=>{ if(e.target===$('shop')) show('shop',false); });
+  $('shopList').addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    if(b.dataset.use!==undefined){ tone(700,.1); equip(+b.dataset.use); }
+    else if(b.dataset.buy!==undefined){ const i=+b.dataset.buy,t=TOPS[i]; if(S.points<t.price||S.owned.includes(i)) return;
+      S.points-=t.price; S.owned.push(i); jingle([784,1047,1319]); equip(i); }
+  });
+  $('soundBtn').addEventListener('click',()=>{ S.sound=!S.sound; save(); refreshHome(); if(S.sound){wake(); tone(660,.12);} });
+
+  const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-.5),hit=new THREE.Vector3();
+  const aim=(e,first)=>{ const r=canvas.getBoundingClientRect(); ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1); ray.setFromCamera(ndc,camera);
+    if(!ray.ray.intersectPlane(plane,hit)) return;
+    const now=performance.now();
+    if(!first&&input.ft){const dtf=Math.max(.008,(now-input.ft)/1000); input.fvx+=((hit.x-input.fx)/dtf-input.fvx)*.5; input.fvz+=((hit.z-input.fz)/dtf-input.fvz)*.5;}
+    else{input.fvx=0; input.fvz=0;}
+    input.fx=hit.x; input.fz=hit.z; input.ft=now;
+    const d=Math.hypot(hit.x,hit.z),m=R*.8; if(d>m){hit.x*=m/d; hit.z*=m/d;} input.tx=hit.x; input.tz=hit.z; input.on=true; };
+  canvas.addEventListener('pointerdown',e=>{ if(G.phase!=='play') return; try{canvas.setPointerCapture(e.pointerId);}catch(_){ } aim(e,true); e.preventDefault(); });
+  canvas.addEventListener('pointermove',e=>{ if(input.on&&G.phase==='play') aim(e); });
+  const up=()=>{input.on=false;}; canvas.addEventListener('pointerup',up); canvas.addEventListener('pointercancel',up);
+  const keys={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1],a:[-1,0],d:[1,0],w:[0,-1],s:[0,1]},down=new Set();
+  const kset=()=>{ input.kx=0; input.kz=0; down.forEach(k=>{input.kx+=keys[k][0]; input.kz+=keys[k][1];}); };
+  addEventListener('keydown',e=>{ if(keys[e.key]&&G.phase==='play'){ down.add(e.key); kset(); e.preventDefault(); } });
+  addEventListener('keyup',e=>{ if(down.delete(e.key)) kset(); });
+
+  camPos.set(0,9,14); let last=performance.now();
+  (function loop(now){ const dt=Math.min(.034,Math.max(0,(now-last)/1000)); last=now; update(dt); renderer.render(scene,camera); requestAnimationFrame(loop); })(last);
+}
+try{ window.claude&&window.claude.hot&&window.claude.hot.snapshot&&window.claude.hot.snapshot(()=>({save:S})); }catch(e){}
+if(window.claude&&window.claude.hot&&window.claude.hot.ready) window.claude.hot.ready(start); else start((window.claude&&window.claude.hot&&window.claude.hot.data)||{});
+</script>
+</body>
+</html>
