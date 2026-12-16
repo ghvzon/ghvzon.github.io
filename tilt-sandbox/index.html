@@ -516,13 +516,13 @@ function init3D(){
   const screwG=new THREE.CylinderGeometry(.011,.011,.006,16);
   for(const sxx of[-1,1])for(const syy of[-1,1]){const s=new THREE.Mesh(screwG,brass);s.rotation.x=PI/2;s.position.set(sxx*(FW/2+BD/2),syy*(FH/2+BD/2),T/2+.013);roll.add(s)}
   /* 後面是煙燻玻璃，前面是透明玻璃 */
-  const back=new THREE.Mesh(new THREE.PlaneGeometry(FW,FH),new THREE.MeshStandardMaterial({color:0x10151b,roughness:.18,metalness:.1,transparent:true,opacity:.86,envMap:env,envMapIntensity:.5}));
+  const back=new THREE.Mesh(new THREE.PlaneGeometry(FW,FH),new THREE.MeshStandardMaterial({color:0x10151b,roughness:.18,metalness:.1,transparent:true,opacity:.92,envMap:env,envMapIntensity:.25}));
   back.position.z=-T/2;roll.add(back);
-  const front=new THREE.Mesh(new THREE.PlaneGeometry(FW,FH),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.03,metalness:0,transparent:true,opacity:.07,envMap:env,envMapIntensity:1.6,depthWrite:false}));
+  const front=new THREE.Mesh(new THREE.PlaneGeometry(FW,FH),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.025,depthWrite:false}));
   front.position.z=T/2;front.renderOrder=6;roll.add(front);
   const gc=document.createElement('canvas');gc.width=256;gc.height=192;const g2=gc.getContext('2d');
   const sg=g2.createLinearGradient(0,0,256,192);
-  sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(.16,'rgba(255,255,255,.16)');sg.addColorStop(.22,'rgba(255,255,255,0)');sg.addColorStop(.27,'rgba(255,255,255,.09)');sg.addColorStop(.3,'rgba(255,255,255,0)');sg.addColorStop(1,'rgba(255,255,255,0)');
+  sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(.12,'rgba(255,255,255,0)');sg.addColorStop(.14,'rgba(255,255,255,.07)');sg.addColorStop(.16,'rgba(255,255,255,0)');sg.addColorStop(.19,'rgba(255,255,255,.035)');sg.addColorStop(.205,'rgba(255,255,255,0)');sg.addColorStop(1,'rgba(255,255,255,0)');
   g2.fillStyle=sg;g2.fillRect(0,0,256,192);
   const streak=new THREE.Mesh(new THREE.PlaneGeometry(FW,FH),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(gc),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
   streak.position.z=T/2+.001;streak.renderOrder=7;roll.add(streak);
@@ -548,7 +548,7 @@ function init3D(){
   }
   /* 彈珠：玻璃球裡有三片轉動的貓眼花瓣 */
   const sphG=new THREE.SphereGeometry(1,28,20),vaneG=new THREE.SphereGeometry(1,16,10),mats={};
-  const matFor=c=>mats[c]||(mats[c]={glass:new THREE.MeshStandardMaterial({color:new THREE.Color(c).lerp(new THREE.Color(0xffffff),.55),roughness:.04,metalness:.05,transparent:true,opacity:.42,envMap:env,envMapIntensity:2.4,depthWrite:false}),vane:new THREE.MeshStandardMaterial({color:c,roughness:.35,metalness:.05,envMap:env,envMapIntensity:.5})});
+  const matFor=c=>mats[c]||(mats[c]={glass:new THREE.MeshStandardMaterial({color:new THREE.Color(c).lerp(new THREE.Color(0xffffff),.2),roughness:.04,metalness:.05,transparent:true,opacity:.28,envMap:env,envMapIntensity:1.6,depthWrite:false}),vane:new THREE.MeshStandardMaterial({color:c,roughness:.35,metalness:.05,envMap:env,envMapIntensity:.5})});
   const mesh=new Map();
   function marbleMesh(m){
     let o=mesh.get(m.id);if(o)return o;
