@@ -4,39 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>傾斜沙盒實驗室</title>
-<meta name="claude:search" content="傾斜沙盒實驗室：一個擺在木桌上的 3D 玻璃沙畫框，架在黃銅轉軸上。傾斜 iPad（陀螺儀）或拖動鋼珠水平儀，框會在支架上轉動，一層層彩色沙、水和貓眼彈珠跟著重力流動、堆出斜坡。可以選八種沙色倒沙、加水、放彈珠、畫石牆、擦掉，搖一搖讓沙子跳起來，拖曳框外轉動視角。介面和聲波沙畫實驗室同一套：冷灰實驗桌、黃銅強調色，往下捲有原理說明（落沙格子模型、安息角）。">
+<meta name="claude:search" content="傾斜沙盒實驗室：一個擺在木桌上的 3D 玻璃沙畫框，架在黃銅轉軸上。傾斜 iPad（陀螺儀）或拖動鋼珠水平儀，框會在支架上轉動，一層層彩色沙、水和貓眼彈珠跟著重力流動、堆出斜坡。可以選八種沙色倒沙、加水、放彈珠、畫石牆、擦掉，搖一搖讓沙子跳起來，拖曳框外轉動視角。水用 Three.js 著色器畫成平滑的水面，有水面亮線、深淺色、波紋、水底光網和反光。滿版畫面，操作面板可以收合，按「說明」打開原理浮層（落沙格子模型、安息角）。配色和聲波沙畫實驗室同一套：冷灰實驗桌、黃銅強調色。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
 <style>
-/* 和聲波沙畫實驗室同一套：冷灰實驗桌、黃銅強調色。第一屏是整個實驗台，原理說明在第二屏；寬螢幕左框右控。 */
+/* 和聲波沙畫實驗室同一套：冷灰實驗桌、黃銅強調色。畫面滿版，標題和視角按鈕浮在上面；操作面板可收合（直放在下方、橫放靠右）；原理說明是浮層。 */
 :root{--bg:#e8ecf0;--surface:#f6f8fa;--ink:#16202b;--muted:#566473;--line:#c8d0d9;--accent:#95590c;--on-accent:#fff;--good:#1f7a4d;
   --plate:#12171d;--display:"Noto Serif TC","Songti TC",serif;--body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
 @media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1116;--surface:#151c24;--ink:#e7ecf1;--muted:#93a1b0;--line:#2a3541;--accent:#e2b05a;--on-accent:#1b1305;--good:#5fd39a}}
 *{box-sizing:border-box}
 html,body{height:100%}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 var(--body);overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 var(--body);overflow:hidden;overscroll-behavior:none}
 h1,h2{text-wrap:balance;margin:0}
 button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-.screen{height:100%;min-height:460px;max-width:1100px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 16px 12px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.bar h1{font:900 19px/1.3 var(--display);letter-spacing:.03em}
-.more{border:0;background:none;padding:4px 0 4px 8px;font-size:13px;font-weight:500;color:var(--accent);cursor:pointer;white-space:nowrap}
-.stage{position:relative;min-height:0;min-width:0}
-.box{position:absolute;inset:0;border-radius:10px;overflow:hidden}
-.box canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
-.box.flat{background:var(--plate);box-shadow:0 0 0 1px #000,0 0 0 6px #2b333d,0 6px 18px rgba(0,0,0,.25);inset:6px}
-.view,.drag,.toast{position:absolute;font-size:12px;line-height:1.3;color:#fff;background:rgba(18,23,29,.74);border-radius:999px}
-.view{top:8px;right:8px;min-width:56px;min-height:36px;padding:4px 12px;border:1px solid rgba(255,255,255,.28);font-weight:700;font-size:13px;cursor:pointer}
-.drag{left:8px;bottom:8px;padding:3px 10px;pointer-events:none}
-.toast{left:50%;top:8px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:4px 4px 4px 14px;font-size:13px;max-width:calc(100% - 130px);border:1px solid rgba(255,255,255,.28)}
+.screen{position:fixed;inset:0;--pr:0px;--ir:0px;--ib:0px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.box{position:absolute;inset:0;overflow:hidden}
+.box canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;outline-offset:-3px}
+.box.flat{background:var(--plate)}
+.bar{position:absolute;z-index:2;left:0;top:0;right:var(--pr);padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
+.bar h1{font:900 19px/1.3 var(--display);letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tops{display:flex;gap:6px;flex:none;pointer-events:auto}
+@media (max-width:419px){.bar h1{font-size:15px}}
+.view,.drag,.toast{position:absolute;z-index:1;font-size:12px;line-height:1.3;color:#fff;background:rgba(18,23,29,.74);border-radius:999px}
+.view{position:static;min-width:56px;min-height:38px;white-space:nowrap;padding:4px 12px;border:1px solid rgba(255,255,255,.28);font-weight:700;font-size:13px;cursor:pointer}
+.drag{left:max(10px,env(safe-area-inset-left));bottom:calc(max(var(--ib),env(safe-area-inset-bottom)) + 8px);padding:3px 10px;pointer-events:none;max-width:calc(100% - var(--ir) - 20px)}
+.toast{left:calc((100% - var(--ir))/2);top:calc(max(10px,env(safe-area-inset-top)) + 48px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:4px 4px 4px 14px;font-size:13px;max-width:calc(100% - var(--ir) - 24px);border:1px solid rgba(255,255,255,.28)}
 
-.note{position:absolute;left:8px;right:8px;bottom:40px;z-index:2;display:grid;gap:8px;padding:12px 14px;border-radius:10px;background:rgba(18,23,29,.9);color:#fff;font-size:14px;line-height:1.55;border:1px solid rgba(226,176,90,.6);max-width:520px;margin:0 auto}
+.note{position:absolute;left:12px;right:calc(var(--ir) + 12px);top:calc(max(10px,env(safe-area-inset-top)) + 52px);z-index:4;display:grid;gap:8px;padding:12px 14px;border-radius:10px;background:rgba(18,23,29,.9);color:#fff;font-size:14px;line-height:1.55;border:1px solid rgba(226,176,90,.6);max-width:520px;margin:0 auto}
 .note p{margin:0}
 .note div{display:flex;gap:8px;flex-wrap:wrap}
 .note button{border:0;border-radius:8px;min-height:38px;padding:0 14px;font-weight:700;font-size:14px;cursor:pointer;background:rgba(255,255,255,.18);color:#fff}
@@ -44,8 +44,17 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .frameNote{margin:0;padding:10px 12px;border-radius:8px;border:1.5px solid var(--accent);color:var(--ink);font-size:14px;line-height:1.55}
 .toast button{border:0;border-radius:999px;background:#e2b05a;color:#1b1305;font-weight:700;font-size:13px;min-height:30px;padding:0 12px;cursor:pointer}
 
-.ctl{display:grid;gap:8px;min-width:0}
-.read{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
+/* 操作面板：直放在下方、橫放靠右，可以收合成一條 */
+.ctl{position:absolute;z-index:3;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 16px));max-height:calc(100% - 64px);overflow:auto;overscroll-behavior:contain;display:grid;gap:8px;min-width:0;padding:10px 12px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.ctl-body{display:grid;gap:8px;min-width:0}
+.ctl[data-open="false"]{width:min(420px,calc(100% - 16px));padding:8px 12px}
+.ctl[data-open="false"] .ctl-body{display:none}
+.ctl[data-open="false"] .deg{font-size:24px}
+.ctl[data-open="false"] .level{width:50px;height:50px}
+.ctl[data-open="false"] .level::before{inset:16px}
+.fold{align-self:center;flex:none;min-width:48px;min-height:44px;padding:4px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;font-size:13px;line-height:1.2;cursor:pointer;white-space:nowrap}
+.fold:hover{border-color:var(--accent)}
+.read{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:12px}
 .deg{font:600 30px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em;min-width:3.2ch}
 .deg small{font-size:13px;font-weight:500;color:var(--muted);margin-left:3px;letter-spacing:0;font-family:var(--body)}
 .state{display:grid;gap:2px;justify-items:start;font-size:12px;line-height:1.35;color:var(--muted);white-space:nowrap;overflow:hidden}
@@ -65,22 +74,28 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .jar{display:grid;gap:2px;justify-items:center;padding:5px 1px 3px;border-radius:7px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font:500 11px/1.2 var(--body);white-space:nowrap}
 .jar i{display:block;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.55) 0 2px,transparent 2.6px),radial-gradient(circle at 66% 62%,rgba(0,0,0,.18) 0 2px,transparent 2.6px),radial-gradient(circle at 38% 70%,rgba(255,255,255,.3) 0 1.5px,transparent 2px),var(--c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.16),inset 0 0 0 1px rgba(0,0,0,.14)}
 .jar[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
-@media (min-width:880px) and (min-height:520px){
-  .screen{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto minmax(0,1fr);column-gap:28px;padding:16px 24px 20px}
-  .bar{grid-column:1/-1}
-  .ctl{align-self:center;gap:14px}
-  .deg{font-size:40px}
-  .level{width:84px;height:84px}
-  .level::before{inset:28px}
+@media (max-height:700px) and (orientation:portrait){.btn{min-height:38px}.jar{padding:3px 1px 2px}.jar i{width:22px;height:22px}}
+@media (orientation:landscape) and (min-width:700px){
+  .ctl,.ctl[data-open="false"]{left:auto;transform:none;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));bottom:auto;width:360px;max-height:calc(100% - 20px)}
+  .ctl{gap:12px;padding:12px 14px 14px}
+  .ctl-body{gap:12px}
   .jars{grid-template-columns:repeat(4,minmax(0,1fr))}
   .jar{grid-auto-flow:column;justify-content:start;gap:8px;padding:6px 8px;font-size:13px}
   .jar i{width:22px;height:22px}
 }
+@media (orientation:landscape) and (min-width:700px) and (min-height:600px){.deg{font-size:38px}.level{width:80px;height:80px}.level::before{inset:27px}.btn{min-height:44px}}
+@media (orientation:landscape) and (max-height:480px){.btn{min-height:34px}.jar{padding:3px 6px}}
 
-.learn{max-width:1100px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:16px}
+/* 原理說明浮層 */
+.modal{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.modal-bg{position:absolute;inset:0;background:rgba(5,8,11,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.modal-card{position:relative;width:min(980px,100%);max-height:100%;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.55);overflow:hidden}
+.modal-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line);background:var(--surface)}
+.modal-head h2{font:900 18px/1.3 var(--display);letter-spacing:.03em}
+.modal-body{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px;display:grid;gap:16px;align-content:start}
 .lede{margin:0;color:var(--muted);max-width:36em}
 .cols{display:grid;gap:16px}
-@media (min-width:880px){.learn{padding:28px 24px 56px}.cols{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}}
+@media (min-width:760px){.modal-body{padding:20px}.cols{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:12px}
 .panel h2{font:700 17px/1.4 var(--body)}
 .panel ol,.panel ul{margin:0;padding-left:1.3em;display:grid;gap:8px}
@@ -97,25 +112,27 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 </head>
 <body>
 <main class="screen" id="lab">
-  <header class="bar">
-    <h1>傾斜沙盒實驗室</h1>
-    <button class="more" id="more" type="button">原理說明 ↓</button>
-  </header>
-  <div class="stage" id="stage">
-    <div class="box" id="box">
-      <canvas id="flat" hidden role="img" aria-label="玻璃沙盒裡的沙子、水和彈珠。在盒子裡拖曳可以倒沙。"></canvas>
-      <button class="view" id="view" type="button" hidden>正面</button>
-      <span class="drag" id="drag" hidden>拖曳框外可轉動視角</span>
-      <div class="note" id="note" role="alert" hidden><p id="nmsg"></p><div><button class="main" id="nretry" type="button">再試一次</button><button id="nclose" type="button">先用水平儀</button></div></div>
-      <div class="toast" id="toast" role="status" hidden><span id="tmsg"></span><button id="tbtn" type="button">復原</button></div>
-    </div>
+  <div class="box" id="box">
+    <canvas id="flat" hidden role="img" aria-label="玻璃沙盒裡的沙子、水和彈珠。在盒子裡拖曳可以倒沙。"></canvas>
   </div>
-  <section class="ctl" aria-label="操作">
+  <header class="bar" id="bar">
+    <h1>傾斜沙盒實驗室</h1>
+    <div class="tops">
+      <button class="view" id="view" type="button" hidden>正面</button>
+      <button class="view" id="more" type="button" aria-haspopup="dialog">說明</button>
+    </div>
+  </header>
+  <span class="drag" id="drag" hidden>拖曳框外可轉動視角</span>
+  <div class="note" id="note" role="alert" hidden><p id="nmsg"></p><div><button class="main" id="nretry" type="button">再試一次</button><button id="nclose" type="button">先用水平儀</button></div></div>
+  <div class="toast" id="toast" role="status" hidden><span id="tmsg"></span><button id="tbtn" type="button">復原</button></div>
+<section class="ctl" id="ctl" aria-label="操作面板" data-open="true">
     <div class="read">
       <div class="deg"><span id="deg">0</span><small id="side">° 正立</small></div>
       <div class="state"><span class="pill" id="pill">手動傾斜</span><span id="low">低處：下方</span></div>
       <div class="level" id="level" role="slider" tabindex="0" aria-label="傾斜方向：鋼珠滾到哪邊，哪邊就是低處" aria-valuetext="正立"><i class="knob" id="knob"></i></div>
+      <button class="fold" id="fold" type="button" aria-expanded="true" aria-controls="ctlBody">收合</button>
     </div>
+    <div class="ctl-body" id="ctlBody">
     <div class="btns" role="group" aria-label="工具">
       <button class="btn" type="button" data-t="sand" aria-pressed="true">倒沙</button>
       <button class="btn" type="button" data-t="water" aria-pressed="false">加水</button>
@@ -131,9 +148,14 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
       <button class="btn" id="clear" type="button">清空</button>
       <button class="btn" id="reseed" type="button">重新擺設</button>
     </div>
+    </div>
   </section>
 </main>
-<div class="learn" id="learn">
+<div class="modal" id="learn" hidden>
+  <div class="modal-bg" id="learnBg"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="learnT">
+    <header class="modal-head"><h2 id="learnT">原理說明</h2><button class="fold" id="learnX" type="button">關閉</button></header>
+    <div class="modal-body" id="learnBody" tabindex="0">
   <p class="lede">框裡的沙子、水和彈珠都只聽重力的話。把框轉一個角度，它們就重新找低處，一層層的顏色也跟著流成新的花紋。</p>
   <div class="cols">
     <section class="panel">
@@ -163,10 +185,13 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
         <li>開「陀螺儀」後直接歪 iPad：框固定在桌上，換成你手上的 iPad 在歪。用力搖 iPad，沙子會跳起來。</li>
         <li>iPhone 和 iPad 要按「開始」或「陀螺儀」再按允許。在 Claude 的預覽裡讀不到陀螺儀，要用網址單獨開。</li>
         <li>按「清空」後幾秒內，可以按「復原」拿回來。</li>
+        <li>面板右上角的「收合」可以把操作面板縮成一條，畫面就更大。</li>
       </ul>
     </section>
   </div>
   <p class="fine">本頁用簡化的落沙格子模型（falling sand）計算，沙、水和彈珠的動作只是示意，不是真實的顆粒力學。</p>
+    </div>
+  </div>
 </div>
 <div id="intro">
   <div class="card">
@@ -195,7 +220,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 <script>
 {
 const $=id=>document.getElementById(id);
-const box=$('box'),stage=$('stage');
+const box=$('box');
 const EMPTY=0,SAND=1,WATER=2,STONE=3,TAU=Math.PI*2,PI=Math.PI;
 const DX=[1,1,0,-1,-1,-1,0,1],DY=[0,1,1,1,0,-1,-1,-1];
 const R=Math.random;
@@ -499,9 +524,13 @@ function init3D(){
     const c1=gy+R()*5-2.5,c2=gy+R()*5-2.5,c3=gy+R()*3-1.5;
     for(let rep=0;rep<2;rep++){const ox=gx-rep*512;tx.beginPath();tx.moveTo(ox,gy);tx.bezierCurveTo(ox+gl/3,c1,ox+gl*2/3,c2,ox+gl,c3);tx.stroke()}
   }
-  const wood=new THREE.CanvasTexture(tc);wood.encoding=THREE.sRGBEncoding;wood.wrapS=wood.wrapT=THREE.RepeatWrapping;wood.repeat.set(2,1.5);
-  const table=new THREE.Mesh(new THREE.BoxGeometry(3.8,.12,2.9),new THREE.MeshStandardMaterial({map:wood,roughness:.8,metalness:0}));
+  const wood=new THREE.CanvasTexture(tc);wood.encoding=THREE.sRGBEncoding;wood.wrapS=wood.wrapT=THREE.RepeatWrapping;wood.repeat.set(7.4,5.2);
+  const table=new THREE.Mesh(new THREE.BoxGeometry(14,.12,10),new THREE.MeshStandardMaterial({map:wood,roughness:.8,metalness:0}));
   table.position.y=-.06;scene.add(table);
+  /* 滿版：桌子鋪滿整個畫面，遠處淡進頁面的底色 */
+  const fogC=new THREE.Color();
+  const setFog=()=>{const v=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()||'#e8ecf0';fogC.set(v);scene.fog=new THREE.Fog(fogC.clone(),3.2,7.5)};
+  setFog();if(window.matchMedia){const mq=matchMedia('(prefers-color-scheme: dark)');if(mq.addEventListener)mq.addEventListener('change',setFog)}
   const sc=document.createElement('canvas');sc.width=sc.height=256;const sx=sc.getContext('2d');
   sx.shadowColor='rgba(0,0,0,0.5)';sx.shadowBlur=26;sx.shadowOffsetX=600;sx.beginPath();sx.ellipse(128-600,132,62,34,0,0,TAU);sx.fill();
   sx.shadowColor='rgba(0,0,0,0.22)';sx.shadowBlur=40;sx.fillRect(28-600,150,200,34);
@@ -549,46 +578,80 @@ function init3D(){
   /* 濺起來的水滴還是用小點 */
   const WtM=new THREE.PointsMaterial({size:CELL*1.6,vertexColors:true,map:disc(true),transparent:true,opacity:.85,depthWrite:false,sizeAttenuation:true}),Wt=mk(WtM);
   let waterOK=true,frames=0;
-  /* 水體：把水格子做成一張貼圖，用著色器畫出平滑的水面、深淺、折射波紋、光斑和反光 */
+  /* 水體：水格子先在 CPU 上模糊成平滑的場（R＝水，G＝水加沙和石頭），
+     著色器再用雙三次（B-spline）取樣，水面就是一條平滑曲線，不會跟著格子一階一階。
+     碰到沙的地方 G 不會掉，所以只有碰到空氣的水面才會有亮線。 */
   const wd=new Uint8Array(W*H*4),wtex=new THREE.DataTexture(wd,W,H,THREE.RGBAFormat);
   wtex.magFilter=wtex.minFilter=THREE.LinearFilter;wtex.generateMipmaps=false;wtex.needsUpdate=true;
-  const WU={map:{value:wtex},tx:{value:new THREE.Vector2(1/W,1/H)},time:{value:0},up:{value:new THREE.Vector2(0,-1)}};
+  /* 兩個場擠在同一個整數裡一起模糊（水在低 16 位、水加沙在高 16 位），權重 1-4-6-4-1，總和 256 */
+  const pA=new Uint32Array(W*H),pT=new Uint32Array(W*H),pO=new Uint32Array(W*H);
+  function blurP(){
+    for(let y=0;y<H;y++){const o=y*W;
+      for(let x=2;x<W-2;x++){const i=o+x;pT[i]=pA[i-2]+pA[i+2]+4*(pA[i-1]+pA[i+1])+6*pA[i]}
+      const e0=pA[o],e1=pA[o+1],l1=pA[o+W-1],l2=pA[o+W-2];
+      pT[o]=e0*11+4*e1+pA[o+2];pT[o+1]=e0*5+6*e1+4*pA[o+2]+pA[o+3];
+      pT[o+W-1]=l1*11+4*l2+pA[o+W-3];pT[o+W-2]=l1*5+6*l2+4*pA[o+W-3]+pA[o+W-4];
+    }
+    for(let y=0;y<H;y++){const y0=Math.max(0,y-2)*W,y1=Math.max(0,y-1)*W,y2=y*W,y3=Math.min(H-1,y+1)*W,y4=Math.min(H-1,y+2)*W;
+      for(let x=0;x<W;x++)pO[y2+x]=pT[y0+x]+pT[y4+x]+4*(pT[y1+x]+pT[y3+x])+6*pT[y2+x]}
+  }
+  const WU={map:{value:wtex},res:{value:new THREE.Vector2(W,H)},tx:{value:new THREE.Vector2(1/W,1/H)},time:{value:0},up:{value:new THREE.Vector2(0,-1)}};
   const WVS='varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}';
   const WFS=`precision highp float;
-varying vec2 vUv;uniform sampler2D map;uniform vec2 tx,up;uniform float time,layer;
-float f(vec2 p){return texture2D(map,p).r;}
+varying vec2 vUv;uniform sampler2D map;uniform vec2 res,tx,up;uniform float time,layer;
+vec4 cubic(float v){vec4 n=vec4(1.0,2.0,3.0,4.0)-v;vec4 s=n*n*n;float x=s.x;float y=s.y-4.0*s.x;float z=s.z-4.0*s.y+6.0*s.x;float w=6.0-x-y-z;return vec4(x,y,z,w)*(1.0/6.0);}
+vec4 bc(vec2 uv){
+  uv=uv*res-0.5;vec2 fx=fract(uv);uv-=fx;
+  vec4 xc=cubic(fx.x),yc=cubic(fx.y);
+  vec4 c=uv.xxyy+vec2(-0.5,1.5).xyxy;
+  vec4 s=vec4(xc.xz+xc.yw,yc.xz+yc.yw);
+  vec4 o=(c+vec4(xc.yw,yc.yw)/s)/res.xxyy;
+  vec4 s0=texture2D(map,o.xz),s1=texture2D(map,o.yz),s2=texture2D(map,o.xw),s3=texture2D(map,o.yw);
+  float sx=s.x/(s.x+s.y),sy=s.z/(s.z+s.w);
+  return mix(mix(s3,s2,sx),mix(s1,s0,sx),sy);
+}
 void main(){
   vec2 p=vec2(vUv.x,1.0-vUv.y);
-  float c=0.0;
-  for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)c+=f(p+vec2(float(i),float(j))*tx*1.35);
-  c/=9.0;
-  float a=smoothstep(0.3,0.58,c);
-  if(a<0.01)discard;
+  vec2 q=p*res;
+  vec4 c0=bc(p);
+  float F=c0.g,Rw=c0.r;
+  float wob=(0.035*sin(q.x*0.36+time*2.3)+0.022*sin(q.x*0.81-time*3.1+q.y*0.21))*(1.0-smoothstep(0.5,0.85,F));
+  float Fw=F+wob;
+  float aw=max(fwidth(Fw)*0.75,0.004);
+  float inside=smoothstep(0.5-aw,0.5+aw,Fw);
+  float wt=smoothstep(0.07,0.42,Rw);
+  float a=inside*wt;
+  if(a<0.004)discard;
+  if(layer<0.5){gl_FragColor=vec4(0.05,0.24,0.36,a*0.5);return;}
   vec2 u=normalize(up+vec2(1e-5));
-  float above=f(p+u*tx*2.2);
-  float surf=a*(1.0-smoothstep(0.15,0.6,above));
-  float dep=(f(p+u*tx*5.0)+f(p+u*tx*11.0)+f(p+u*tx*22.0)+f(p+u*tx*38.0))*0.25;
-  float gx=f(p+vec2(tx.x*2.0,0.0))-f(p-vec2(tx.x*2.0,0.0));
-  float gy=f(p+vec2(0.0,tx.y*2.0))-f(p-vec2(0.0,tx.y*2.0));
-  vec2 q=p*vec2(192.0,144.0);
-  vec2 rip=vec2(sin(q.x*0.42+time*2.1)+sin((q.x+q.y)*0.27-time*1.7),cos(q.y*0.37-time*1.9)+sin((q.x-q.y)*0.31+time*1.3))*0.09;
-  vec3 N=normalize(vec3(-gx*1.6+rip.x,gy*1.6+rip.y,1.0));
+  float gx=bc(p+vec2(tx.x,0.0)).g-F,gy=bc(p+vec2(0.0,tx.y)).g-F;
+  vec2 gr=vec2(gx,gy);float gm=length(gr);
+  vec2 nOut=-gr/max(gm,1e-4);
+  float topF=smoothstep(-0.25,0.7,dot(nOut,u));
+  float band=1.0-smoothstep(0.03,0.13+aw,Fw-0.5);
+  float line=band*inside*smoothstep(0.004,0.03,gm);
+  float under=smoothstep(0.1,0.18,Fw-0.5)*(1.0-smoothstep(0.18,0.42,Fw-0.5))*topF;
+  float dep=(texture2D(map,p+u*tx*4.0).r+texture2D(map,p+u*tx*10.0).r+texture2D(map,p+u*tx*20.0).r+texture2D(map,p+u*tx*36.0).r)*0.25;
+  vec2 rip=vec2(sin(q.x*0.42+time*2.1)+sin((q.x+q.y)*0.27-time*1.7),cos(q.y*0.37-time*1.9)+sin((q.x-q.y)*0.31+time*1.3))*0.05;
+  vec3 N=normalize(vec3(-gx*3.0+rip.x,gy*3.0+rip.y,1.0));
   vec3 L=normalize(vec3(-0.45,0.62,0.65));
-  float spec=pow(max(dot(reflect(-L,N),vec3(0.0,0.0,1.0)),0.0),36.0);
-  float k1=sin(q.x*0.21+sin(q.y*0.17+time*0.9)*2.2+time*0.7);
-  float k2=sin(q.y*0.19+sin(q.x*0.15-time*0.8)*2.4-time*0.6);
-  float caus=pow(abs(k1*k2),5.0)*(1.0-dep*0.7);
-  float edge=clamp(length(vec2(gx,gy))*1.4,0.0,1.0);
-  vec3 shallow=vec3(0.42,0.80,0.92),deep=vec3(0.03,0.22,0.42);
-  vec3 col=mix(shallow,deep,dep*0.85+0.1);
-  col+=caus*vec3(0.55,0.85,1.0)*0.55;
-  col=mix(col,vec3(0.86,0.97,1.0),surf*0.75);
-  col+=spec*0.9+edge*vec3(0.25,0.4,0.5);
-  float al=a*(0.42+0.4*dep)+surf*0.35+spec*0.6+caus*0.12;
-  if(layer<0.5){col=mix(deep,shallow,0.25);al=a*0.45;}
-  gl_FragColor=vec4(col,clamp(al,0.0,0.96));
+  float spec=pow(max(dot(reflect(-L,N),vec3(0.0,0.0,1.0)),0.0),48.0);
+  /* 水底光網：一張慢慢扭動的波紋，取它的零線當成亮線 */
+  vec2 w=q*0.11+0.9*vec2(sin(q.y*0.083+time*0.6),sin(q.x*0.071-time*0.5));
+  float v1=sin(w.x+time*0.7)+sin(w.y*1.13-time*0.5)+sin((w.x+w.y)*0.77+time*0.4);
+  float v2=sin(w.x*0.83-w.y*0.6-time*0.45)+sin(w.y*0.9+w.x*0.4+time*0.65);
+  float caus=max(1.0-smoothstep(0.0,0.32,abs(v1)),0.7*(1.0-smoothstep(0.0,0.3,abs(v2))));
+  caus*=(1.0-dep*0.7)*smoothstep(0.55,0.8,Fw);
+  vec3 shallow=vec3(0.36,0.74,0.88),deep=vec3(0.02,0.18,0.36);
+  vec3 col=mix(shallow,deep,dep*0.85+0.08);
+  col+=caus*vec3(0.5,0.82,1.0)*0.32;
+  col=mix(col,shallow*1.15,under*0.35);
+  col=mix(col,vec3(0.88,0.97,1.0),line*mix(0.35,0.9,topF));
+  col+=spec*0.7;
+  float al=a*(0.4+0.42*dep)+line*0.4*topF+spec*0.5+caus*0.07;
+  gl_FragColor=vec4(col,clamp(al,0.0,0.95));
 }`;
-  const wMat=lay=>new THREE.ShaderMaterial({uniforms:Object.assign({layer:{value:lay}},WU),vertexShader:WVS,fragmentShader:WFS,transparent:true,depthWrite:false});
+  const wMat=lay=>new THREE.ShaderMaterial({uniforms:Object.assign({layer:{value:lay}},WU),vertexShader:WVS,fragmentShader:WFS,transparent:true,depthWrite:false,extensions:{derivatives:true}});
   const waterB=new THREE.Mesh(new THREE.PlaneGeometry(FW,FH),wMat(0));waterB.position.z=-T/2+.003;waterB.renderOrder=1;roll.add(waterB);
   const waterF=new THREE.Mesh(new THREE.PlaneGeometry(FW,FH),wMat(1));waterF.position.z=T/2-.003;waterF.renderOrder=4;roll.add(waterF);
   const LX=new Float32Array(W),LY=new Float32Array(H);
@@ -616,8 +679,13 @@ void main(){
   let az=AZ0,el=EL0,zoom=1,tAz=az,tEl=el,anim=false,front0=false,curRoll=0,curLean=0;
   const viewBtn=$('view'),dragHint=$('drag');
   const clampEl=v=>Math.max(.02,Math.min(1.3,v));
+  let inT=0,inR=0,inB=0,vw=1,vh=1;
+  function applyInset(){
+    const fw=Math.max(80,vw-inR),fh=Math.max(80,vh-inT-inB);
+    cam.setViewOffset(vw,vh,inR/2,(inB-inT)/2,vw,vh);cam.userData.fit=Math.max(2.3*vh/fh,2.85*vh/fw);
+  }
   function placeCam(){
-    const d=Math.max(2.3,2.85/cam.aspect)*zoom,c=Math.cos(el);
+    const d=(cam.userData.fit||Math.max(2.3,2.85/cam.aspect))*zoom,c=Math.cos(el);
     cam.position.set(tgt.x+d*c*Math.sin(az),tgt.y+d*Math.sin(el),tgt.z+d*c*Math.cos(az));cam.lookAt(tgt);
   }
   function setFront(on){front0=on;viewBtn.textContent=on?'斜看':'正面'}
@@ -662,17 +730,25 @@ void main(){
     cv,is3d:true,pick,orbitDown,orbitMove,orbitUp,
     resize(){
       const w=Math.max(60,box.clientWidth),h=Math.max(60,box.clientHeight);
-      Rn.setPixelRatio(Math.min(window.devicePixelRatio||1,2));Rn.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+      Rn.setPixelRatio(Math.min(window.devicePixelRatio||1,2));Rn.setSize(w,h,false);cam.aspect=w/h;vw=w;vh=h;applyInset();
     },
+    inset(t,r,b){inT=t;inR=r;inB=b;applyInset()},
     draw(t,dt){
       const ph=t/1000,[ux,uy]=upDir();
-      S.n=0;Wt.n=0;wd.fill(0);
+      S.n=0;Wt.n=0;
+      if(waterOK){
+        for(let i=0;i<W*H;i++){const tt=type[i];pA[i]=tt===EMPTY?0:tt===WATER?65537:65536}
+        blurP();
+        for(let i=0,k=0;i<W*H;i++,k+=4){const v=pO[i];wd[k]=((v&65535)*255)>>8;wd[k+1]=((v>>>16)*255)>>8}
+        wtex.needsUpdate=true;
+      }
       for(let y=0;y<H;y++){const ly=LY[y];for(let x=0;x<W;x++){
         const i=y*W+x,tt=type[i];if(tt===EMPTY)continue;
-        if(tt===WATER){if(waterOK){wd[i*4]=255;continue}push(Wt,LX[x],ly,shadeCell(x,y,ux,uy,ph),0);continue}
+        /* 太細的水（單獨的水滴、細水柱）模糊後會不見，改用水滴點畫 */
+        if(tt===WATER){if(!waterOK||(pO[i]&65535)<108)push(Wt,LX[x],ly,shadeCell(x,y,ux,uy,ph),waterOK?30:0);continue}
         push(S,LX[x],ly,shadeCell(x,y,ux,uy,ph),0);
       }}
-      wtex.needsUpdate=true;WU.time.value=ph;
+      WU.time.value=ph;
       {const mg=Math.hypot(g.x,g.y)||1;WU.up.value.set(-g.x/mg,-g.y/mg)}
       for(const p of parts)push(p.t===WATER?Wt:S,p.x*CELL-FW/2,FH/2-p.y*CELL,p.c,p.t===WATER?50:20);
       for(const B of[S,Wt]){B.geo.setDrawRange(0,B.n);B.pa.updateRange.count=B.n*3;B.ca.updateRange.count=B.n*3;B.pa.needsUpdate=true;B.ca.needsUpdate=true}
@@ -703,7 +779,7 @@ function init2D(){
   off.width=W;off.height=H;const img=octx.createImageData(W,H),buf=new Uint32Array(img.data.buffer),bg=new Uint32Array(W*H);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const vx=x/W-.5,vy=y/H-.45,v=1-(vx*vx+vy*vy)*.9,n=R()*4-2;bg[y*W+x]=pack(Math.max(0,18*v+n),Math.max(0,23*v+n),Math.max(0,29*v+n))}
   box.classList.add('flat');cv.hidden=false;
-  let rx=0,ry=0,rw=1,rh=1,dpr=1;
+  let rx=0,ry=0,rw=1,rh=1,dpr=1,i2=[0,0,0];
   function drawMarble(m){
     const X=rx+m.x/W*rw,Y=ry+m.y/H*rh,Rr=m.r/W*rw;
     const gr=ctx.createRadialGradient(X-Rr*.3,Y-Rr*.35,Rr*.05,X,Y,Rr);
@@ -716,10 +792,11 @@ function init2D(){
   }
   return{
     cv,is3d:false,orbitDown(){},orbitMove(){return false},orbitUp(){},
+    inset(t,r,b){i2=[t,r,b];this.resize()},
     pick(cx,cy){const r=cv.getBoundingClientRect();const x=(cx-r.left-rx)/rw*W,y=(cy-r.top-ry)/rh*H;if(x<-2||y<-2||x>W+2||y>H+2)return null;return[Math.min(W-.01,Math.max(0,x)),Math.min(H-.01,Math.max(0,y))]},
     resize(){
       const w=cv.clientWidth||300,h=cv.clientHeight||200;dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
-      const s=Math.min(w/W,h/H);rw=W*s;rh=H*s;rx=(w-rw)/2;ry=(h-rh)/2;
+      const fw=Math.max(60,w-i2[1]-24),fh=Math.max(60,h-i2[0]-i2[2]-16),s=Math.min(fw/W,fh/H);rw=W*s;rh=H*s;rx=(fw+24-rw)/2;ry=i2[0]+8+(fh-rh)/2;
     },
     draw(t){
       const ph=t/1000,[ux,uy]=upDir();
@@ -847,11 +924,32 @@ const snap=()=>({t:type.slice(),c:col.slice(),m:marbles.map(m=>({...m}))});
 $('clear').addEventListener('click',()=>{undo=snap();type.fill(0);marbles=[];parts=[];toast('清空了',true)});
 $('reseed').addEventListener('click',()=>{undo=snap();seed();toast('重新擺好了',true)});
 $('tbtn').addEventListener('click',()=>{if(undo){type.set(undo.t);col.set(undo.c);marbles=undo.m;parts=[]}undo=null;toastEl.hidden=true});
-$('more').addEventListener('click',()=>$('learn').scrollIntoView({behavior:reduce?'auto':'smooth'}));
+/* 操作面板收合：把面板佔掉的範圍告訴鏡頭，框會移到空出來的地方 */
+const ctl=$('ctl'),lab=$('lab'),dockQ=window.matchMedia?matchMedia('(orientation:landscape) and (min-width:700px)'):null;
+let panelOpen=true;
+function layout(){
+  const BW=box.clientWidth,BH=box.clientHeight,r=ctl.getBoundingClientRect(),dock=!!(dockQ&&dockQ.matches);
+  const pr=dock?Math.max(0,BW-r.left):0,ir=dock?pr+4:0,ib=dock?0:Math.max(0,BH-r.top),it=$('bar').getBoundingClientRect().bottom+4;
+  lab.style.setProperty('--pr',pr+'px');lab.style.setProperty('--ir',ir+'px');lab.style.setProperty('--ib',ib+'px');
+  V.inset(it,ir,ib?ib+4:0);
+}
+$('fold').addEventListener('click',()=>{
+  panelOpen=!panelOpen;ctl.dataset.open=panelOpen;$('fold').textContent=panelOpen?'收合':'展開';$('fold').setAttribute('aria-expanded',panelOpen);layout();
+});
+/* 原理說明浮層 */
+let learnFrom=null;
+function openLearn(){learnFrom=document.activeElement;$('learn').hidden=false;$('learnX').focus()}
+function closeLearn(){if($('learn').hidden)return;$('learn').hidden=true;if(learnFrom&&learnFrom.focus)learnFrom.focus()}
+$('more').addEventListener('click',openLearn);$('learnX').addEventListener('click',closeLearn);$('learnBg').addEventListener('click',closeLearn);
+window.addEventListener('keydown',e=>{
+  if($('learn').hidden)return;
+  if(e.key==='Escape'){e.preventDefault();closeLearn()}
+  else if(e.key==='Tab'){e.preventDefault();(document.activeElement===$('learnX')?$('learnBody'):$('learnX')).focus()}
+},true);
 
 /* ---------- loop ---------- */
 seed();
-const ro=new ResizeObserver(()=>V.resize());ro.observe(box);V.resize();
+const ro=new ResizeObserver(()=>{V.resize();layout()});ro.observe(box);ro.observe(ctl);V.resize();layout();
 let last=performance.now();
 function frame(t){
   const dt=Math.min(.033,Math.max(0,(t-last)/1000));last=t;
