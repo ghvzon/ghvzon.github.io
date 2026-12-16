@@ -3,129 +3,209 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>傾斜沙盒</title>
-<meta name="claude:search" content="一個歪著玩的沙畫瓶網頁玩具：傾斜 iPad 或拖動鋼珠，玻璃盒裡一層層彩色沙、會反光的水和貓眼彈珠會跟著重力流動。從八個沙罐選顏色倒沙，加水、放彈珠、畫石牆，搖一搖會讓沙子跳起來，還有沙沙聲和彈珠碰撞聲。柿子紅背景上一個深色玻璃盒，像落沙遊戲（falling sand）或沙畫瓶。">
+<title>傾斜沙盒實驗室</title>
+<meta name="claude:search" content="傾斜沙盒實驗室：一個擺在木桌上的 3D 玻璃沙畫框，架在黃銅轉軸上。傾斜 iPad（陀螺儀）或拖動鋼珠水平儀，框會在支架上轉動，一層層彩色沙、水和貓眼彈珠跟著重力流動、堆出斜坡。可以選八種沙色倒沙、加水、放彈珠、畫石牆、擦掉，搖一搖讓沙子跳起來，拖曳框外轉動視角。介面和聲波沙畫實驗室同一套：冷灰實驗桌、黃銅強調色，往下捲有原理說明（落沙格子模型、安息角）。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--ink:#fff6ee;--deep:#3b120a;--chip:#fff6ee;--f:"Huninn","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-body{background:#d63f2a radial-gradient(130% 90% at 12% -10%,#ff9c55 0,#ef5a33 36%,#c9321f 70%,#9a2214 100%);color:var(--ink);font:16px/1.4 var(--f);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;display:flex;flex-direction:column;gap:12px;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
-header{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
-h1{font-size:clamp(30px,4.6vw,46px);line-height:1.05;margin:0;font-weight:400;text-shadow:0 3px 0 rgba(90,18,6,.35)}
-header p{margin:0 0 4px;flex:1;font-size:16px;opacity:.9}
-.chips{display:flex;gap:6px;margin-left:auto}
-#stage{flex:1;position:relative;border-radius:30px;overflow:hidden;background:#110d16;box-shadow:0 0 0 6px rgba(255,236,222,.18),0 0 0 8px rgba(70,12,4,.3),0 18px 34px rgba(70,10,0,.38)}
-#stage::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22),inset 0 22px 44px rgba(255,255,255,.05);background:linear-gradient(112deg,rgba(255,255,255,.08) 0 12%,transparent 12% 17%,rgba(255,255,255,.045) 17% 20%,transparent 20%)}
-#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-nav{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;background:rgba(70,14,6,.3);border-radius:28px;padding:8px 10px 8px 8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
-.tb{display:flex;flex-direction:column;gap:6px}
-.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-button{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border-radius:999px;border:0;background:rgba(255,246,238,.15);color:var(--ink);display:inline-flex;align-items:center;gap:7px;touch-action:manipulation;cursor:pointer}
-button[aria-pressed=true]{background:var(--chip);color:var(--deep)}
-button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-button svg{width:22px;height:22px;flex:none}
-.sep{width:1px;height:28px;background:rgba(255,246,238,.25);margin:0 4px}
-.jar{width:46px;padding:0;justify-content:center;background:transparent;border-radius:14px;min-height:52px}
-.jar i{display:block;width:24px;height:32px;margin-top:6px;border-radius:6px 6px 9px 9px;position:relative;background:linear-gradient(to top,var(--c) 0 64%,rgba(255,255,255,.14) 64%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),inset 5px 0 0 rgba(255,255,255,.16)}
-.jar i::before{content:"";position:absolute;left:2px;right:2px;top:-7px;height:6px;border-radius:3px 3px 1px 1px;background:#7a4a30;box-shadow:inset 0 2px 0 rgba(255,255,255,.2)}
-.jar[aria-pressed=true]{background:rgba(255,246,238,.22);box-shadow:0 0 0 2px var(--chip)}
-.lv{display:flex;align-items:center;gap:10px}
-.lv span{font-size:14px;opacity:.9;text-align:right;line-height:1.25}
-#level{width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#6a2a1b,#2c0c06 72%);box-shadow:inset 0 4px 10px rgba(0,0,0,.65),0 0 0 3px rgba(255,246,238,.38);position:relative;touch-action:none;flex:none;cursor:grab}
-#level::before{content:"";position:absolute;inset:26px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,246,238,.22)}
-#knob{position:absolute;width:28px;height:28px;border-radius:50%;left:50%;top:50%;margin:-14px;background:radial-gradient(circle at 34% 30%,#fff 0 12%,#e2ddd8 26%,#8a837e 70%,#45403c);box-shadow:0 4px 5px rgba(0,0,0,.5)}
-#toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(255,246,238,.95);color:#2a1712;padding:10px 16px;border-radius:18px;display:none;align-items:center;gap:12px;max-width:calc(100% - 32px);box-shadow:0 8px 20px rgba(0,0,0,.35)}
-#toast button{background:#e5482f;color:#fff;min-height:38px}
-#intro{position:fixed;inset:0;background:rgba(34,8,4,.42);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
-.card{background:radial-gradient(120% 90% at 20% 0,#ff9c55,#e5482f 55%,#b92a1a);border-radius:34px;padding:clamp(22px,5vw,40px);max-width:480px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(40,6,0,.5),inset 0 0 0 2px rgba(255,255,255,.22)}
-.card svg{width:min(100%,280px);height:auto;display:block;margin:0 auto 8px}
-.card h2{font-size:clamp(38px,8vw,52px);line-height:1.05;margin:0 0 10px;font-weight:400}
-.card p{margin:0 0 22px;font-size:17px}
-#go{font-size:26px;min-height:66px;padding:0 54px;background:var(--chip);color:var(--deep);box-shadow:0 6px 0 rgba(90,18,6,.45)}
-#go:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(90,18,6,.45)}
-.card small{display:block;margin-top:18px;font-size:14px;opacity:.9}
-@media(max-width:700px){header p{display:none}.lv span{display:none}button{padding:0 11px}.jar{width:40px}nav{align-items:end}}
+/* 和聲波沙畫實驗室同一套：冷灰實驗桌、黃銅強調色。第一屏是整個實驗台，原理說明在第二屏；寬螢幕左框右控。 */
+:root{--bg:#e8ecf0;--surface:#f6f8fa;--ink:#16202b;--muted:#566473;--line:#c8d0d9;--accent:#95590c;--on-accent:#fff;--good:#1f7a4d;
+  --plate:#12171d;--display:"Noto Serif TC","Songti TC",serif;--body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0c1116;--surface:#151c24;--ink:#e7ecf1;--muted:#93a1b0;--line:#2a3541;--accent:#e2b05a;--on-accent:#1b1305;--good:#5fd39a}}
+*{box-sizing:border-box}
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 var(--body);overscroll-behavior:none}
+h1,h2{text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.screen{height:100%;min-height:460px;max-width:1100px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 16px 12px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bar h1{font:900 19px/1.3 var(--display);letter-spacing:.03em}
+.more{border:0;background:none;padding:4px 0 4px 8px;font-size:13px;font-weight:500;color:var(--accent);cursor:pointer;white-space:nowrap}
+.stage{position:relative;min-height:0;min-width:0}
+.box{position:absolute;inset:0;border-radius:10px;overflow:hidden}
+.box canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.box.flat{background:var(--plate);box-shadow:0 0 0 1px #000,0 0 0 6px #2b333d,0 6px 18px rgba(0,0,0,.25);inset:6px}
+.view,.drag,.toast{position:absolute;font-size:12px;line-height:1.3;color:#fff;background:rgba(18,23,29,.74);border-radius:999px}
+.view{top:8px;right:8px;min-width:56px;min-height:36px;padding:4px 12px;border:1px solid rgba(255,255,255,.28);font-weight:700;font-size:13px;cursor:pointer}
+.drag{left:8px;bottom:8px;padding:3px 10px;pointer-events:none}
+.toast{left:50%;top:8px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:4px 4px 4px 14px;font-size:13px;max-width:calc(100% - 130px);border:1px solid rgba(255,255,255,.28)}
+.toast button{border:0;border-radius:999px;background:#e2b05a;color:#1b1305;font-weight:700;font-size:13px;min-height:30px;padding:0 12px;cursor:pointer}
+
+.ctl{display:grid;gap:8px;min-width:0}
+.read{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px}
+.deg{font:600 30px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em;min-width:3.2ch}
+.deg small{font-size:13px;font-weight:500;color:var(--muted);margin-left:3px;letter-spacing:0;font-family:var(--body)}
+.state{display:grid;gap:2px;justify-items:start;font-size:12px;line-height:1.35;color:var(--muted);white-space:nowrap;overflow:hidden}
+.pill{font-size:12px;font-weight:700;padding:1px 9px;border-radius:999px;border:1.5px solid var(--line);color:var(--muted)}
+.pill[data-s="on"]{border-color:var(--good);background:var(--good);color:var(--surface)}
+.level{width:66px;height:66px;border-radius:50%;position:relative;touch-action:none;cursor:grab;flex:none;
+  background:radial-gradient(circle at 50% 40%,#2b333d,#12171d 70%);box-shadow:0 0 0 4px var(--surface),0 0 0 5.5px var(--line),inset 0 3px 8px rgba(0,0,0,.6)}
+.level::before{content:"";position:absolute;inset:22px;border-radius:50%;box-shadow:0 0 0 1px rgba(226,176,90,.45)}
+.level::after{content:"";position:absolute;left:50%;top:6px;bottom:6px;width:1px;background:rgba(255,255,255,.12)}
+.knob{position:absolute;width:22px;height:22px;border-radius:50%;left:50%;top:50%;margin:-11px;background:radial-gradient(circle at 34% 30%,#fff 0 12%,#dfe3e7 28%,#8a9099 70%,#424851);box-shadow:0 3px 4px rgba(0,0,0,.55);pointer-events:none}
+.btns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.btn{min-height:42px;padding:4px 2px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);font-weight:500;font-size:13px;cursor:pointer;line-height:1.2;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn[aria-pressed="true"],.btn.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+@media (max-width:345px){.btn{font-size:11.5px}}
+.jars{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+.jar{display:grid;gap:2px;justify-items:center;padding:5px 1px 3px;border-radius:7px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font:500 11px/1.2 var(--body);white-space:nowrap}
+.jar i{display:block;width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.55) 0 2px,transparent 2.6px),radial-gradient(circle at 66% 62%,rgba(0,0,0,.18) 0 2px,transparent 2.6px),radial-gradient(circle at 38% 70%,rgba(255,255,255,.3) 0 1.5px,transparent 2px),var(--c);box-shadow:inset 0 -3px 0 rgba(0,0,0,.16),inset 0 0 0 1px rgba(0,0,0,.14)}
+.jar[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+@media (min-width:880px) and (min-height:520px){
+  .screen{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto minmax(0,1fr);column-gap:28px;padding:16px 24px 20px}
+  .bar{grid-column:1/-1}
+  .ctl{align-self:center;gap:14px}
+  .deg{font-size:40px}
+  .level{width:84px;height:84px}
+  .level::before{inset:28px}
+  .jars{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .jar{grid-auto-flow:column;justify-content:start;gap:8px;padding:6px 8px;font-size:13px}
+  .jar i{width:22px;height:22px}
+}
+
+.learn{max-width:1100px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:16px}
+.lede{margin:0;color:var(--muted);max-width:36em}
+.cols{display:grid;gap:16px}
+@media (min-width:880px){.learn{padding:28px 24px 56px}.cols{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:12px}
+.panel h2{font:700 17px/1.4 var(--body)}
+.panel ol,.panel ul{margin:0;padding-left:1.3em;display:grid;gap:8px}
+.fine{margin:0;font-size:13px;color:var(--muted);max-width:60em}
+
+#intro{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:20px;background:rgba(12,17,22,.42);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.card{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;max-width:430px;width:100%;padding:22px;display:grid;gap:12px;box-shadow:0 22px 50px rgba(0,0,0,.3)}
+.card svg{width:100%;max-width:300px;height:auto;justify-self:center;display:block}
+.card h2{font:900 26px/1.3 var(--display);letter-spacing:.03em}
+.card p{margin:0}
+.card .btn{min-height:52px;font-size:18px}
+.card small{font-size:12.5px;line-height:1.5;color:var(--muted)}
 </style>
 </head>
 <body>
-<header>
-  <h1>傾斜沙盒</h1>
-  <p>選一罐沙倒進去，歪一歪，看它們一層層流動。</p>
-  <div class="chips">
-    <button id="snd" type="button" aria-pressed="true">聲音：開</button>
-    <button id="mode" type="button" aria-pressed="false">陀螺儀：關</button>
-  </div>
-</header>
-<div id="stage">
-  <canvas id="cv"></canvas>
-  <div id="toast" role="status"><span id="tmsg"></span><button id="tbtn" type="button">復原</button></div>
-</div>
-<nav>
-  <div class="tb">
-    <div class="row" id="jars"></div>
-    <div class="row">
-      <button type="button" data-t="water" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3c3.5 4.6 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.4 6-11z" fill="#38b6ff"/><path d="M9 14.5a3 3 0 0 0 2.5 3" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>水</button>
-      <button type="button" data-t="marble" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="#4cc9f0"/><path d="M6 13c3-4 6 2 12-2" stroke="#ffd23f" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="9" cy="8.3" rx="2.2" ry="1.4" fill="#fff" transform="rotate(-30 9 8.3)"/></svg>彈珠</button>
-      <button type="button" data-t="stone" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="8" height="5" rx="1" fill="#9a8f89"/><rect x="13" y="6" width="8" height="5" rx="1" fill="#7d736e"/><rect x="7" y="13" width="10" height="5" rx="1" fill="#8b817b"/></svg>石牆</button>
-      <button type="button" data-t="erase" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 15l8-8 7 7-5 5H8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 11l6 6" stroke="currentColor" stroke-width="2"/></svg>擦掉</button>
-      <i class="sep"></i>
-      <button type="button" id="shake"><svg viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 8v8M20 8v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>搖一搖</button>
-      <button type="button" id="clear">清空</button>
+<main class="screen" id="lab">
+  <header class="bar">
+    <h1>傾斜沙盒實驗室</h1>
+    <button class="more" id="more" type="button">原理說明 ↓</button>
+  </header>
+  <div class="stage" id="stage">
+    <div class="box" id="box">
+      <canvas id="flat" hidden role="img" aria-label="玻璃沙盒裡的沙子、水和彈珠。在盒子裡拖曳可以倒沙。"></canvas>
+      <button class="view" id="view" type="button" hidden>正面</button>
+      <span class="drag" id="drag" hidden>拖曳框外可轉動視角</span>
+      <div class="toast" id="toast" role="status" hidden><span id="tmsg"></span><button id="tbtn" type="button">復原</button></div>
     </div>
   </div>
-  <div class="lv"><span>拖鋼珠<br>來傾斜</span><div id="level" role="slider" aria-label="傾斜方向，鋼珠滾到哪邊哪邊就是低處" tabindex="0"><i id="knob"></i></div></div>
-</nav>
+  <section class="ctl" aria-label="操作">
+    <div class="read">
+      <div class="deg"><span id="deg">0</span><small id="side">° 正立</small></div>
+      <div class="state"><span class="pill" id="pill">手動傾斜</span><span id="low">低處：下方</span></div>
+      <div class="level" id="level" role="slider" tabindex="0" aria-label="傾斜方向：鋼珠滾到哪邊，哪邊就是低處" aria-valuetext="正立"><i class="knob" id="knob"></i></div>
+    </div>
+    <div class="btns" role="group" aria-label="工具">
+      <button class="btn" type="button" data-t="sand" aria-pressed="true">倒沙</button>
+      <button class="btn" type="button" data-t="water" aria-pressed="false">加水</button>
+      <button class="btn" type="button" data-t="marble" aria-pressed="false">彈珠</button>
+      <button class="btn" type="button" data-t="stone" aria-pressed="false">石牆</button>
+      <button class="btn" type="button" data-t="erase" aria-pressed="false">擦掉</button>
+    </div>
+    <div class="jars" id="jars" role="group" aria-label="八種沙色"></div>
+    <div class="btns">
+      <button class="btn main" id="shake" type="button">搖一搖</button>
+      <button class="btn" id="mode" type="button" aria-pressed="false">陀螺儀</button>
+      <button class="btn" id="snd" type="button" aria-pressed="true">聲音</button>
+      <button class="btn" id="clear" type="button">清空</button>
+      <button class="btn" id="reseed" type="button">重新擺設</button>
+    </div>
+  </section>
+</main>
+<div class="learn" id="learn">
+  <p class="lede">框裡的沙子、水和彈珠都只聽重力的話。把框轉一個角度，它們就重新找低處，一層層的顏色也跟著流成新的花紋。</p>
+  <div class="cols">
+    <section class="panel">
+      <h2>沙子為什麼會這樣流？</h2>
+      <ol>
+        <li><b>每一粒沙只看自己腳下。</b>畫面被切成很多小格子，每一格的沙先試著往重力方向掉；掉不下去，就改往斜下方滑。</li>
+        <li><b>斜下方也被擋住，沙就停了。</b>所以沙堆總有一個固定的坡度，叫做<b>安息角</b>。框轉得太陡，坡面就整片崩下來。</li>
+        <li><b>水比沙更愛跑。</b>水掉不下去時會往兩旁流，所以水面最後總是平的。</li>
+        <li><b>沙比水重。</b>沙碰到水會沉下去，跟水交換位置。</li>
+      </ol>
+    </section>
+    <section class="panel">
+      <h2>動手試試看</h2>
+      <ul>
+        <li>把框慢慢轉到 45°，沙堆的坡面什麼時候開始崩？</li>
+        <li>一層一層倒不同顏色的沙，再整個轉一圈，看花紋怎麼變。</li>
+        <li>把彈珠放進水裡和放在沙上，哪一顆滾得快？</li>
+        <li>用石牆做一個漏斗，留一個小洞，讓沙像沙漏一樣流下去。</li>
+        <li>把鋼珠拉到水平儀中間，框會往後躺平，沙子幾乎不動。</li>
+      </ul>
+    </section>
+    <section class="panel">
+      <h2>操作小提醒</h2>
+      <ul>
+        <li>在框裡拖曳可以倒沙、加水或畫石牆；在框外拖曳可以轉動視角，兩指開合或滾輪可以縮放；按「正面」從正前方看。</li>
+        <li>拖右邊的鋼珠水平儀，框會在黃銅轉軸上轉；雙擊水平儀回到正立，方向鍵也能轉。</li>
+        <li>開「陀螺儀」後直接歪 iPad：框固定在桌上，換成你手上的 iPad 在歪。用力搖 iPad，沙子會跳起來。</li>
+        <li>iPhone 和 iPad 要按「開始」或「陀螺儀」再按允許。在 Claude 的預覽裡讀不到陀螺儀，要用網址單獨開。</li>
+        <li>按「清空」後幾秒內，可以按「復原」拿回來。</li>
+      </ul>
+    </section>
+  </div>
+  <p class="fine">本頁用簡化的落沙格子模型（falling sand）計算，沙、水和彈珠的動作只是示意，不是真實的顆粒力學。</p>
+</div>
 <div id="intro">
   <div class="card">
-    <svg viewBox="0 0 280 180" aria-hidden="true">
-      <defs><clipPath id="scr"><rect x="58" y="34" width="164" height="112" rx="10"/></clipPath></defs>
-      <path d="M78 22 Q140 2 202 22" stroke="#fff6ee" stroke-width="4" fill="none" stroke-linecap="round"/>
-      <path d="M196 12 l10 10 -13 4z" fill="#fff6ee"/>
-      <g transform="rotate(-13 140 90)">
-        <rect x="48" y="24" width="184" height="132" rx="20" fill="#2b1a16" stroke="#fff6ee" stroke-width="5"/>
-        <rect x="58" y="34" width="164" height="112" rx="10" fill="#1a1320"/>
-        <g clip-path="url(#scr)"><g transform="rotate(13 140 90)">
-          <path d="M0 122 Q70 112 140 118 T300 112 V220 H0Z" fill="#f3c04f"/>
-          <path d="M0 134 Q70 126 140 131 T300 126 V220 H0Z" fill="#ff7a59"/>
-          <path d="M0 146 Q70 140 140 144 T300 139 V220 H0Z" fill="#f7a1b5"/>
-          <path d="M0 158 Q70 152 140 156 T300 151 V220 H0Z" fill="#3fc1b0"/>
-          <path d="M0 170 Q70 165 140 168 T300 164 V220 H0Z" fill="#5b7cfa"/>
-          <circle cx="92" cy="106" r="10" fill="#ff5d8f"/><circle cx="88" cy="102" r="3" fill="#fff"/>
-          <circle cx="178" cy="100" r="8" fill="#4cc9f0"/><circle cx="175" cy="97" r="2.4" fill="#fff"/>
-        </g></g>
-        <path d="M66 40 l26 0 -40 60z" fill="rgba(255,255,255,.08)"/>
+    <svg viewBox="0 0 300 150" aria-hidden="true">
+      <rect x="30" y="134" width="240" height="8" rx="3" fill="#a98558"/>
+      <rect x="138" y="70" width="10" height="64" fill="#323b46"/><rect x="118" y="126" width="50" height="10" rx="4" fill="#323b46"/>
+      <g transform="rotate(-18 143 72)">
+        <rect x="83" y="28" width="120" height="88" rx="4" fill="#12171d" stroke="#2b333d" stroke-width="7"/>
+        <path d="M87 96 Q120 86 143 92 T199 84 V112 H87Z" fill="#f3c04f"/>
+        <path d="M87 104 Q120 96 143 101 T199 95 V112 H87Z" fill="#ff7a59"/>
+        <path d="M87 109 Q120 104 143 107 T199 103 V112 H87Z" fill="#5b7cfa"/>
+        <circle cx="120" cy="80" r="7" fill="#4cc9f0"/><circle cx="118" cy="78" r="2" fill="#fff"/>
+        <path d="M95 36 l20 0 -28 40z" fill="rgba(255,255,255,.12)"/>
       </g>
+      <circle cx="143" cy="72" r="6" fill="#b98a3a"/>
+      <path d="M214 30 q24 24 8 54" stroke="#95590c" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M216 80 l7 9 4-11z" fill="#95590c"/>
     </svg>
-    <h2>傾斜沙盒</h2>
-    <p>把 iPad 歪一邊，一層層的彩色沙、水和彈珠就會往低處流。搖一搖，沙子還會跳起來。</p>
-    <button id="go" type="button">開始</button>
-    <small>按開始後如果跳出「動作與方向」的詢問，按允許就能歪著玩。沒有的話，改拖右下角的鋼珠。</small>
+    <h2>傾斜沙盒實驗室</h2>
+    <p>桌上有一個架在轉軸上的玻璃沙畫框。歪一歪 iPad，裡面一層層的彩色沙、水和彈珠就會往低處流。</p>
+    <button class="btn main" id="go" type="button">開始</button>
+    <small>按開始後如果跳出「動作與方向」的詢問，按允許就能歪著玩。沒有的話，改拖鋼珠水平儀來轉框。</small>
   </div>
 </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
-const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage');
-const off=document.createElement('canvas'),octx=off.getContext('2d');
-const EMPTY=0,SAND=1,WATER=2,STONE=3,TAU=Math.PI*2;
+const box=$('box'),stage=$('stage');
+const EMPTY=0,SAND=1,WATER=2,STONE=3,TAU=Math.PI*2,PI=Math.PI;
 const DX=[1,1,0,-1,-1,-1,0,1],DY=[0,1,1,1,0,-1,-1,-1];
 const R=Math.random;
+const reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const pack=(r,g,b)=>((255<<24)|(b<<16)|(g<<8)|r)>>>0;
 const hsl=(h,s,l)=>{h=((h%360)+360)%360;s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return pack(f(0)*255|0,f(8)*255|0,f(4)*255|0)};
 const adj=(c,d)=>{let r=(c&255)+d,gg=((c>>8)&255)+d,b=((c>>16)&255)+d;r=r<0?0:r>255?255:r;gg=gg<0?0:gg>255?255:gg;b=b<0?0:b>255?255:b;return((255<<24)|(b<<16)|(gg<<8)|r)>>>0};
-const CS=Math.max(3,Math.ceil(Math.sqrt(screen.width*screen.height/85000)));
-let W=0,H=0,type=null,col=null,mv,blk,bg,img,buf,cX,cY,cD,tick=1,cssW=0,cssH=0,dpr=1,sx=1,sy=1;
-let g={x:0,y:1},gT={x:0,y:1},gyro=false,gotEvt=false;
-let marbles=[],parts=[],tool='sand',jar=0,seeded=false,sandMoves=0,waterMoves=0;
-const ptrs=new Map(),tmp=new Int32Array(16);
+/* 固定的沙盒格子：4:3 的玻璃框 */
+const W=192,H=144,MR=4.2;
+const type=new Uint8Array(W*H),col=new Uint32Array(W*H),mv=new Uint8Array(W*H),blk=new Uint8Array(W*H);
+let tick=1;
+let g={x:0,y:1},gT={x:0,y:1},gyro=false,gotEvt=false,wob=0;
+let marbles=[],parts=[],tool='sand',jar=0,sandMoves=0,waterMoves=0;
+const tmp=new Int32Array(16);
 const JARS=[['金沙','#f3c04f',[42,80,60]],['珊瑚','#ff7a59',[12,88,64]],['櫻粉','#f7a1b5',[346,82,80]],['湖青','#3fc1b0',[172,56,50]],['靛藍','#5b7cfa',[228,72,64]],['雪白','#f4efe6',[35,40,92]],['炭黑','#3a3340',[270,10,24]],['彩虹','conic-gradient(#f2545b,#f3c04f,#3fc1b0,#5b7cfa,#c77dff,#f2545b)',null]];
 const MC=['#ff5d8f','#4cc9f0','#ffd23f','#7bd389','#b388ff','#ff8a3d'];
 const jarC=(j,t)=>{const J=JARS[j][2];if(!J)return hsl(t/28,80,60+R()*8);return hsl(J[0]+R()*6-3,J[1],Math.min(96,J[2]+R()*8-4))};
 const waterC=()=>hsl(198+R()*10,85,46+R()*8);
-const stoneC=()=>hsl(16,8,36+R()*10);
+const stoneC=()=>hsl(210,8,40+R()*10);
 
 /* ---------- sound ---------- */
 let ac=null,master=null,hissG=null,gurG=null,soundOn=true,lastPing=0;
@@ -155,35 +235,9 @@ function ping(f,v,d,tp,f2){
 function whoosh(){if(!ac||!soundOn)return;const t=ac.currentTime;hissG.gain.cancelScheduledValues(t);hissG.gain.setValueAtTime(.4,t);hissG.gain.setTargetAtTime(0,t+.12,.25)}
 
 /* ---------- grid ---------- */
-function makeBg(){
-  bg=new Uint32Array(W*H);
-  for(let y=0;y<H;y++){const t=y/(H-1);for(let x=0;x<W;x++){
-    const vx=x/W-.5,vy=y/H-.45,v=1-(vx*vx+vy*vy)*.9,n=R()*5-2.5;
-    bg[y*W+x]=pack(Math.max(0,(44-26*t)*v+n),Math.max(0,(34-21*t)*v+n),Math.max(0,(58-34*t)*v+n));
-  }}
-}
-function alloc(nw,nh){
-  const nt=new Uint8Array(nw*nh),nc=new Uint32Array(nw*nh);
-  if(type){
-    const oy=nh-H;
-    for(let y=0;y<H;y++){const ny=y+oy;if(ny<0||ny>=nh)continue;
-      for(let x=0;x<Math.min(W,nw);x++){nt[ny*nw+x]=type[y*W+x];nc[ny*nw+x]=col[y*W+x]}}
-    for(const m of marbles){m.y+=oy;m.x=Math.min(Math.max(m.x,m.r),nw-m.r);m.y=Math.min(Math.max(m.y,m.r),nh-m.r)}
-  }
-  W=nw;H=nh;type=nt;col=nc;mv=new Uint8Array(W*H);blk=new Uint8Array(W*H);parts=[];
-  cX=new Float32Array(W);cY=new Float32Array(H);cD=new Float32Array(W+H);
-  off.width=W;off.height=H;img=octx.createImageData(W,H);buf=new Uint32Array(img.data.buffer);makeBg();
-}
-function resize(){
-  const r=stage.getBoundingClientRect();cssW=r.width;cssH=r.height;dpr=Math.min(2,devicePixelRatio||1);
-  cv.width=Math.round(cssW*dpr);cv.height=Math.round(cssH*dpr);
-  const nw=Math.max(20,Math.floor(cssW/CS)),nh=Math.max(20,Math.floor(cssH/CS));
-  if(nw!==W||nh!==H)alloc(nw,nh);
-  sx=cssW/W;sy=cssH/H;
-  if(!seeded){seeded=true;seed()}
-}
 function put(x,y,t,c){x|=0;y|=0;if(x<0||y<0||x>=W||y>=H)return;const i=y*W+x;type[i]=t;col[i]=c}
 function seed(){
+  type.fill(0);marbles=[];parts=[];
   const ledge=(x0,y0,x1,y1)=>{const n=Math.hypot(x1-x0,y1-y0)*2;for(let s=0;s<=n;s++){const x=x0+(x1-x0)*s/n,y=y0+(y1-y0)*s/n;for(let k=0;k<3;k++)put(x,y+k,STONE,stoneC())}};
   const layers=[4,3,2,1,0,5,1,0];
   for(let x=0;x<W*.6;x++){let top=H;
@@ -198,11 +252,12 @@ function seed(){
   for(let y=Math.floor(cy-ry);y<cy+ry;y++)for(let x=Math.floor(cx-rx);x<cx+rx;x++){const u=(x-cx)/rx,v=(y-cy)/ry;if(u*u+v*v<=1&&R()<.9)put(x,y,SAND,hsl((x-cx+rx)/(2*rx)*330,80,62+R()*8))}
   addMarble(W*.14,H*.08);addMarble(W*.24,H*.1);addMarble(W*.7,H*.12);addMarble(W*.86,H*.6);
 }
+let mid=0;
 function addMarble(x,y){
-  const r=Math.max(3,15/CS);
+  const r=MR;
   if(marbles.length>=40)marbles.shift();
   const c=MC[(marbles.length+(R()*6|0))%MC.length],n=parseInt(c.slice(1),16);
-  marbles.push({x:Math.min(Math.max(x,r),W-r),y:Math.min(Math.max(y,r),H-r),vx:0,vy:0,r,a:R()*TAU,c,glass:`rgba(${n>>16},${n>>8&255},${n&255},.38)`,fw:0});
+  marbles.push({id:mid++,x:Math.min(Math.max(x,r),W-r),y:Math.min(Math.max(y,r),H-r),vx:0,vy:0,r,a:R()*TAU,c,glass:`rgba(${n>>16},${n>>8&255},${n&255},.38)`,fw:0});
 }
 
 /* ---------- grains ---------- */
@@ -220,7 +275,7 @@ function step(){
   const m=Math.hypot(g.x,g.y);if(m<.06)return;
   tick=tick%250+1;
   const p=Math.min(1,m*1.5);
-  const a=Math.atan2(g.y,g.x)/(Math.PI/4),k0=Math.floor(a),f=a-k0;
+  const a=Math.atan2(g.y,g.x)/(PI/4),k0=Math.floor(a),f=a-k0;
   const yUp=g.y<0,xUp=Math.abs(g.x)<.15?(tick&1)===1:g.x<0;
   for(let yy=0;yy<H;yy++){const y=yUp?yy:H-1-yy;
     for(let xx=0;xx<W;xx++){const x=xUp?xx:W-1-xx;
@@ -244,8 +299,9 @@ function step(){
 }
 
 /* ---------- flying grains ---------- */
+const MAXP=3500;
 function spawn(i,vx,vy){
-  if(parts.length>3500||type[i]===EMPTY||type[i]===STONE)return false;
+  if(parts.length>=MAXP||type[i]===EMPTY||type[i]===STONE)return false;
   parts.push({x:i%W+.5,y:(i/W|0)+.5,vx,vy,t:type[i],c:col[i],life:0,tries:0});type[i]=EMPTY;return true;
 }
 function deposit(p){
@@ -272,13 +328,14 @@ function updParts(dt){
   }
 }
 function shake(pw){
-  const n=W*H,want=Math.min(2600,n*.08*pw),kd=((Math.round(Math.atan2(g.y,g.x)/(Math.PI/4))%8)+8)%8,ux=DX[(kd+4)&7],uy=DY[(kd+4)&7];let made=0;
+  const n=W*H,want=Math.min(2600,n*.08*pw),kd=((Math.round(Math.atan2(g.y,g.x)/(PI/4))%8)+8)%8,ux=DX[(kd+4)&7],uy=DY[(kd+4)&7];let made=0;
   for(let k=0;k<want*40&&made<want;k++){
     const i=(R()*n)|0,t=type[i];if(t!==SAND&&t!==WATER)continue;
     const x=i%W,y=i/W|0,qx=x+ux,qy=y+uy;if(R()>.15&&(qx<0||qy<0||qx>=W||qy>=H||type[qy*W+qx]!==EMPTY))continue;
     if(spawn(i,(-g.x*70+(R()-.5)*90)*pw,(-g.y*70+(R()-.5)*90)*pw))made++;
   }
   for(const m of marbles){m.vx+=(-g.x*110+(R()-.5)*120)*pw;m.vy+=(-g.y*110+(R()-.5)*120)*pw}
+  wob=Math.min(1.2,wob+pw);
   whoosh();
 }
 
@@ -363,9 +420,10 @@ function displace(){
 }
 
 /* ---------- brushes ---------- */
+const brushR=()=>tool==='erase'?5:tool==='stone'?2.2:3.2;
 function brushAt(x,y,t){
   if(tool==='marble')return;
-  const rad=tool==='erase'?5:tool==='stone'?2.2:3.2,pr=tool==='water'?.5:tool==='stone'||tool==='erase'?1:.35;
+  const rad=brushR(),pr=tool==='water'?.5:tool==='stone'||tool==='erase'?1:.35;
   for(let j=Math.floor(y-rad);j<=y+rad;j++)for(let i=Math.floor(x-rad);i<=x+rad;i++){
     if(i<0||j<0||i>=W||j>=H)continue;const dx=i+.5-x,dy=j+.5-y;if(dx*dx+dy*dy>rad*rad||R()>pr)continue;
     const q=j*W+i;
@@ -378,69 +436,268 @@ function brushAt(x,y,t){
   }
   if(tool==='erase'){marbles=marbles.filter(m=>Math.hypot(m.x-x,m.y-y)>m.r+4);parts=parts.filter(p=>Math.hypot(p.x-x,p.y-y)>5)}
 }
+const ptrs=new Map();
 function brushes(t){
   for(const p of ptrs.values()){
-    if(tool==='marble'){if(t-p.lm>320){addMarble(p.x,p.y);p.lm=t}p.px=p.x;p.py=p.y;continue}
-    const n=Math.max(1,Math.ceil(Math.hypot(p.x-p.px,p.y-p.py)/1.5));
-    for(let s=1;s<=n;s++)brushAt(p.px+(p.x-p.px)*s/n,p.py+(p.y-p.py)*s/n,t);
-    p.px=p.x;p.py=p.y;
+    const q=V.pick(p.cx,p.cy);
+    if(!q){p.px=null;continue}
+    if(p.px===null){p.px=q[0];p.py=q[1]}
+    const x=q[0],y=q[1];
+    if(tool==='marble'){if(t-p.lm>320){addMarble(x,y);p.lm=t}p.px=x;p.py=y;continue}
+    const n=Math.max(1,Math.ceil(Math.hypot(x-p.px,y-p.py)/1.5));
+    for(let s=1;s<=n;s++)brushAt(p.px+(x-p.px)*s/n,p.py+(y-p.py)*s/n,t);
+    p.px=x;p.py=y;
   }
 }
-const gp=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
-cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
-  audioInit();const[x,y]=gp(e);const p={x,y,px:x,py:y,lm:-1e9};ptrs.set(e.pointerId,p);
-  if(tool==='marble'){addMarble(x,y);p.lm=performance.now();ping(700,.08,.05)}else brushAt(x,y,performance.now());});
-cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const[x,y]=gp(e);p.x=x;p.y=y});
-const up=e=>ptrs.delete(e.pointerId);
+
+/* ---------- shading helpers shared by both views ---------- */
+function shadeCell(x,y,ux,uy,ph){
+  const i=y*W+x,tt=type[i],c=col[i],nx=x+ux,ny=y+uy;
+  const upE=nx>=0&&ny>=0&&nx<W&&ny<H&&type[ny*W+nx]===EMPTY;
+  if(tt===SAND)return upE?adj(c,26):c;
+  if(tt===WATER)return upE?adj(c,58):adj(c,((Math.sin(x*.33+ph*1.6)+Math.sin(y*.41-ph*1.2)+Math.sin((x+y)*.19+ph*.9))*9)|0);
+  return adj(c,(x>0&&y>0&&type[i-W-1]===EMPTY?24:0)+(x<W-1&&y<H-1&&type[i+W+1]===EMPTY?-22:0));
+}
+const upDir=()=>{const kd=((Math.round(Math.atan2(g.y,g.x)/(PI/4))%8)+8)%8,ku=(kd+4)&7;return[DX[ku],DY[ku]]};
+
+/* ---------- 3D view：桌上的玻璃沙畫框，架在黃銅轉軸上 ---------- */
+function init3D(){
+  if(!window.THREE)return null;
+  const cv=document.createElement('canvas');let Rn;
+  try{Rn=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){return null}
+  if(!Rn.getContext||!Rn.getContext())return null;
+  Rn.outputEncoding=THREE.sRGBEncoding;Rn.setClearColor(0x000000,0);
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(34,1,.05,30);
+  const FW=1.2,FH=FW*H/W,T=.07,CELL=FW/W,CY=.95,BD=.05,ZS=T/2-CELL*1.6;
+  const tgt=new THREE.Vector3(0,CY-.02,0);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x9a8a78,.9));
+  const sun=new THREE.DirectionalLight(0xffffff,.85);sun.position.set(1.4,3,1.8);scene.add(sun);
+  /* 反光用的小房間環境 */
+  let env=null;
+  try{
+    const pm=new THREE.PMREMGenerator(Rn),es=new THREE.Scene();
+    es.add(new THREE.Mesh(new THREE.BoxGeometry(8,5,8),new THREE.MeshBasicMaterial({color:0x5c636b,side:THREE.BackSide})));
+    const lamp=(w,h,x,y,z,v)=>{const mat=new THREE.MeshBasicMaterial({side:THREE.DoubleSide});mat.color.setScalar(v);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.position.set(x,y,z);m.lookAt(0,0,0);es.add(m)};
+    lamp(3.4,1.2,0,2.4,0,7);lamp(1.4,2.6,-3.8,.6,1.2,9);lamp(.7,2.2,3.8,.3,-1.5,3.5);lamp(4,.5,0,.2,3.9,2.2);
+    env=pm.fromScene(es,.035).texture;pm.dispose();
+  }catch(e){env=null}
+  /* 桌面（和聲波沙畫實驗室同一張木桌） */
+  const tc=document.createElement('canvas');tc.width=tc.height=512;const tx=tc.getContext('2d');
+  tx.fillStyle='#a98558';tx.fillRect(0,0,512,512);
+  for(let i=0;i<1100;i++){
+    const gy=R()*512,gl=80+R()*340,gx=R()*512;
+    tx.strokeStyle='rgba('+(R()<.55?'74,48,22':'238,208,164')+','+(.04+R()*.09)+')';tx.lineWidth=.6+R()*1.8;
+    const c1=gy+R()*5-2.5,c2=gy+R()*5-2.5,c3=gy+R()*3-1.5;
+    for(let rep=0;rep<2;rep++){const ox=gx-rep*512;tx.beginPath();tx.moveTo(ox,gy);tx.bezierCurveTo(ox+gl/3,c1,ox+gl*2/3,c2,ox+gl,c3);tx.stroke()}
+  }
+  const wood=new THREE.CanvasTexture(tc);wood.encoding=THREE.sRGBEncoding;wood.wrapS=wood.wrapT=THREE.RepeatWrapping;wood.repeat.set(2,1.5);
+  const table=new THREE.Mesh(new THREE.BoxGeometry(3.8,.12,2.9),new THREE.MeshStandardMaterial({map:wood,roughness:.8,metalness:0}));
+  table.position.y=-.06;scene.add(table);
+  const sc=document.createElement('canvas');sc.width=sc.height=256;const sx=sc.getContext('2d');
+  sx.shadowColor='rgba(0,0,0,0.5)';sx.shadowBlur=26;sx.shadowOffsetX=600;sx.beginPath();sx.ellipse(128-600,132,62,34,0,0,TAU);sx.fill();
+  sx.shadowColor='rgba(0,0,0,0.22)';sx.shadowBlur=40;sx.fillRect(28-600,150,200,34);
+  const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.8),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),transparent:true,depthWrite:false}));
+  shadow.rotation.x=-PI/2;shadow.position.set(.02,.003,-.02);scene.add(shadow);
+  /* 支架 */
+  const metal=new THREE.MeshStandardMaterial({color:0x323b46,roughness:.45,metalness:.45,envMap:env,envMapIntensity:.6});
+  const brass=new THREE.MeshStandardMaterial({color:0xb98a3a,roughness:.3,metalness:.7,envMap:env,envMapIntensity:1});
+  const SZ=-T/2-.075;
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(.19,.22,.09,40),metal);base.position.set(0,.045,SZ);scene.add(base);
+  const ring=new THREE.Mesh(new THREE.CylinderGeometry(.196,.196,.018,40),brass);ring.position.set(0,.095,SZ);scene.add(ring);
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.022,.026,CY-.09,20),metal);stem.position.set(0,.09+(CY-.09)/2,SZ);scene.add(stem);
+  const axle=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.08,24),brass);axle.rotation.x=PI/2;axle.position.set(0,CY,SZ+.035);scene.add(axle);
+  const hubB=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.025,28),brass);hubB.rotation.x=PI/2;hubB.position.set(0,CY,-T/2-.025);
+  /* 框：lean（往後躺）→ roll（在轉軸上轉）→ 框裡的東西 */
+  const lean=new THREE.Group();lean.position.set(0,CY,0);scene.add(lean);
+  const roll=new THREE.Group();lean.add(roll);hubB.position.set(0,0,-T/2-.0125);roll.add(hubB);
+  const frameM=new THREE.MeshStandardMaterial({color:0x2b333d,roughness:.42,metalness:.5,envMap:env,envMapIntensity:.8});
+  const bar=(w,h,x,y)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,T+.024),frameM);m.position.set(x,y,0);roll.add(m)};
+  bar(FW+2*BD,BD,0,FH/2+BD/2);bar(FW+2*BD,BD,0,-FH/2-BD/2);bar(BD,FH,-FW/2-BD/2,0);bar(BD,FH,FW/2+BD/2,0);
+  const screwG=new THREE.CylinderGeometry(.011,.011,.006,16);
+  for(const sxx of[-1,1])for(const syy of[-1,1]){const s=new THREE.Mesh(screwG,brass);s.rotation.x=PI/2;s.position.set(sxx*(FW/2+BD/2),syy*(FH/2+BD/2),T/2+.013);roll.add(s)}
+  /* 後面是煙燻玻璃，前面是透明玻璃 */
+  const back=new THREE.Mesh(new THREE.PlaneGeometry(FW,FH),new THREE.MeshStandardMaterial({color:0x10151b,roughness:.18,metalness:.1,transparent:true,opacity:.86,envMap:env,envMapIntensity:.5}));
+  back.position.z=-T/2;roll.add(back);
+  const front=new THREE.Mesh(new THREE.PlaneGeometry(FW,FH),new THREE.MeshStandardMaterial({color:0xffffff,roughness:.03,metalness:0,transparent:true,opacity:.07,envMap:env,envMapIntensity:1.6,depthWrite:false}));
+  front.position.z=T/2;front.renderOrder=6;roll.add(front);
+  const gc=document.createElement('canvas');gc.width=256;gc.height=192;const g2=gc.getContext('2d');
+  const sg=g2.createLinearGradient(0,0,256,192);
+  sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(.16,'rgba(255,255,255,.16)');sg.addColorStop(.22,'rgba(255,255,255,0)');sg.addColorStop(.27,'rgba(255,255,255,.09)');sg.addColorStop(.3,'rgba(255,255,255,0)');sg.addColorStop(1,'rgba(255,255,255,0)');
+  g2.fillStyle=sg;g2.fillRect(0,0,256,192);
+  const streak=new THREE.Mesh(new THREE.PlaneGeometry(FW,FH),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(gc),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+  streak.position.z=T/2+.001;streak.renderOrder=7;roll.add(streak);
+  /* 沙粒和水滴 */
+  const disc=(soft)=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),gr=x.createRadialGradient(16,16,0,16,16,16);
+    if(soft){gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.6,'rgba(255,255,255,.8)');gr.addColorStop(1,'rgba(255,255,255,0)')}else{gr.addColorStop(0,'#fff');gr.addColorStop(.75,'#fff');gr.addColorStop(1,'rgba(255,255,255,0)')}
+    x.fillStyle=gr;x.fillRect(0,0,32,32);return new THREE.CanvasTexture(c)};
+  const lin=new Float32Array(256);for(let i=0;i<256;i++){const v=i/255;lin[i]=v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)}
+  const CAP=W*H+MAXP;
+  const mk=(mat)=>{const pos=new Float32Array(CAP*3),cl=new Float32Array(CAP*3),geo=new THREE.BufferGeometry();
+    const pa=new THREE.BufferAttribute(pos,3),ca=new THREE.BufferAttribute(cl,3);pa.setUsage(THREE.DynamicDrawUsage);ca.setUsage(THREE.DynamicDrawUsage);
+    geo.setAttribute('position',pa);geo.setAttribute('color',ca);geo.setDrawRange(0,0);
+    const pts=new THREE.Points(geo,mat);pts.frustumCulled=false;roll.add(pts);return{pos,cl,geo,pa,ca,n:0}};
+  const S=mk(new THREE.PointsMaterial({size:CELL*1.85,vertexColors:true,map:disc(false),alphaTest:.5,sizeAttenuation:true}));
+  const Wt=mk(new THREE.PointsMaterial({size:CELL*2.3,vertexColors:true,map:disc(true),transparent:true,opacity:.62,depthWrite:false,sizeAttenuation:true}));
+  const LX=new Float32Array(W),LY=new Float32Array(H);
+  for(let x=0;x<W;x++)LX[x]=(x+.5)*CELL-FW/2;
+  for(let y=0;y<H;y++)LY[y]=FH/2-(y+.5)*CELL;
+  const zOf=c=>((((c^(c>>>13))*2654435761)>>>0)/4294967296-.5)*2*ZS;
+  function push(B,lx,ly,c,d){
+    const k=B.n*3;B.pos[k]=lx;B.pos[k+1]=ly;B.pos[k+2]=zOf(c);
+    const cc=d?adj(c,d):c;B.cl[k]=lin[cc&255];B.cl[k+1]=lin[(cc>>8)&255];B.cl[k+2]=lin[(cc>>16)&255];B.n++;
+  }
+  /* 彈珠：玻璃球裡有三片轉動的貓眼花瓣 */
+  const sphG=new THREE.SphereGeometry(1,28,20),vaneG=new THREE.SphereGeometry(1,16,10),mats={};
+  const matFor=c=>mats[c]||(mats[c]={glass:new THREE.MeshStandardMaterial({color:new THREE.Color(c).lerp(new THREE.Color(0xffffff),.55),roughness:.04,metalness:.05,transparent:true,opacity:.42,envMap:env,envMapIntensity:2.4,depthWrite:false}),vane:new THREE.MeshStandardMaterial({color:c,roughness:.35,metalness:.05,envMap:env,envMapIntensity:.5})});
+  const mesh=new Map();
+  function marbleMesh(m){
+    let o=mesh.get(m.id);if(o)return o;
+    const M=matFor(m.c);o=new THREE.Group();
+    const spin=new THREE.Group();o.add(spin);
+    for(let k=0;k<3;k++){const v=new THREE.Mesh(vaneG,M.vane);v.scale.set(.8,.16,.46);v.rotation.z=k*TAU/3;v.position.set(Math.cos(k*TAU/3)*.18,Math.sin(k*TAU/3)*.18,0);spin.add(v)}
+    const gl=new THREE.Mesh(sphG,M.glass);gl.renderOrder=3;o.add(gl);
+    const rr=m.r*CELL;o.scale.setScalar(rr);o.userData.spin=spin;roll.add(o);mesh.set(m.id,o);return o;
+  }
+  /* 視角 */
+  const AZ0=-.42,EL0=.2;
+  let az=AZ0,el=EL0,zoom=1,tAz=az,tEl=el,anim=false,front0=false,curRoll=0,curLean=0;
+  const viewBtn=$('view'),dragHint=$('drag');
+  const clampEl=v=>Math.max(.02,Math.min(1.3,v));
+  function placeCam(){
+    const d=Math.max(2.3,2.85/cam.aspect)*zoom,c=Math.cos(el);
+    cam.position.set(tgt.x+d*c*Math.sin(az),tgt.y+d*Math.sin(el),tgt.z+d*c*Math.cos(az));cam.lookAt(tgt);
+  }
+  function setFront(on){front0=on;viewBtn.textContent=on?'斜看':'正面'}
+  viewBtn.addEventListener('click',()=>{
+    setFront(!front0);tAz=front0?0:AZ0;tEl=front0?.06:EL0;
+    az=((az+PI)%TAU+TAU)%TAU-PI;zoom=1;
+    if(reduce){az=tAz;el=tEl}else anim=true;
+  });
+  const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),pl=new THREE.Plane(),nrm=new THREE.Vector3(),ctr=new THREE.Vector3(),hit=new THREE.Vector3();
+  function pick(cx,cy){
+    const r=cv.getBoundingClientRect();if(!r.width)return null;
+    ndc.set((cx-r.left)/r.width*2-1,-((cy-r.top)/r.height*2-1));
+    ray.setFromCamera(ndc,cam);
+    roll.getWorldPosition(ctr);nrm.set(0,0,1).transformDirection(roll.matrixWorld);pl.setFromNormalAndCoplanarPoint(nrm,ctr);
+    if(!ray.ray.intersectPlane(pl,hit))return null;
+    roll.worldToLocal(hit);
+    const gx=(hit.x+FW/2)/CELL,gy=(FH/2-hit.y)/CELL;
+    if(gx<-2||gy<-2||gx>W+2||gy>H+2)return null;
+    return[Math.min(W-.01,Math.max(0,gx)),Math.min(H-.01,Math.max(0,gy))];
+  }
+  /* 框外拖曳：轉動視角、兩指縮放 */
+  const orb=new Map();let pinch0=0,zoom0=1;
+  const pdist=()=>{const a=[...orb.values()];return a.length<2?0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};
+  function orbitDown(e){orb.set(e.pointerId,{x:e.clientX,y:e.clientY,m:0});if(orb.size===2){pinch0=pdist();zoom0=zoom}}
+  function orbitMove(e){
+    const p=orb.get(e.pointerId);if(!p)return false;
+    const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;p.m+=Math.abs(dx)+Math.abs(dy);
+    if(orb.size===1){if(p.m>6){az-=dx*.008;el=clampEl(el+dy*.006);anim=false;if(front0&&(Math.abs(az)>.15||el>.2))setFront(false);dragHint.hidden=true}}
+    else if(orb.size===2&&pinch0>0){const d=pdist();if(d>0)zoom=Math.max(.55,Math.min(1.7,zoom0*pinch0/d))}
+    return true;
+  }
+  function orbitUp(e){orb.delete(e.pointerId)}
+  cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.55,Math.min(1.7,zoom*Math.exp(e.deltaY*.0012)))},{passive:false});
+  cv.addEventListener('keydown',e=>{
+    const k=e.key,h=k==='ArrowLeft'?1:k==='ArrowRight'?-1:0,v=k==='ArrowUp'?1:k==='ArrowDown'?-1:0;
+    if(!h&&!v)return;e.preventDefault();e.stopPropagation();az+=h*.12;el=clampEl(el+v*.08);anim=false;
+  });
+  cv.tabIndex=0;cv.setAttribute('role','img');cv.setAttribute('aria-label','桌上的 3D 玻璃沙畫框。在框裡拖曳可以倒沙，在框外拖曳或用方向鍵可以轉動視角。');
+  box.insertBefore(cv,box.firstChild);viewBtn.hidden=false;dragHint.hidden=false;
+  let t0=0;
+  return{
+    cv,is3d:true,pick,orbitDown,orbitMove,orbitUp,
+    resize(){
+      const w=Math.max(60,box.clientWidth),h=Math.max(60,box.clientHeight);
+      Rn.setPixelRatio(Math.min(window.devicePixelRatio||1,2));Rn.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+    },
+    draw(t,dt){
+      const ph=t/1000,[ux,uy]=upDir();
+      S.n=0;Wt.n=0;
+      for(let y=0;y<H;y++){const ly=LY[y];for(let x=0;x<W;x++){
+        const tt=type[y*W+x];if(tt===EMPTY)continue;
+        const c=shadeCell(x,y,ux,uy,ph);
+        push(tt===WATER?Wt:S,LX[x],ly,c,0);
+      }}
+      for(const p of parts)push(p.t===WATER?Wt:S,p.x*CELL-FW/2,FH/2-p.y*CELL,p.c,p.t===WATER?50:20);
+      for(const B of[S,Wt]){B.geo.setDrawRange(0,B.n);B.pa.updateRange.count=B.n*3;B.ca.updateRange.count=B.n*3;B.pa.needsUpdate=true;B.ca.needsUpdate=true}
+      /* 彈珠 */
+      const live=new Set();
+      for(const m of marbles){const o=marbleMesh(m);live.add(m.id);o.position.set(m.x*CELL-FW/2,FH/2-m.y*CELL,0);o.userData.spin.rotation.z=-m.a;o.rotation.set(.35,-.25,-m.a*.5)}
+      for(const[id,o]of mesh)if(!live.has(id)){roll.remove(o);mesh.delete(id)}
+      /* 框的角度：手動時框在轉軸上轉，陀螺儀時框固定（換你手上的 iPad 在歪） */
+      const mg=Math.hypot(g.x,g.y);
+      let tr=0,tl=0;
+      if(!gyro&&mg>1e-3){tr=-PI/2-Math.atan2(-g.y,g.x);tl=Math.acos(Math.min(1,mg))}
+      let dr=tr-curRoll;dr=((dr+PI)%TAU+TAU)%TAU-PI;
+      const k=1-Math.exp(-dt*(gyro?6:30));curRoll+=dr*k;curLean+=(Math.min(1.2,tl)-curLean)*k;
+      wob*=Math.exp(-dt*5);
+      roll.rotation.z=curRoll+Math.sin(ph*38)*wob*.035;lean.rotation.x=-curLean+Math.sin(ph*31)*wob*.02;
+      if(anim){az+=(tAz-az)*.14;el+=(tEl-el)*.14;if(Math.abs(tAz-az)+Math.abs(tEl-el)<.002){az=tAz;el=tEl;anim=false}}
+      placeCam();Rn.render(scene,cam);
+    }
+  };
+}
+
+/* ---------- 2D 備案：Three.js 載不到時改用平面畫 ---------- */
+function init2D(){
+  const cv=$('flat'),ctx=cv.getContext('2d'),off=document.createElement('canvas'),octx=off.getContext('2d');
+  off.width=W;off.height=H;const img=octx.createImageData(W,H),buf=new Uint32Array(img.data.buffer),bg=new Uint32Array(W*H);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const vx=x/W-.5,vy=y/H-.45,v=1-(vx*vx+vy*vy)*.9,n=R()*4-2;bg[y*W+x]=pack(Math.max(0,18*v+n),Math.max(0,23*v+n),Math.max(0,29*v+n))}
+  box.classList.add('flat');cv.hidden=false;
+  let rx=0,ry=0,rw=1,rh=1,dpr=1;
+  function drawMarble(m){
+    const X=rx+m.x/W*rw,Y=ry+m.y/H*rh,Rr=m.r/W*rw;
+    const gr=ctx.createRadialGradient(X-Rr*.3,Y-Rr*.35,Rr*.05,X,Y,Rr);
+    gr.addColorStop(0,'rgba(255,255,255,.6)');gr.addColorStop(.55,m.glass);gr.addColorStop(1,'rgba(12,8,18,.88)');
+    ctx.fillStyle=gr;ctx.beginPath();ctx.arc(X,Y,Rr,0,TAU);ctx.fill();
+    ctx.save();ctx.beginPath();ctx.arc(X,Y,Rr*.9,0,TAU);ctx.clip();ctx.translate(X,Y);ctx.rotate(m.a);ctx.fillStyle=m.c;
+    for(let k=0;k<3;k++){ctx.rotate(TAU/3);ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(Rr*.55,-Rr*.32,Rr*.98,Rr*.04);ctx.quadraticCurveTo(Rr*.45,Rr*.14,0,0);ctx.fill()}
+    ctx.restore();
+    ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.ellipse(X-Rr*.38,Y-Rr*.42,Rr*.24,Rr*.14,-.6,0,TAU);ctx.fill();
+  }
+  return{
+    cv,is3d:false,orbitDown(){},orbitMove(){return false},orbitUp(){},
+    pick(cx,cy){const r=cv.getBoundingClientRect();const x=(cx-r.left-rx)/rw*W,y=(cy-r.top-ry)/rh*H;if(x<-2||y<-2||x>W+2||y>H+2)return null;return[Math.min(W-.01,Math.max(0,x)),Math.min(H-.01,Math.max(0,y))]},
+    resize(){
+      const w=cv.clientWidth||300,h=cv.clientHeight||200;dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+      const s=Math.min(w/W,h/H);rw=W*s;rh=H*s;rx=(w-rw)/2;ry=(h-rh)/2;
+    },
+    draw(t){
+      const ph=t/1000,[ux,uy]=upDir();
+      for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;buf[i]=type[i]===EMPTY?bg[i]:shadeCell(x,y,ux,uy,ph)}
+      for(const p of parts){const i=(p.y|0)*W+(p.x|0);buf[i]=adj(p.c,p.t===WATER?50:20)}
+      octx.putImageData(img,0,0);
+      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.imageSmoothingEnabled=false;ctx.drawImage(off,rx,ry,rw,rh);
+      for(const m of marbles)drawMarble(m);
+    }
+  };
+}
+let V=null;
+try{V=init3D()}catch(e){V=null}
+if(!V)V=init2D();
+
+/* ---------- 指標：框裡倒沙，框外轉視角 ---------- */
+const cv=V.cv,orbIds=new Set();
+cv.addEventListener('pointerdown',e=>{
+  e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  audioInit();
+  const q=orbIds.size?null:V.pick(e.clientX,e.clientY);
+  if(q){
+    const p={cx:e.clientX,cy:e.clientY,px:q[0],py:q[1],lm:-1e9};ptrs.set(e.pointerId,p);
+    if(tool==='marble'){addMarble(q[0],q[1]);p.lm=performance.now();ping(700,.08,.05)}else brushAt(q[0],q[1],performance.now());
+  }else if(V.is3d&&ptrs.size===0){orbIds.add(e.pointerId);V.orbitDown(e)}
+});
+cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(p){p.cx=e.clientX;p.cy=e.clientY}else if(orbIds.has(e.pointerId))V.orbitMove(e)});
+const up=e=>{ptrs.delete(e.pointerId);if(orbIds.delete(e.pointerId))V.orbitUp(e)};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 
-/* ---------- render ---------- */
-function drawMarble(m){
-  const X=m.x*sx,Y=m.y*sy,Rr=m.r*sx;
-  ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.arc(X+g.x*Rr*.25,Y+g.y*Rr*.25,Rr*1.02,0,TAU);ctx.fill();
-  const gr=ctx.createRadialGradient(X-Rr*.3,Y-Rr*.35,Rr*.05,X,Y,Rr);
-  gr.addColorStop(0,'rgba(255,255,255,.6)');gr.addColorStop(.55,m.glass);gr.addColorStop(1,'rgba(12,8,18,.88)');
-  ctx.fillStyle=gr;ctx.beginPath();ctx.arc(X,Y,Rr,0,TAU);ctx.fill();
-  ctx.save();ctx.beginPath();ctx.arc(X,Y,Rr*.9,0,TAU);ctx.clip();ctx.translate(X,Y);ctx.rotate(m.a);ctx.fillStyle=m.c;
-  for(let k=0;k<3;k++){ctx.rotate(TAU/3);ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(Rr*.55,-Rr*.32,Rr*.98,Rr*.04);ctx.quadraticCurveTo(Rr*.45,Rr*.14,0,0);ctx.fill()}
-  ctx.restore();
-  ctx.strokeStyle='rgba(255,255,255,.32)';ctx.lineWidth=Rr*.12;ctx.lineCap='round';ctx.beginPath();ctx.arc(X,Y,Rr*.72,.25,1.45);ctx.stroke();
-  ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.ellipse(X-Rr*.38,Y-Rr*.42,Rr*.24,Rr*.14,-.6,0,TAU);ctx.fill();
-  ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(X,Y,Rr-.5,0,TAU);ctx.stroke();
-}
-function render(t){
-  const ph=t/1000;
-  const kd=((Math.round(Math.atan2(g.y,g.x)/(Math.PI/4))%8)+8)%8,ku=(kd+4)&7,ux=DX[ku],uy=DY[ku];
-  for(let x=0;x<W;x++)cX[x]=Math.sin(x*.33+ph*1.6);
-  for(let y=0;y<H;y++)cY[y]=Math.sin(y*.41-ph*1.2);
-  for(let k=0;k<W+H;k++)cD[k]=Math.sin(k*.19+ph*.9);
-  for(let y=0;y<H;y++){const ny=y+uy,rowOk=ny>=0&&ny<H;
-    for(let x=0;x<W;x++){
-      const i=y*W+x,tt=type[i];
-      if(tt===EMPTY){buf[i]=bg[i];continue}
-      const c=col[i],nx=x+ux,upE=rowOk&&nx>=0&&nx<W&&type[ny*W+nx]===EMPTY;
-      if(tt===SAND)buf[i]=upE?adj(c,26):c;
-      else if(tt===WATER)buf[i]=upE?adj(c,58):adj(c,((cX[x]+cY[y]+cD[x+y])*9)|0);
-      else buf[i]=adj(c,(x>0&&y>0&&type[i-W-1]===EMPTY?24:0)+(x<W-1&&y<H-1&&type[i+W+1]===EMPTY?-22:0));
-    }}
-  for(const p of parts){const i=(p.y|0)*W+(p.x|0);buf[i]=p.t===WATER?adj(p.c,50):adj(p.c,20)}
-  octx.putImageData(img,0,0);
-  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(off,0,0,cv.width,cv.height);
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  for(const m of marbles)drawMarble(m);
-  if(tool!=='marble'){
-    const rad=(tool==='erase'?5:tool==='stone'?2.2:3.2)*sx;
-    ctx.strokeStyle='rgba(255,246,238,.55)';ctx.lineWidth=2;
-    for(const p of ptrs.values()){ctx.beginPath();ctx.arc(p.x*sx,p.y*sy,rad+3,0,TAU);ctx.stroke()}
-  }
-}
-
-/* ---------- tilt and shake ---------- */
-const level=$('level'),knob=$('knob'),modeB=$('mode');
-function setMode(){modeB.setAttribute('aria-pressed',gyro?'true':'false');modeB.textContent=gyro?'陀螺儀：開':'陀螺儀：關'}
+/* ---------- 傾斜與搖晃 ---------- */
+const level=$('level'),knob=$('knob'),modeB=$('mode'),pill=$('pill');
+function setMode(){modeB.setAttribute('aria-pressed',gyro?'true':'false');pill.dataset.s=gyro?'on':'';pill.textContent=gyro?'陀螺儀':'手動傾斜'}
 function onOri(e){
   if(e.beta==null||e.gamma==null)return;gotEvt=true;if(!gyro)return;
-  const b=e.beta*Math.PI/180,gm=e.gamma*Math.PI/180,x=Math.sin(gm)*Math.cos(b),y=Math.sin(b);
+  const b=e.beta*PI/180,gm=e.gamma*PI/180,x=Math.sin(gm)*Math.cos(b),y=Math.sin(b);
   let ang=typeof window.orientation==='number'?window.orientation:(screen.orientation&&screen.orientation.angle)||0;
   ang=((ang%360)+360)%360;
   let X=x,Y=y;
@@ -461,50 +718,74 @@ function enableGyro(){
   try{if(DME&&typeof DME.requestPermission==='function')pM=DME.requestPermission()}catch(_){pM=Promise.resolve('denied')}
   return Promise.all([pO.catch(()=>'denied'),pM.catch(()=>'denied')]).then(([o,mo])=>{
     if(mo==='granted'&&!motL){addEventListener('devicemotion',onMot);motL=true}
-    if(o!=='granted'){gyro=false;setMode();toast('沒拿到陀螺儀，改拖右下角的鋼珠來傾斜。');return}
+    if(o!=='granted'){gyro=false;setMode();toast('沒拿到陀螺儀，改拖鋼珠水平儀來轉框。');return}
     if(!oriL){addEventListener('deviceorientation',onOri);oriL=true}
     gyro=true;setMode();
-    setTimeout(()=>{if(!gotEvt){gyro=false;setMode();toast('沒讀到陀螺儀，改拖右下角的鋼珠來傾斜。')}},1500);
+    setTimeout(()=>{if(!gotEvt){gyro=false;setMode();toast('沒讀到陀螺儀，改拖鋼珠水平儀來轉框。')}},1500);
   });
 }
-$('go').addEventListener('click',()=>{audioInit();enableGyro();$('intro').style.display='none'});
+$('go').addEventListener('click',()=>{audioInit();enableGyro();$('intro').hidden=true});
 modeB.addEventListener('click',()=>{audioInit();if(gyro){gyro=false;setMode()}else enableGyro()});
 const sndB=$('snd');
-sndB.addEventListener('click',()=>{soundOn=!soundOn;audioInit();if(master)master.gain.value=soundOn?.7:0;sndB.setAttribute('aria-pressed',soundOn?'true':'false');sndB.textContent=soundOn?'聲音：開':'聲音：關'});
+sndB.addEventListener('click',()=>{soundOn=!soundOn;audioInit();if(master)master.gain.value=soundOn?.7:0;sndB.setAttribute('aria-pressed',soundOn?'true':'false')});
 function setLevel(e){
-  const r=level.getBoundingClientRect(),rad=r.width/2-14;
+  const r=level.getBoundingClientRect(),rad=r.width/2-11;
   let x=(e.clientX-r.left-r.width/2)/rad,y=(e.clientY-r.top-r.height/2)/rad;
   const L=Math.hypot(x,y);if(L>1){x/=L;y/=L}gT.x=x;gT.y=y;
 }
 level.addEventListener('pointerdown',e=>{e.preventDefault();try{level.setPointerCapture(e.pointerId)}catch(_){}audioInit();if(gyro){gyro=false;setMode()}setLevel(e)});
 level.addEventListener('pointermove',e=>{if(level.hasPointerCapture&&level.hasPointerCapture(e.pointerId))setLevel(e)});
 level.addEventListener('dblclick',()=>{gyro=false;setMode();gT.x=0;gT.y=1});
-const keys={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
-addEventListener('keydown',e=>{const k=keys[e.key];if(!k)return;e.preventDefault();gyro=false;setMode();gT.x=k[0];gT.y=k[1]});
+/* 方向鍵：把重力轉 15° */
+addEventListener('keydown',e=>{
+  if(e.target===cv)return;
+  const k=e.key==='ArrowLeft'?1:e.key==='ArrowRight'?-1:0;
+  if(e.key==='ArrowUp'||e.key==='ArrowDown'){if(e.target!==level)return;e.preventDefault();gyro=false;setMode();const a=Math.atan2(gT.x,gT.y),m=Math.max(0,Math.min(1,Math.hypot(gT.x,gT.y)+(e.key==='ArrowUp'?.1:-.1)));gT.x=Math.sin(a)*m;gT.y=Math.cos(a)*m;return}
+  if(!k)return;e.preventDefault();gyro=false;setMode();
+  const a=Math.atan2(gT.x,gT.y)+k*PI/12,m=Math.max(.3,Math.hypot(gT.x,gT.y));gT.x=Math.sin(a)*m;gT.y=Math.cos(a)*m;
+});
 
-/* ---------- toolbar ---------- */
-$('jars').innerHTML=JARS.map((j,k)=>`<button type="button" class="jar" data-j="${k}" aria-pressed="${k===0}" aria-label="${j[0]}" title="${j[0]}"><i style="--c:${j[1]}"></i></button>`).join('');
-const allT=[...document.querySelectorAll('[data-t],[data-j]')];
-allT.forEach(b=>b.addEventListener('click',()=>{
-  if(b.dataset.j!==undefined){tool='sand';jar=+b.dataset.j}else tool=b.dataset.t;
-  allT.forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));
-}));
+/* ---------- 讀數 ---------- */
+const degEl=$('deg'),sideEl=$('side'),lowEl=$('low');
+const DIRS=['右','右下','下方','左下','左','左上','上方','右上'];
+let lastRead=0;
+function readout(t){
+  if(t-lastRead<120)return;lastRead=t;
+  const a=Math.atan2(g.x,g.y)*180/PI,d=Math.round(Math.abs(a)),mg=Math.hypot(g.x,g.y);
+  degEl.textContent=d;
+  sideEl.textContent='° '+(d<3?'正立':d>177?'倒立':a>0?'往右':'往左');
+  const lean=Math.round(Math.acos(Math.min(1,mg))*180/PI);
+  const di=((Math.round(Math.atan2(g.y,g.x)/(PI/4))%8)+8)%8;
+  lowEl.textContent=mg<.06?'躺平了，沙不動':'低處：'+DIRS[di]+(lean>=8&&!gyro?'・後仰 '+lean+'°':'');
+  level.setAttribute('aria-valuetext',sideEl.textContent.slice(2)+' '+d+' 度，'+lowEl.textContent);
+}
+
+/* ---------- 工具列 ---------- */
+$('jars').innerHTML=JARS.map((j,k)=>`<button type="button" class="jar" data-j="${k}" aria-pressed="${k===0}"><i style="--c:${j[1]}"></i>${j[0]}</button>`).join('');
+const toolB=[...document.querySelectorAll('[data-t]')],jarB=[...document.querySelectorAll('[data-j]')];
+function setTool(t){tool=t;toolB.forEach(o=>o.setAttribute('aria-pressed',o.dataset.t===t?'true':'false'))}
+toolB.forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.t)));
+jarB.forEach(b=>b.addEventListener('click',()=>{jar=+b.dataset.j;setTool('sand');jarB.forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'))}));
 $('shake').addEventListener('click',()=>{audioInit();shake(1.1)});
 let undo=null,tt=0;
 const toastEl=$('toast');
-function toast(msg,withUndo){$('tmsg').textContent=msg;$('tbtn').style.display=withUndo?'':'none';toastEl.style.display='flex';clearTimeout(tt);tt=setTimeout(()=>{toastEl.style.display='none';undo=null},4500)}
-$('clear').addEventListener('click',()=>{undo={t:type.slice(),c:col.slice(),m:marbles.map(m=>({...m})),W,H};type.fill(0);marbles=[];parts=[];toast('清空了',true)});
-$('tbtn').addEventListener('click',()=>{if(undo&&undo.W===W&&undo.H===H){type.set(undo.t);col.set(undo.c);marbles=undo.m}undo=null;toastEl.style.display='none'});
+function toast(msg,withUndo){$('tmsg').textContent=msg;$('tbtn').hidden=!withUndo;toastEl.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{toastEl.hidden=true;undo=null},4500)}
+const snap=()=>({t:type.slice(),c:col.slice(),m:marbles.map(m=>({...m}))});
+$('clear').addEventListener('click',()=>{undo=snap();type.fill(0);marbles=[];parts=[];toast('清空了',true)});
+$('reseed').addEventListener('click',()=>{undo=snap();seed();toast('重新擺好了',true)});
+$('tbtn').addEventListener('click',()=>{if(undo){type.set(undo.t);col.set(undo.c);marbles=undo.m;parts=[]}undo=null;toastEl.hidden=true});
+$('more').addEventListener('click',()=>$('learn').scrollIntoView({behavior:reduce?'auto':'smooth'}));
 
 /* ---------- loop ---------- */
-const ro=new ResizeObserver(resize);ro.observe(stage);resize();
+seed();
+const ro=new ResizeObserver(()=>V.resize());ro.observe(box);V.resize();
 let last=performance.now();
 function frame(t){
   const dt=Math.min(.033,Math.max(0,(t-last)/1000));last=t;
   const k=1-Math.exp(-dt*10);g.x+=(gT.x-g.x)*k;g.y+=(gT.y-g.y)*k;
   sandMoves=0;waterMoves=0;
-  brushes(t);physics(dt);buildBlk();displace();step();step();updParts(dt);render(t);flowSound();
-  const kr=level.clientWidth/2-14;knob.style.transform=`translate(${g.x*kr}px,${g.y*kr}px)`;
+  brushes(t);physics(dt);buildBlk();displace();step();step();updParts(dt);V.draw(t,dt);flowSound();readout(t);
+  const kr=level.clientWidth/2-11;knob.style.transform=`translate(${g.x*kr}px,${g.y*kr}px)`;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
