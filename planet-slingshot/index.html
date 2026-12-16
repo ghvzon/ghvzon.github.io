@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>行星彈弓實驗室</title>
-<meta name="claude:search" content="行星彈弓實驗室：一整片往四面八方鋪開的 3D 引力網，星球把格線網子壓出凹洞。「太陽系」場景裡水星、金星、地球和月球、火星、木星、土星各自繞著太陽運行，並在網子上留下自己的軌跡。在網子上按住往後拉再放手，把衛星彈出去，看它繞著星球轉、撞上去，還是被甩得一去不回；沒有邊界，飛得再遠也不會消失，鏡頭可以一路跟過去；可以放小行星、行星、巨行星和恆星，讓星球互相吸引，練習重力彈弓加速。有預測線、脫離速度表、六個場景（太陽系、一顆太陽、彈弓練習、兩顆行星、雙星、空白）。滿版畫面；按 🔒 鎖定可以只觀察不誤觸，一指轉視角一整圈、兩指平移和縮放，點一顆星球鏡頭就跟著它；按「隱藏網格」可以把網子收起來，只看星球和軌跡；操作面板可以收合，按「說明」打開軌道和重力彈弓的原理浮層。配色和聲波沙畫實驗室、傾斜沙盒同一套：冷灰實驗桌、黃銅強調色。">
+<meta name="claude:search" content="行星彈弓實驗室：一整片往四面八方鋪開的 3D 引力網，星球把格線網子壓出凹洞。「太陽系」場景裡水星、金星、地球和月球、火星、木星、土星各自繞著太陽運行，並在網子上留下自己的軌跡。在網子上按住往後拉再放手，把衛星彈出去，看它繞著星球轉、撞上去，還是被甩得一去不回；沒有邊界，飛得再遠也不會消失，鏡頭可以一路跟過去；可以放小行星、行星、巨行星和恆星（最多 30 顆），讓星球互相吸引，練習重力彈弓加速。畫面下方有星球列表：點名字切到跟著它的行星視角，點 × 直接刪掉；視角可以在上帝視角、行星視角、行星地表視角之間切換，站在星球上往外看。有預測線、脫離速度表、六個場景（太陽系、一顆太陽、彈弓練習、兩顆行星、雙星、空白）。滿版畫面；按 🔒 鎖定可以只觀察不誤觸，一指轉視角一整圈、兩指平移和縮放，點一顆星球鏡頭就跟著它；按「隱藏網格」可以把網子收起來，只看星球和軌跡；操作面板可以收合，按「說明」打開軌道和重力彈弓的原理浮層。配色和聲波沙畫實驗室、傾斜沙盒同一套：冷灰實驗桌、黃銅強調色。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
@@ -24,7 +24,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-.screen{position:fixed;inset:0;--pr:0px;--ir:0px;--ib:0px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.screen{position:fixed;inset:0;--pr:0px;--ir:0px;--ib:0px;--lh:0px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .box{position:absolute;inset:0;overflow:hidden;background:var(--plate)}
 .box canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;outline-offset:-3px}
 .bar{position:absolute;z-index:2;left:0;top:0;right:var(--pr);padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
@@ -36,8 +36,29 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .view:focus-visible{outline-color:#e2b05a}
 @media (max-width:419px){.bar h1{font-size:14px}.view{min-width:44px;padding:4px 8px;font-size:12px}}
 .drag,.toast{position:absolute;z-index:1;font-size:12px;line-height:1.3;color:#fff;background:rgba(18,23,29,.78);border-radius:999px;pointer-events:none}
-.drag{left:max(10px,env(safe-area-inset-left));bottom:calc(max(var(--ib),env(safe-area-inset-bottom)) + 8px);padding:3px 10px;max-width:calc(100% - var(--ir) - 20px)}
+.drag{left:max(10px,env(safe-area-inset-left));bottom:calc(max(var(--ib),env(safe-area-inset-bottom)) + var(--lh) + 12px);padding:3px 10px;max-width:calc(100% - var(--ir) - 20px)}
 .toast{left:calc((100% - var(--ir))/2);top:calc(max(10px,env(safe-area-inset-top)) + 48px);transform:translateX(-50%);padding:7px 14px;font-size:13px;font-weight:700;max-width:calc(100% - var(--ir) - 24px);border:1px solid rgba(226,176,90,.6);color:#ffe7b8;text-align:center}
+
+/* 下方一條：視角切換和星球列表 */
+.dock{position:absolute;z-index:2;left:0;right:var(--ir);bottom:calc(max(var(--ib),env(safe-area-inset-bottom)) + 6px);display:flex;align-items:flex-end;gap:8px;padding:0 max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left));pointer-events:none}
+.seg{flex:none;display:flex;pointer-events:auto;border-radius:999px;overflow:hidden;border:1px solid rgba(255,255,255,.28);background:rgba(18,23,29,.86)}
+.sg{min-height:40px;padding:0 11px;border:0;background:none;color:#fff;font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer}
+.sg+.sg{border-left:1px solid rgba(255,255,255,.2)}
+.sg[aria-pressed="true"]{background:#e2b05a;color:#1b1305}
+.sg:focus-visible,.cn:focus-visible,.cx:focus-visible{outline-color:#e2b05a;outline-offset:-3px}
+.sg span{display:none}
+@media (min-width:760px){.sg span{display:inline}}
+.plist{position:relative;flex:1;min-width:0;display:flex;align-items:center;gap:15px;overflow-x:auto;overflow-y:hidden;padding:11px 14px 0 2px;pointer-events:auto;touch-action:pan-x;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
+.plist::-webkit-scrollbar{display:none}
+.pcnt{flex:none;font:500 12px/1.3 var(--body);color:#c9d2db;background:rgba(18,23,29,.78);border-radius:999px;padding:3px 9px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.chip{position:relative;flex:none}
+.cn{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 15px 0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(18,23,29,.86);color:#fff;font-size:13px;font-weight:500;line-height:1.2;white-space:nowrap;cursor:pointer}
+.cn i{display:block;flex:none;width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:inset -2px -2px 3px rgba(0,0,0,.35)}
+.cn[aria-pressed="true"]{background:#e2b05a;border-color:#e2b05a;color:#1b1305;font-weight:700}
+.cx{position:absolute;top:-10px;right:-8px;width:24px;height:24px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.45);background:#2b333d;color:#fff;font:700 15px/1 var(--body);display:grid;place-items:center;cursor:pointer}
+.cx::after{content:"";position:absolute;inset:-6px}
+.cx:hover{background:#b3402e;border-color:#b3402e}
+@media (max-width:419px){.sg{padding:0 9px;font-size:12px}.dock{gap:6px}}
 
 /* 操作面板 */
 .ctl{position:absolute;z-index:3;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 16px));max-height:calc(100% - 64px);overflow:auto;overscroll-behavior:contain;display:grid;gap:7px;min-width:0;padding:10px 12px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
@@ -117,6 +138,14 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
       <button class="view" id="more" type="button" aria-haspopup="dialog">說明</button>
     </div>
   </header>
+  <nav class="dock" id="dock" aria-label="視角和星球列表">
+    <div class="seg" id="seg" role="group" aria-label="視角">
+      <button class="sg" id="vGod" type="button" aria-pressed="true" aria-label="上帝視角">上帝<span>視角</span></button>
+      <button class="sg" id="vPlanet" type="button" aria-pressed="false" aria-label="行星視角">行星<span>視角</span></button>
+      <button class="sg" id="vSurface" type="button" aria-pressed="false" aria-label="行星地表視角">地表<span>視角</span></button>
+    </div>
+    <div class="plist" id="plist" role="list" aria-label="目前的星球"></div>
+  </nav>
   <span class="drag" id="drag">按住往後拉，放手就把衛星彈出去。兩指拖是平移</span>
   <div class="toast" id="toast" role="status" hidden></div>
   <section class="ctl" id="ctl" aria-label="操作面板" data-open="true">
@@ -187,6 +216,8 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
           <h3>動手試試看</h3>
           <ul>
             <li>打開「太陽系」，按「🔒 鎖定」再點一顆行星，鏡頭會跟著它繞太陽。比比看水星和土星誰轉得快；速度可以切到 ×4。</li>
+            <li>在下方列表點「地球」，再切到「地表視角」，站在地球上看月球繞著你轉、太陽在遠方。按「隱藏網格」看得更清楚。</li>
+            <li>丟一顆衛星出去，切到行星視角後點它，跟著衛星一起飛過星球身邊。</li>
             <li>在「一顆太陽」裡，拉到速度表指針停在綠色區的短刻度再放手，看能不能繞出正圓。</li>
             <li>丟慢一點，軌道會變成扁扁的橢圓。</li>
             <li>換到「彈弓練習」，瞄準巨行星的後方，讓衛星被甩得更快，越飛越遠。</li>
@@ -202,7 +233,10 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
           <ul>
             <li>選「丟衛星」，在網子上按住、往後拉、放手。拉得越長，速度越快，衛星會往拉的反方向飛。只點一下不拉，衛星沒有速度，會直直掉向星球。</li>
             <li>選「放星球」和大小，點網子就放下一顆。任何時候都可以直接拖動星球；開了「星球會動」，放手時星球會帶著你手的速度飛出去。</li>
-            <li>「擦掉」可以點掉星球或衛星。最多放 10 顆星球、40 顆衛星。</li>
+            <li>「擦掉」可以點掉星球或衛星。最多放 30 顆星球、40 顆衛星。</li>
+            <li>畫面下方是星球列表，現在有哪些星球都列在上面。點名字，鏡頭就切到跟著它的行星視角；點它右上角的 × 直接刪掉那一顆。</li>
+            <li>視角有三種，在列表左邊切換。「上帝視角」從外面看整片網子，丟衛星、放星球都在這裡做。「行星視角」貼著一顆星球、跟著它跑。「地表視角」站在星球上往外看。</li>
+            <li>行星視角和地表視角只能觀察：一根手指轉方向，兩指開合縮放，點別顆星球或衛星就換過去。要動手先切回上帝視角。</li>
             <li>這裡沒有邊界：網子往四面八方一直鋪出去，衛星和星球飛得再遠也不會消失。想追過去看，用兩指平移，或鎖定後點它讓鏡頭跟著走；按「回中央」就回來。</li>
             <li>「🔒 鎖定」是觀察用的：鎖定後不會放下、丟出、拖動或擦掉任何東西，手指只會動鏡頭。點一顆星球或衛星，鏡頭就跟著它；點空白處就不跟了。再按一次解鎖。</li>
             <li>轉視角：鎖定後用一根手指拖，上下左右都能轉一整圈，連網子底下也看得到。沒鎖定時，在遠處的網子或星空上拖也可以轉。</li>
@@ -224,7 +258,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 {
 const $=id=>document.getElementById(id);
 const cv=$('cv'),box=$('box');
-const TAU=Math.PI*2,PI=Math.PI,R=10,ROUT=24,PLAY=20,VMAX=16,KV=2.6,MAXB=10,MAXS=40,TN=300,TB=250,PN=200,DMAX=4.5;
+const TAU=Math.PI*2,PI=Math.PI,R=10,ROUT=24,PLAY=20,VMAX=16,KV=2.6,MAXB=30,MAXS=40,TN=300,TB=250,PN=200,DMAX=4.5;
 const reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const KINDS={
   rock:{name:'小行星',mu:4,r:.22,c:'#9a9189',dot:12},
@@ -233,7 +267,7 @@ const KINDS={
   star:{name:'恆星',mu:260,r:.95,c:'#ffc64f',dot:24}
 };
 const SATC=['#7fe3ff','#ff8fb3','#b6f27a','#ffd76a','#c9a2ff','#ff9d5c'];
-let bodies=[],sats=[],bid=0,sid=0,moving=false,paused=false,speed=1,tool='launch',kind='planet',scene='solar',showPre=true,showGrid=true;
+let bodies=[],sats=[],bid=0,sid=0,nameN={},vmode='god',moving=false,paused=false,speed=1,tool='launch',kind='planet',scene='solar',showPre=true,showGrid=true;
 let stat={out:0,hit:0,sling:0};
 let lock=false,held=null,holdOff={x:0,z:0},holdY=0,holdT=0;
 const aim={on:false,ax:0,az:0,cx:0,cz:0,y:0,vx:0,vz:0,pv:new Float32Array(PN*2),pn:0,out:'fly',ratio:NaN};
@@ -282,7 +316,7 @@ function shape(b){b.a=b.r*1.6;b.dep=.0152*b.mu/b.a}
 function mkBody(k,x,z,vx,vz,mu,r,o){
   const K=KINDS[k];o=o||{};
   const b={id:++bid,kind:k,mu:mu||K.mu,r:r||K.r,x,z,vx:vx||0,vz:vz||0,ax:0,az:0,held:false,hvx:0,hvz:0,
-    f:o.f===undefined?1:o.f,host:o.host||null,name:o.name||K.name,tint:o.tint||null,ring:o.ring===undefined?k==='giant':o.ring,
+    f:o.f===undefined?1:o.f,host:o.host||null,name:o.name||K.name+' '+(nameN[k]=(nameN[k]||0)+1),tint:o.tint||null,ring:o.ring===undefined?k==='giant':o.ring,
     tc:o.tc||o.tint||K.c,tx:new Float32Array(TB).fill(x),tz:new Float32Array(TB).fill(z),lx:x,lz:z,ds2:.0025};
   shape(b);bodies.push(b);V.addBody(b);return b;
 }
@@ -330,19 +364,19 @@ const SCENES={
     let px=0,pz=0;for(const b of bodies)if(b!==s){px+=b.mu*b.f*b.vx;pz+=b.mu*b.f*b.vz}
     s.vx=-px/s.mu;s.vz=-pz/s.mu;
   },
-  sun(){moving=false;const s=mkBody('star',0,0);orbitSat(s,3,.4,1);orbitSat(s,5.2,2.6,1,.82);orbitSat(s,7.6,4.4,1)},
+  sun(){moving=false;const s=mkBody('star',0,0,0,0,0,0,{name:'太陽'});orbitSat(s,3,.4,1);orbitSat(s,5.2,2.6,1,.82);orbitSat(s,7.6,4.4,1)},
   sling(){
     moving=true;const M=260,m=50,d=6,vr=Math.sqrt((M+m)/d);
-    const s=mkBody('star',-d*m/(M+m),0,0,-vr*m/(M+m)),g=mkBody('giant',d*M/(M+m),0,0,vr*M/(M+m));
+    const s=mkBody('star',-d*m/(M+m),0,0,-vr*m/(M+m),0,0,{name:'太陽'}),g=mkBody('giant',d*M/(M+m),0,0,vr*M/(M+m),0,0,{name:'巨行星'});
     orbitSat(s,2.3,1,1);orbitSat(g,1.35,2,-1);
   },
   binary(){
     moving=true;const mu=90,d=3,vr=Math.sqrt(2*mu/d);
-    mkBody('star',-d/2,0,0,-vr/2,mu,.7);mkBody('star',d/2,0,0,vr/2,mu,.7);
+    mkBody('star',-d/2,0,0,-vr/2,mu,.7,{name:'恆星 A'});mkBody('star',d/2,0,0,vr/2,mu,.7,{name:'恆星 B'});
     const c={x:0,z:0,vx:0,vz:0,mu:2*mu};orbitSat(c,8.2,.5,1);orbitSat(c,9.1,3.4,1);
   },
   mini(){
-    moving=true;const s=mkBody('star',0,0),p=mkBody('rock',3.2,0,0,Math.sqrt(264/3.2)),g=mkBody('planet',-7.2,0,0,-Math.sqrt(280/7.2));
+    moving=true;const s=mkBody('star',0,0,0,0,0,0,{name:'太陽'}),p=mkBody('rock',3.2,0,0,Math.sqrt(264/3.2),0,0,{name:'小行星'}),g=mkBody('planet',-7.2,0,0,-Math.sqrt(280/7.2),0,0,{name:'行星'});
     /* 讓整個系統的重心停在畫面中央 */
     let m=0,cx=0,cz=0,px=0,pz=0;for(const b of bodies){m+=b.mu;cx+=b.x*b.mu;cz+=b.z*b.mu;px+=b.vx*b.mu;pz+=b.vz*b.mu}
     for(const b of bodies){b.x-=cx/m;b.z-=cz/m;b.vx-=px/m;b.vz-=pz/m}
@@ -351,7 +385,8 @@ const SCENES={
   empty(){moving=false}
 };
 function loadScene(n){
-  while(bodies.length)rmBody(bodies[0]);
+  setView('god',null,true);
+  while(bodies.length)rmBody(bodies[0]);nameN={};
   for(const q of sats)V.removeSat(q);sats=[];
   stat={out:0,hit:0,sling:0};aim.on=false;held=null;scene=n;
   SCENES[n]();
@@ -414,7 +449,10 @@ function collide(){
       const mu=a.mu+b.mu,big=a.mu>=b.mu?a:b,x=(a.x*a.mu+b.x*b.mu)/mu,z=(a.z*a.mu+b.z*b.mu)/mu;
       const vx=(a.vx*a.mu+b.vx*b.mu)/mu,vz=(a.vz*a.mu+b.vz*b.mu)/mu,r=Math.cbrt(a.r**3+b.r**3),k=kindOf(mu,big.kind);
       V.emit(x,z,40,KINDS[k].c,4.5);thud(.5);toast('兩顆星球撞在一起，合成一顆');
-      rmBody(a);rmBody(b);mkBody(k,x,z,vx,vz,mu,r);return;
+      const same=big.kind===k,o=same?{f:big.f,name:big.name,tint:big.tint,tc:big.tc,ring:big.ring}:{f:big.f};
+      const fs=V.subject===a||V.subject===b,ff=V.fol===a||V.fol===b;
+      rmBody(a);rmBody(b);const nb=mkBody(k,x,z,vx,vz,mu,r,o);
+      if(ff)V.follow(nb);if(fs)V.view(V.mode,nb);return;
     }
   }
 }
@@ -462,9 +500,9 @@ function track(q){
 /* ---------- 預測線：把衛星和星球先偷跑 10 秒 ---------- */
 const PB=new Float64Array(MAXB*10);
 function preview(){
-  const nb=bodies.length,h=1/240;let x=aim.ax,z=aim.az,vx=aim.vx,vz=aim.vz,n=0,out='fly',w=0,pa=0,pd=-1,wc=0,pc=null;
+  const nb=bodies.length,big=moving&&nb>12,h=big?1/120:1/240,NS=big?1200:2400,EV=big?6:12;let x=aim.ax,z=aim.az,vx=aim.vx,vz=aim.vz,n=0,out='fly',w=0,pa=0,pd=-1,wc=0,pc=null;
   for(let i=0;i<nb;i++){const b=bodies[i],o=i*10;PB[o]=b.x;PB[o+1]=b.z;PB[o+2]=b.held?0:b.vx;PB[o+3]=b.held?0:b.vz;PB[o+4]=b.mu;PB[o+5]=b.r*b.r*.8;PB[o+8]=b.f;PB[o+9]=b.host?bodies.indexOf(b.host):-1}
-  for(let s=0;s<2400;s++){
+  for(let s=0;s<NS;s++){
     if(moving&&nb>1){
       for(let i=0;i<nb;i++){PB[i*10+6]=0;PB[i*10+7]=0}
       for(let i=0;i<nb;i++)for(let j=i+1;j<nb;j++){
@@ -484,7 +522,7 @@ function preview(){
     }
     if(hit){out='hit';break}
     vx+=ax*h;vz+=az*h;x+=vx*h;z+=vz*h;
-    if(s%12===0){
+    if(s%EV===0){
       if(n<PN){aim.pv[n*2]=x;aim.pv[n*2+1]=z;n++}
       if(bi>=0){
         const wrap=d=>d>PI?d-TAU:d<-PI?d+TAU:d;
@@ -560,17 +598,17 @@ function make3D(){
     pts.frustumCulled=false;scene.add(pts);sky=pts;
   }
   /* 引力網：格線和凹洞都在著色器裡算。網子沒有邊界：三層網子一層套一層（細、中、粗），整組跟著鏡頭看的地方走，所以走到哪裡都有網子；離鏡頭看的地方越遠越淡、融進背景 */
-  const uB=[],uG=[];for(let i=0;i<MAXB;i++){uB.push(new THREE.Vector4(0,0,0,1));uG.push(0)}
-  const uC=new THREE.Vector2();
+  const NSG=8,uB=[],uS=[];for(let i=0;i<MAXB;i++)uB.push(new THREE.Vector4(0,0,0,1));for(let i=0;i<NSG;i++)uS.push(new THREE.Vector4(0,0,1,0));
+  const uC=new THREE.Vector2(),uN={value:0};
   const netMat=outer=>new THREE.ShaderMaterial({
-    uniforms:{uB:{value:uB},uG:{value:uG},uO:{value:new THREE.Vector2()},uQ:{value:new THREE.Vector2()},uH:{value:new THREE.Vector3()},uC:{value:uC}},side:THREE.DoubleSide,extensions:{derivatives:true},defines:outer?{OUTER:1}:{},
-    vertexShader:`uniform vec4 uB[${MAXB}];uniform vec2 uO;uniform vec2 uQ;varying vec2 vP;varying vec2 vQ;varying float vH;varying vec3 vW;
+    uniforms:{uB:{value:uB},uS:{value:uS},uO:{value:new THREE.Vector2()},uQ:{value:new THREE.Vector2()},uH:{value:new THREE.Vector3()},uC:{value:uC},uN},side:THREE.DoubleSide,extensions:{derivatives:true},defines:outer?{OUTER:1}:{},
+    vertexShader:`uniform vec4 uB[${MAXB}];uniform int uN;uniform vec2 uO;uniform vec2 uQ;varying vec2 vP;varying vec2 vQ;varying float vH;varying vec3 vW;
 float th(float x){float e=exp(-2.*x);return (1.-e)/(1.+e);}
 void main(){vec2 p=position.xy+uO;vQ=position.xy+uQ;float s=0.;
-for(int i=0;i<${MAXB};i++){vec2 d=p-uB[i].xy;s+=uB[i].z/sqrt(1.+dot(d,d)/(uB[i].w*uB[i].w));}
+for(int i=0;i<${MAXB};i++){if(i>=uN)break;vec2 d=p-uB[i].xy;s+=uB[i].z/sqrt(1.+dot(d,d)/(uB[i].w*uB[i].w));}
 float h=-${DMAX.toFixed(1)}*th(s/${DMAX.toFixed(1)});
 vP=p;vH=h;vec3 w=vec3(p.x,h,p.y);vW=w;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
-    fragmentShader:`uniform vec4 uB[${MAXB}];uniform float uG[${MAXB}];uniform vec3 uH;uniform vec2 uC;varying vec2 vP;varying vec2 vQ;varying float vH;varying vec3 vW;
+    fragmentShader:`uniform vec4 uS[${NSG}];uniform vec3 uH;uniform vec2 uC;varying vec2 vP;varying vec2 vQ;varying float vH;varying vec3 vW;
 float grid(vec2 g){vec2 fw=fwidth(g)*1.25;vec2 a=abs(fract(g-.5)-.5)/fw;return (1.-min(min(a.x,a.y),1.))*(1.-smoothstep(.12,.55,max(fw.x,fw.y)));}
 void main(){
 #ifdef OUTER
@@ -586,7 +624,7 @@ vec2 g2=vQ*4.;vec2 fw2=fwidth(g2);vec2 a2=abs(fract(g2-.5)-.5)/fw2;
 float fine=(1.-min(min(a2.x,a2.y),1.))*.17*(1.-smoothstep(.08,.5,max(fw2.x,fw2.y)));
 vec3 lc=mix(vec3(.27,.37,.48),vec3(.95,.73,.36),smoothstep(.03,.5,dep));
 vec3 col=mix(base,lc,max(max(line*.88,fine),big*.8));
-float gl=0.;for(int i=0;i<${MAXB};i++){vec2 d=vP-uB[i].xy;gl+=uG[i]*exp(-dot(d,d)/(uB[i].w*uB[i].w*5.));}
+float gl=0.;for(int i=0;i<${NSG};i++){vec2 d=vP-uS[i].xy;gl+=uS[i].w*exp(-dot(d,d)*uS[i].z);}
 col+=vec3(1.,.64,.26)*gl*.4;
 col=mix(col,vec3(.039,.055,.075),smoothstep(26.,230.,r));
 gl_FragColor=vec4(col,1.);}`});
@@ -619,7 +657,7 @@ gl_FragColor=vec4(col,1.);}`});
       const x=tx[i],z=tz[i],i0=i>0?i-1:0,i1=i<n-1?i+1:i;let dx=tx[i1]-tx[i0],dz=tz[i1]-tz[i0];const l=Math.hypot(dx,dz);
       if(l>1e-6){const w=(w0+w1*i/n)/l;dx*=w;dz*=w}else{dx=0;dz=0}
       const o=i*6,x0=x-dz,z0=z+dx,x1=x+dz,z1=z-dx;
-      P[o]=x0;P[o+1]=satY(x0,z0);P[o+2]=z0;P[o+3]=x1;P[o+4]=satY(x1,z1);P[o+5]=z1;
+      const y=satY(x,z);P[o]=x0;P[o+1]=y;P[o+2]=z0;P[o+3]=x1;P[o+4]=y;P[o+5]=z1;
     }
     rb.ln.geometry.attributes.position.needsUpdate=true;
   }
@@ -630,7 +668,7 @@ gl_FragColor=vec4(col,1.);}`});
     const g=new THREE.Group();let m;
     if(b.kind==='star'){
       m=new THREE.Mesh(sph,new THREE.MeshBasicMaterial({map:tex('star')}));
-      const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffb14a,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));sp.scale.set(5.4,5.4,1);g.add(sp);
+      const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffb14a,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));sp.scale.set(5.4,5.4,1);g.add(sp);b.gl=sp;
     }else m=new THREE.Mesh(sph,new THREE.MeshPhongMaterial({map:tex(b.kind),color:b.tint?new THREE.Color(b.tint):0xffffff,shininess:b.kind==='rock'?3:16,specular:0x30363c}));
     const tg=new THREE.Group();tg.rotation.set(b.kind==='giant'?.3:.2,0,b.kind==='giant'?.16:.3);tg.add(m);g.add(tg);
     if(b.ring)for(const [rg,op] of [[ringG1,.6],[ringG2,.32]]){const rr=new THREE.Mesh(rg,new THREE.MeshBasicMaterial({color:0xecd6ae,transparent:true,opacity:op,side:THREE.DoubleSide,depthWrite:false}));rr.rotation.x=-PI/2;tg.add(rr)}
@@ -676,14 +714,53 @@ gl_FragColor=vec4(col,1.);}`});
   const ins={t:0,r:0,b:0},insT={t:0,r:0,b:0},TILT=.87;let insOn=false;
   const wrapA=a=>{a%=TAU;return a>PI?a-TAU:a<-PI?a+TAU:a};
   const label=()=>{$('view').textContent=Math.abs(wrapA((phT===null?ph:phT)-TILT))<.25?'俯視':'斜看'};
-  function place(k){
+  /* 三種視角。god：從外面看整片網子（原本的視角）；planet：貼著一顆星球、跟著它跑；surface：站在星球頂上往外看。
+     每一格先算出該視角的鏡頭位置（PT），切換時鏡頭（PC）用 0.8 秒滑過去 */
+  let vm='god',sub=null,pth=0,pph=1.2,pz=1,syaw=0,spit=-.08,sz=1,trn=1,tre=1,pcOn=false;
+  const mkPose=()=>({p:new THREE.Vector3(),l:new THREE.Vector3(),u:new THREE.Vector3(0,1,0),fov:34,near:.5}),PT=mkPose(),PC=mkPose();
+  const subY=o=>o.mu!==undefined?bodyY(o):satY(o.x,o.z),subR=o=>o.mu!==undefined?o.r:.12;
+  const fovFor=half=>Math.min(118,2*Math.atan(Math.tan(half*PI/180)/Math.min(1,cam.aspect))*180/PI);
+  /* 行星、地表視角會跟著「它繞著誰轉」一起轉：月球看地球、行星看最重的那顆、衛星看拉它最用力的那顆。
+     這樣太陽會一直待在畫面裡同一個方向，手指拖動轉的是相對於它的角度 */
+  const refOf=o=>{
+    if(o.mu===undefined)return bodies.find(b=>b.id===o.dom)||null;
+    if(o.host&&bodies.indexOf(o.host)>=0)return o.host;
+    let m=null;for(const b of bodies)if(b!==o&&(!m||b.mu>m.mu))m=b;return m;
+  };
+  let refO=null,refS=null,refA=0;
+  function refTrack(){
+    const s=refOf(sub);if(!s){refO=null;return}
+    const a=Math.atan2(s.x-sub.x,s.z-sub.z);
+    if(refO===s&&refS===sub){const d=wrapA(a-refA);pth+=d;syaw+=d}
+    refO=s;refS=sub;refA=a;
+  }
+  const startTr=()=>{trn=reduce?1:0;tre=0};
+  function pose(q){
+    if(vm==='god'||!sub){
+      let sp=Math.sin(ph);const cp=Math.cos(ph);if(Math.abs(sp)<.02)sp=sp<0?-.02:.02;
+      const fw=Math.max(.25,(vw-ins.r)/vw),fh=Math.max(.25,(vh-ins.t-ins.b)/vh);
+      const t17=Math.tan(17*PI/180),d=Math.max((R+.9)/(t17*cam.aspect*fw),(R+1.4)*(1-.3*Math.abs(sp))/(t17*fh))*zoom;
+      q.u.set(0,sp<0?-1:1,0);q.p.set(tgx+d*sp*Math.sin(th),d*cp-1,tgz+d*sp*Math.cos(th));q.l.set(tgx,-1,tgz);q.fov=34;q.near=.5;dist=d;
+    }else if(vm==='planet'){
+      const r=subR(sub),y=subY(sub),d=(r*4+1)*pz;let sp=Math.sin(pph);const cp=Math.cos(pph);if(Math.abs(sp)<.02)sp=sp<0?-.02:.02;
+      q.u.set(0,sp<0?-1:1,0);q.p.set(sub.x+d*sp*Math.sin(pth),y+d*cp,sub.z+d*sp*Math.cos(pth));q.l.set(sub.x,y,sub.z);q.fov=fovFor(20);q.near=.06;
+    }else{
+      const r=subR(sub),y=subY(sub)+r*1.25,cp=Math.cos(spit);
+      q.u.set(0,1,0);q.p.set(sub.x,y,sub.z);q.l.set(sub.x+Math.sin(syaw)*cp,y+Math.sin(spit),sub.z+Math.cos(syaw)*cp);q.fov=fovFor(31*sz);q.near=Math.max(.006,r*.1);
+    }
+  }
+  function place(k,dt){
     ins.t+=(insT.t-ins.t)*k;ins.r+=(insT.r-ins.r)*k;ins.b+=(insT.b-ins.b)*k;
-    let sp=Math.sin(ph);const cp=Math.cos(ph);if(Math.abs(sp)<.02)sp=sp<0?-.02:.02;
-    const fw=Math.max(.25,(vw-ins.r)/vw),fh=Math.max(.25,(vh-ins.t-ins.b)/vh);
+    if(vm!=='god'&&sub)refTrack();
+    pose(PT);
+    if(trn<1&&pcOn){
+      trn=Math.min(1,trn+dt/.8);const e=trn*trn*(3-2*trn),a=tre<1?Math.min(1,(e-tre)/(1-tre)):1;tre=e;
+      PC.p.lerp(PT.p,a);PC.l.lerp(PT.l,a);PC.u.lerp(PT.u,a);if(PC.u.lengthSq()<.02)PC.u.copy(PT.u);PC.u.normalize();
+      PC.fov+=(PT.fov-PC.fov)*a;PC.near=trn>=1?PT.near:Math.min(PC.near,PT.near);
+    }else{PC.p.copy(PT.p);PC.l.copy(PT.l);PC.u.copy(PT.u);PC.fov=PT.fov;PC.near=PT.near;pcOn=true;trn=1}
+    cam.fov=PC.fov;cam.near=PC.near;cam.up.copy(PC.u);
     cam.setViewOffset(vw,vh,ins.r/2,(ins.b-ins.t)/2,vw,vh);
-    const t17=Math.tan(17*PI/180),d=Math.max((R+.9)/(t17*cam.aspect*fw),(R+1.4)*(1-.3*Math.abs(sp))/(t17*fh))*zoom;
-    cam.up.set(0,sp<0?-1:1,0);
-    cam.position.set(tgx+d*sp*Math.sin(th),d*cp-1,tgz+d*sp*Math.cos(th));cam.lookAt(tgx,-1,tgz);dist=d;
+    cam.position.copy(PC.p);cam.lookAt(PC.l);
   }
   const rc=new THREE.Raycaster(),nd=new THREE.Vector2(),pl=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3(),tv=new THREE.Vector3();
   function ray(cx,cy){const r=cv.getBoundingClientRect();nd.set((cx-r.left)/r.width*2-1,1-(cy-r.top)/r.height*2);cam.updateMatrixWorld();rc.setFromCamera(nd,cam)}
@@ -698,16 +775,32 @@ gl_FragColor=vec4(col,1.);}`});
       for(let k=0;k<4;k++){pl.constant=-y;if(!rc.ray.intersectPlane(pl,hit))return p;p={x:hit.x,z:hit.z,y};y=hAt(hit.x,hit.z)}
       return p;
     },
-    pickBody(cx,cy){ray(cx,cy);let best=null,bd=1e9;for(const b of bodies){tv.set(b.x,bodyY(b),b.z);const d=rc.ray.distanceToPoint(tv);if(d<Math.max(b.r*1.25,.6)){const t=tv.distanceTo(cam.position);if(t<bd){bd=t;best=b}}}return best},
-    pickSat(cx,cy){ray(cx,cy);for(const q of sats){if(q.dead)continue;tv.set(q.x,satY(q.x,q.z),q.z);if(rc.ray.distanceToPoint(tv)<.55)return q}return null},
+    pickBody(cx,cy){ray(cx,cy);let best=null,bd=1e9;for(const b of bodies){if(vm==='surface'&&b===sub)continue;tv.set(b.x,bodyY(b),b.z);const d=rc.ray.distanceToPoint(tv);if(d<Math.max(b.r*1.25,.6)){const t=tv.distanceTo(cam.position);if(t<bd){bd=t;best=b}}}return best},
+    pickSat(cx,cy){ray(cx,cy);for(const q of sats){if(q.dead||(vm==='surface'&&q===sub))continue;tv.set(q.x,satY(q.x,q.z),q.z);if(rc.ray.distanceToPoint(tv)<.55)return q}return null},
     orbitStart(e){ox=e.clientX;oy=e.clientY},
     orbitMove(e){this.orbitBy(e.clientX-ox,e.clientY-oy);ox=e.clientX;oy=e.clientY},
-    orbitBy(dx,dy){th-=dx*.008*(Math.sin(ph)<0?-1:1);ph=wrapA(ph-dy*.006);phT=null;label()},
-    get zoom(){return zoom},set zoom(v){zoom=Math.max(.4,Math.min(3,v))},
+    orbitBy(dx,dy){
+      if(vm==='planet'){pth-=dx*.008*(Math.sin(pph)<0?-1:1);pph=wrapA(pph-dy*.006)}
+      else if(vm==='surface'){const k=PC.fov*PI/180/vh;syaw+=dx*k;spit=Math.max(-1.45,Math.min(1.45,spit+dy*k))}
+      else{th-=dx*.008*(Math.sin(ph)<0?-1:1);ph=wrapA(ph-dy*.006);phT=null;label()}
+    },
+    get zoom(){return vm==='planet'?pz:vm==='surface'?sz:zoom},
+    set zoom(v){if(vm==='planet')pz=Math.max(.35,Math.min(4,v));else if(vm==='surface')sz=Math.max(.45,Math.min(1.5,v));else zoom=Math.max(.4,Math.min(3,v))},
+    /* 換視角：m 是 god、planet 或 surface；o 是要跟的星球或衛星（不給就沿用上一顆，給 null 就清掉） */
+    view(m,o){
+      const was=vm,ws=sub;if(o!==undefined)sub=o;
+      if(m==='god'||!sub){if(vm!=='god')startTr();vm='god';return}
+      vm=m;const s=refOf(sub),a=s?Math.atan2(s.x-sub.x,s.z-sub.z):0;
+      /* 行星視角：鏡頭先站在它的外側，背景看得到它繞的那顆。地表視角：先面向它繞的那顆，稍微低頭，看得到腳下的地面 */
+      if(m==='planet'&&was!=='planet'){pth=s?a+PI:th;pph=1.2}
+      if(m==='surface'&&(was!=='surface'||ws!==sub)){if(s)syaw=a;spit=-Math.max(.06,(43-fovFor(31*sz)/2)*PI/180)}
+      if(was!==vm||ws!==sub){refO=null;startTr()}
+    },
+    get mode(){return vm},get subject(){return sub},get fol(){return fol},
     toggleTop(){phT=Math.abs(wrapA((phT===null?ph:phT)-TILT))<.25?.02:TILT;label()},
     /* 平移：畫面跟著手指走，所以鏡頭看的點往反方向移 */
     panBy(dx,dy){
-      fol=null;cam.updateMatrixWorld();const e=cam.matrixWorld.elements,k=2*dist*Math.tan(17*PI/180)/vh;
+      if(vm!=='god')return;fol=null;cam.updateMatrixWorld();const e=cam.matrixWorld.elements,k=2*dist*Math.tan(17*PI/180)/vh;
       let rx=e[0],rz=e[2];const rl=Math.hypot(rx,rz)||1;rx/=rl;rz/=rl;
       let ux=e[4],uz=e[6];const ul=Math.hypot(ux,uz);
       if(ul>.02){ux/=ul;uz/=ul}else{ux=-e[8];uz=-e[10];const l=Math.hypot(ux,uz)||1;ux/=l;uz/=l}
@@ -719,16 +812,19 @@ gl_FragColor=vec4(col,1.);}`});
     grid(v){for(const L of lv)L.o.visible=v},
     far(p){return Math.hypot(p.x-tgx,p.z-tgz)>PLAY*Math.max(1,zoom)},
     get following(){return!!fol},
-    get off(){return!!fol||Math.hypot(ttx,ttz)>.3},
+    get off(){return vm==='god'&&(!!fol||Math.hypot(ttx,ttz)>.3)},
     render(dt){
       if(fol){if(fol.dead||(fol.mu!==undefined&&bodies.indexOf(fol)<0))fol=null;else{ttx=fol.x;ttz=fol.z;folE=Math.min(1,folE+dt*2)}}
       {const k=fol?Math.max(Math.min(1,dt*8),folE*folE):Math.min(1,dt*9);tgx+=(ttx-tgx)*k;tgz+=(ttz-tgz)*k}
       if(phT!==null){const g=wrapA(phT-ph);if(Math.abs(g)<.003){ph=phT;phT=null}else ph=wrapA(ph+g*Math.min(1,dt*9))}
-      place(Math.min(1,dt*10));netAt(tgx,tgz);
-      for(let i=0;i<MAXB;i++){const b=bodies[i];if(b){uB[i].set(b.x,b.z,b.dep,b.a);uG[i]=b.kind==='star'?1:0}else{uB[i].set(0,0,0,1);uG[i]=0}}
-      for(const b of bodies){b.o.position.set(b.x,bodyY(b),b.z);if(!reduce&&!paused)b.m.rotation.y+=dt*.35;ribSet(b.rb,b.tx,b.tz,.02,.035)}
+      place(Math.min(1,dt*10),dt);netAt(PC.l.x,PC.l.z);
+      uN.value=Math.min(bodies.length,MAXB);let ns=0;for(let i=0;i<MAXB;i++){const b=bodies[i];if(b){uB[i].set(b.x,b.z,b.dep,b.a);if(b.kind==='star'&&ns<NSG)uS[ns++].set(b.x,b.z,1/(b.a*b.a*5),1)}else uB[i].set(0,0,0,1)}
+      for(;ns<NSG;ns++)uS[ns].set(0,0,1,0);
+      /* 站在星球上時，腳下這顆不轉、也不畫它的光暈，才不會擋住視線 */
+      const mine=vm==='surface'?sub:null;
+      for(const b of bodies){b.o.position.set(b.x,bodyY(b),b.z);if(b.gl)b.gl.visible=b!==mine;if(!reduce&&!paused&&b!==mine)b.m.rotation.y+=dt*.35;ribSet(b.rb,b.tx,b.tz,.02,.035)}
       for(const q of sats){
-        if(q.o)q.o.position.set(q.x,satY(q.x,q.z),q.z);
+        if(q.o){q.o.position.set(q.x,satY(q.x,q.z),q.z);q.o.visible=q!==mine}
         ribSet(q.rb,q.tx,q.tz,.018,.03);q.rb.ln.material.opacity=q.fade;
       }
       const on=aim.on;band.visible=grip.visible=ghost.visible=on;
@@ -759,11 +855,11 @@ gl_FragColor=vec4(col,1.);}`});
 function make2D(){
   const c=cv.getContext('2d');let w=2,h=2,s=1,dpr=1,ox=1,oy=1,it=0,ir=0,ib=0,zm=1,panx=0,pany=0,gridOn=true;
   const X=x=>ox+x*s,Y=z=>oy+z*s,no=()=>{};
-  $('view').hidden=true;
+  $('view').hidden=true;$('seg').hidden=true;
   const fit=()=>{const fw=Math.max(2,w-ir*dpr),fh=Math.max(2,h-(it+ib)*dpr);ox=fw/2+panx;oy=it*dpr+fh/2+pany;s=Math.min(fw,fh)/2/(R+1)/zm};
   const pick=(cx,cy)=>{const r=cv.getBoundingClientRect();return{x:((cx-r.left)*dpr-ox)/s,z:((cy-r.top)*dpr-oy)/s,y:0}};
   return{
-    is3d:false,addBody:no,removeBody:no,addSat:no,headOff:no,removeSat:no,emit:no,orbitStart:no,orbitMove:no,orbitBy:no,toggleTop:no,follow:no,following:false,pick,grid(v){gridOn=v},far:()=>false,
+    is3d:false,addBody:no,removeBody:no,addSat:no,headOff:no,removeSat:no,emit:no,orbitStart:no,orbitMove:no,orbitBy:no,toggleTop:no,follow:no,following:false,view:no,mode:'god',subject:null,fol:null,pick,grid(v){gridOn=v},far:()=>false,
     get zoom(){return zm},set zoom(v){zm=Math.max(.4,Math.min(3,v));fit()},
     panBy(dx,dy){panx+=dx*dpr;pany+=dy*dpr;fit()},center(){panx=pany=0;fit()},get off(){return panx!==0||pany!==0},
     inset(t,r,b){it=t;ir=r;ib=b;fit()},
@@ -810,14 +906,69 @@ function toast(msg,ms){const t=$('toast');t.textContent=msg;t.hidden=false;clear
   tick($('tkC'),150+240*.7071/1.5,22,31);tick($('tkE'),310,18,32);
 }
 const HINT={launch:'按住往後拉，放手就把衛星彈出去。兩指拖是平移',planet:'點網子放下星球，也可以直接拖動星球',erase:'點一下星球或衛星，把它擦掉'};
-const LOCKED='已鎖定，先按 🔒 解鎖';
-function setTool(t){tool=t;for(const b of document.querySelectorAll('[data-t]'))b.setAttribute('aria-pressed',b.dataset.t===t);if(lock)return;$('drag').textContent=HINT[t];$('drag').hidden=false;cv.style.cursor=t==='erase'?'cell':'crosshair'}
-for(const b of document.querySelectorAll('[data-t]'))b.addEventListener('click',()=>{audioInit();if(lock){toast(LOCKED);return}setTool(b.dataset.t)});
+const LOCKED='已鎖定，先按 🔒 解鎖',VIEWONLY='這個視角只能觀察，要動手先切回上帝視角';
+/* 現在不能動手的原因：鎖定中，或是在行星、地表視角（這兩個視角手指只用來轉方向） */
+const stop=()=>lock?LOCKED:vmode!=='god'?VIEWONLY:'';
+function hint(keep){
+  const look=lock||vmode!=='god',d=$('drag');
+  d.textContent=vmode==='planet'?'行星視角：一指繞著它看，兩指縮放，點別顆星球就換過去':vmode==='surface'?'地表視角：一指轉頭看四周，兩指縮放':lock?'已鎖定：一指轉視角，兩指平移和縮放，點星球就跟著它看':HINT[tool];
+  if(!keep)d.hidden=false;
+  cv.style.cursor=look?'grab':tool==='erase'?'cell':'crosshair';$('ctl').dataset.lock=look;
+}
+function setTool(t){tool=t;for(const b of document.querySelectorAll('[data-t]'))b.setAttribute('aria-pressed',b.dataset.t===t);hint()}
+for(const b of document.querySelectorAll('[data-t]'))b.addEventListener('click',()=>{audioInit();const m=stop();if(m){toast(m);return}setTool(b.dataset.t)});
 /* 🔒 鎖定：觀察用。鎖定後手指只會動鏡頭，不會放下、丟出、拖動或擦掉任何東西；點一顆星球或衛星，鏡頭就跟著它 */
 function setLock(v){
-  lock=v;$('lock').setAttribute('aria-pressed',v);$('ctl').dataset.lock=v;
-  if(v){cancelAct();cv.style.cursor='grab';$('drag').textContent='已鎖定：一指轉視角，兩指平移和縮放，點星球就跟著它看';$('drag').hidden=false}
-  else{V.follow(null);setTool(tool)}
+  lock=v;$('lock').setAttribute('aria-pressed',v);
+  if(v)cancelAct();else if(vmode==='god')V.follow(null);
+  hint();
+}
+/* 視角切換：上帝視角（原本的）、行星視角、行星地表視角 */
+const nameOf=o=>o.mu!==undefined?o.name:'衛星',alive=o=>!!o&&(o.mu!==undefined?bodies.indexOf(o)>=0:!o.dead);
+function setView(m,o,quiet){
+  if(m!=='god'){
+    if(!V.is3d){toast('這台裝置只有平面畫面，沒有這個視角');return}
+    if(!alive(o))o=alive(V.subject)?V.subject:alive(V.fol)?V.fol:bodies.find(b=>b.kind!=='star')||bodies[0]||null;
+    if(!o){toast('先放一顆星球，才有'+(m==='planet'?'行星視角':'地表視角'));return}
+    cancelAct();
+  }
+  vmode=m;V.view(m,o);
+  $('vGod').setAttribute('aria-pressed',m==='god');$('vPlanet').setAttribute('aria-pressed',m==='planet');$('vSurface').setAttribute('aria-pressed',m==='surface');
+  $('view').hidden=!V.is3d||m!=='god';
+  hint(quiet);listSync();
+  if(!quiet)toast(m==='god'?'上帝視角':m==='planet'?'行星視角：跟著'+nameOf(o):'站在'+nameOf(o)+'上往外看',2200);
+}
+$('vGod').addEventListener('click',()=>{audioInit();setView('god')});
+$('vPlanet').addEventListener('click',()=>{audioInit();setView('planet')});
+$('vSurface').addEventListener('click',()=>{audioInit();setView('surface')});
+/* 下方的星球列表：點名字，鏡頭切到跟著它的行星視角；點右上角的 × 直接刪掉那顆 */
+let listSig=null;
+function listSync(){
+  const act=vmode==='god'?V.fol:V.subject;
+  let sig=vmode+'|'+(act&&act.mu!==undefined?act.id:'')+'|';for(const b of bodies)sig+=b.id+',';
+  if(sig===listSig)return;listSig=sig;
+  const L=$('plist'),kids=[],mk=(t,c)=>{const e=document.createElement(t);e.className=c;return e};
+  const ae=document.activeElement,fid=ae&&ae.dataset&&L.contains&&L.contains(ae)?ae.dataset.b:null;
+  const cnt=mk('span','pcnt');cnt.textContent=bodies.length?'星球 '+bodies.length+'/'+MAXB:'還沒有星球';kids.push(cnt);
+  let on=null,foc=null;
+  for(const b of bodies){
+    const el=mk('div','chip'),n=mk('button','cn'),dot=mk('i',''),tx=mk('span',''),x=mk('button','cx');
+    el.setAttribute('role','listitem');n.type=x.type='button';n.dataset.b=b.id;
+    dot.style.setProperty('--c',b.tc);tx.textContent=b.name;n.appendChild(dot);n.appendChild(tx);
+    n.setAttribute('aria-pressed',act===b);n.setAttribute('aria-label',b.name+'，切到跟著它的視角');
+    x.textContent='×';x.setAttribute('aria-label','刪除'+b.name);
+    n.addEventListener('click',()=>{audioInit();if(bodies.indexOf(b)>=0)setView(vmode==='god'?'planet':vmode,b)});
+    x.addEventListener('click',()=>{
+      audioInit();if(bodies.indexOf(b)<0)return;
+      const mine=vmode!=='god'&&V.subject===b;
+      V.emit(b.x,b.z,14,KINDS[b.kind].c,2);tone(150,90,.16,.14,'sine');if(mine)setView('god',null,true);rmBody(b);
+      toast('已刪除'+b.name+(mine?'，回到上帝視角':''),2000);listSync();
+    });
+    el.appendChild(n);el.appendChild(x);kids.push(el);if(act===b)on=el;if(fid&&String(b.id)===fid)foc=n;
+  }
+  if(L.replaceChildren)L.replaceChildren(...kids);else{L.textContent='';for(const k of kids)L.appendChild(k)}
+  if(foc&&foc.focus)foc.focus();
+  if(on&&on.offsetWidth){const a=on.offsetLeft,w=on.offsetWidth;if(a-12<L.scrollLeft)L.scrollLeft=Math.max(0,a-12);else if(a+w+16>L.scrollLeft+L.clientWidth)L.scrollLeft=a+w+16-L.clientWidth}
 }
 $('lock').addEventListener('click',()=>{audioInit();setLock(!lock)});
 $('home').addEventListener('click',()=>V.center());
@@ -825,7 +976,7 @@ $('grid').addEventListener('click',()=>{showGrid=!showGrid;$('grid').setAttribut
 for(const k in KINDS){
   const K=KINDS[k],b=document.createElement('button');b.type='button';b.className='kind';b.dataset.k=k;b.setAttribute('aria-pressed',k===kind);
   b.innerHTML='<i style="--c:'+K.c+';width:'+K.dot+'px;height:'+K.dot+'px"></i>'+K.name;
-  b.addEventListener('click',()=>{audioInit();if(lock){toast(LOCKED);return}kind=k;for(const o of document.querySelectorAll('.kind'))o.setAttribute('aria-pressed',o.dataset.k===k);setTool('planet')});
+  b.addEventListener('click',()=>{audioInit();const m=stop();if(m){toast(m);return}kind=k;for(const o of document.querySelectorAll('.kind'))o.setAttribute('aria-pressed',o.dataset.k===k);setTool('planet')});
   $('kinds').appendChild(b);
 }
 for(const b of document.querySelectorAll('#scenes .btn'))b.addEventListener('click',()=>{audioInit();loadScene(b.dataset.s)});
@@ -847,8 +998,9 @@ let panelOpen=true;
 function layout(){
   const W=box.clientWidth,H=box.clientHeight,r=ctl.getBoundingClientRect(),dock=!!(dockQ&&dockQ.matches);
   const pr=dock?Math.max(0,W-r.left):0,ir=dock&&panelOpen?pr+4:0,ib=dock?0:Math.max(0,H-r.top),it=$('bar').getBoundingClientRect().bottom+4;
-  lab.style.setProperty('--pr',pr+'px');lab.style.setProperty('--ir',ir+'px');lab.style.setProperty('--ib',ib+'px');
-  V.inset(it,ir,ib?ib+4:0);
+  const lh=Math.round($('dock').getBoundingClientRect().height);
+  lab.style.setProperty('--pr',pr+'px');lab.style.setProperty('--ir',ir+'px');lab.style.setProperty('--ib',ib+'px');lab.style.setProperty('--lh',lh+'px');
+  V.inset(it,ir,(ib?ib+4:0)+lh+8);
 }
 $('fold').addEventListener('click',()=>{
   panelOpen=!panelOpen;ctl.dataset.open=panelOpen;$('fold').textContent=panelOpen?'收合':'展開';$('fold').setAttribute('aria-expanded',panelOpen);layout();
@@ -890,14 +1042,14 @@ cv.addEventListener('pointerdown',e=>{
   if(ptrs.size>2)return;
   tap=null;
   if(e.button===1||e.altKey){mode='pan';pcx=e.clientX;pcy=e.clientY;return}
-  if(lock){mode='orbit';V.orbitStart(e);tap={x:e.clientX,y:e.clientY,t:performance.now()};return}
+  if(lock||vmode!=='god'){mode='orbit';V.orbitStart(e);tap={x:e.clientX,y:e.clientY,t:performance.now()};return}
   if(e.button===2||e.shiftKey){mode='orbit';V.orbitStart(e);return}
   const b=V.pickBody(e.clientX,e.clientY),p=V.pick(e.clientX,e.clientY);
   if(!b&&(!p||V.far(p))){mode='orbit';V.orbitStart(e);return}
   if(tool==='erase'){mode='erase';eraseAt(e);return}
   if(b){mode='body';grab(b,e);return}
   if(tool==='planet'){
-    if(bodies.length>=MAXB){toast('最多放 10 顆星球，先擦掉一顆');mode=null;return}
+    if(bodies.length>=MAXB){toast('最多放 '+MAXB+' 顆星球，先刪掉一顆');mode=null;return}
     const nb=mkBody(kind,p.x,p.z);tone(160,110,.18,.16,'sine');mode='body';grab(nb,e);return;
   }
   mode='aim';aim.on=true;aim.ax=aim.cx=p.x;aim.az=aim.cz=p.z;aim.y=p.y;setAim();preview();
@@ -929,9 +1081,10 @@ function up(e,cancel){
     if(!cancel){const sp=Math.hypot(aim.vx,aim.vz);mkSat(aim.ax,aim.az,aim.vx,aim.vz);sndLaunch(sp);V.emit(aim.ax,aim.az,8,'#ffe2a0',1.2);$('drag').hidden=true}
   }else if(mode==='body')release();
   else if(mode==='orbit'&&tap&&!cancel&&performance.now()-tap.t<500){
-    /* 鎖定時點一下：點到星球或衛星就跟著它，點空白就不跟了 */
+    /* 鎖定時點一下：點到星球或衛星就跟著它，點空白就不跟了。行星、地表視角裡點一下別顆，就換成那一顆 */
     const o=V.pickBody(e.clientX,e.clientY)||V.pickSat(e.clientX,e.clientY);
-    if(o){V.follow(o);toast('鏡頭跟著'+(o.name||'衛星'))}else if(V.following){V.follow(null);toast('鏡頭不跟了')}
+    if(vmode!=='god'){if(o&&o!==V.subject)setView(vmode,o)}
+    else if(o){V.follow(o);toast('鏡頭跟著'+nameOf(o));listSync()}else if(V.following){V.follow(null);toast('鏡頭不跟了');listSync()}
   }
   tap=null;mode=null;
 }
@@ -945,7 +1098,7 @@ cv.addEventListener('keydown',e=>{
   if(e.key==='+'||e.key==='='){e.preventDefault();V.zoom=V.zoom/1.12;return}
   if(e.key==='-'||e.key==='_'){e.preventDefault();V.zoom=V.zoom*1.12;return}
   if(e.key!==' '&&e.key!=='Enter')return;e.preventDefault();audioInit();
-  if(lock){toast(LOCKED);return}
+  {const m=stop();if(m){toast(m);return}}
   const b=bodies.slice().sort((a,c)=>c.mu-a.mu)[0];if(!b){toast('先放一顆星球');return}
   const r=b.r+1.4+Math.random()*4,a=Math.random()*TAU;const q=orbitSat(b,r,a,1);q.pre=false;q.bonus=0;sndLaunch(Math.sqrt(b.mu/r));
 });
@@ -975,7 +1128,7 @@ function readout(){
 V=make3D()||make2D();
 loadScene('solar');
 const relayout=()=>{V.resize();layout()};
-if(window.ResizeObserver){const ro=new ResizeObserver(relayout);ro.observe(box);ro.observe(ctl)}else window.addEventListener('resize',relayout);
+if(window.ResizeObserver){const ro=new ResizeObserver(relayout);ro.observe(box);ro.observe(ctl);ro.observe($('dock'))}else window.addEventListener('resize',relayout);
 relayout();
 let last=0,uiT=1;
 function frame(t){
@@ -985,8 +1138,10 @@ function frame(t){
   trailTick();
   for(let i=sats.length-1;i>=0;i--){const q=sats[i];if(q.dead){q.fade-=dt/1.2;if(q.fade<=0){V.removeSat(q);sats.splice(i,1)}}}
   if(aim.on)preview();
+  /* 跟著的那顆被撞掉或刪掉了，就回到上帝視角 */
+  if(vmode!=='god'&&!alive(V.subject)){const n=V.subject?nameOf(V.subject):'它';setView('god',null,true);toast(n+'不在了，回到上帝視角',2400)}
   V.render(dt);
-  uiT+=dt;if(uiT>.1){uiT=0;readout();const h=!V.off;if($('home').hidden!==h)$('home').hidden=h}
+  uiT+=dt;if(uiT>.1){uiT=0;readout();listSync();const h=!V.off;if($('home').hidden!==h)$('home').hidden=h}
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
