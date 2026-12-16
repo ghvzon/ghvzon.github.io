@@ -35,6 +35,13 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .view{top:8px;right:8px;min-width:56px;min-height:36px;padding:4px 12px;border:1px solid rgba(255,255,255,.28);font-weight:700;font-size:13px;cursor:pointer}
 .drag{left:8px;bottom:8px;padding:3px 10px;pointer-events:none}
 .toast{left:50%;top:8px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:4px 4px 4px 14px;font-size:13px;max-width:calc(100% - 130px);border:1px solid rgba(255,255,255,.28)}
+
+.note{position:absolute;left:8px;right:8px;bottom:40px;z-index:2;display:grid;gap:8px;padding:12px 14px;border-radius:10px;background:rgba(18,23,29,.9);color:#fff;font-size:14px;line-height:1.55;border:1px solid rgba(226,176,90,.6);max-width:520px;margin:0 auto}
+.note p{margin:0}
+.note div{display:flex;gap:8px;flex-wrap:wrap}
+.note button{border:0;border-radius:8px;min-height:38px;padding:0 14px;font-weight:700;font-size:14px;cursor:pointer;background:rgba(255,255,255,.18);color:#fff}
+.note button.main{background:#e2b05a;color:#1b1305}
+.frameNote{margin:0;padding:10px 12px;border-radius:8px;border:1.5px solid var(--accent);color:var(--ink);font-size:14px;line-height:1.55}
 .toast button{border:0;border-radius:999px;background:#e2b05a;color:#1b1305;font-weight:700;font-size:13px;min-height:30px;padding:0 12px;cursor:pointer}
 
 .ctl{display:grid;gap:8px;min-width:0}
@@ -99,6 +106,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
       <canvas id="flat" hidden role="img" aria-label="玻璃沙盒裡的沙子、水和彈珠。在盒子裡拖曳可以倒沙。"></canvas>
       <button class="view" id="view" type="button" hidden>正面</button>
       <span class="drag" id="drag" hidden>拖曳框外可轉動視角</span>
+      <div class="note" id="note" role="alert" hidden><p id="nmsg"></p><div><button class="main" id="nretry" type="button">再試一次</button><button id="nclose" type="button">先用水平儀</button></div></div>
       <div class="toast" id="toast" role="status" hidden><span id="tmsg"></span><button id="tbtn" type="button">復原</button></div>
     </div>
   </div>
@@ -178,6 +186,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
     </svg>
     <h2>傾斜沙盒實驗室</h2>
     <p>桌上有一個架在轉軸上的玻璃沙畫框。歪一歪 iPad，裡面一層層的彩色沙、水和彈珠就會往低處流。</p>
+    <p class="frameNote" id="frameNote" hidden>你現在開的是 Claude 裡的預覽頁面，這裡讀不到陀螺儀，只能拖鋼珠水平儀。要歪著玩，請用 Safari 開 ghvzon.github.io/tilt-sandbox。</p>
     <button class="btn main" id="go" type="button">開始</button>
     <small>按開始後如果跳出「動作與方向」的詢問，按允許就能歪著玩。沒有的話，改拖鋼珠水平儀來轉框。</small>
   </div>
@@ -711,21 +720,36 @@ function onMot(e){
   if(m>13&&t-lastShake>700){lastShake=t;shake(Math.min(1.6,m/18))}
 }
 let oriL=false,motL=false;
+const inFrame=(()=>{try{return window.self!==window.top}catch(_){return true}})();
+if(inFrame)$('frameNote').hidden=false;
+const noteEl=$('note');
+const PREVIEW='這是 Claude 裡的預覽頁面，讀不到陀螺儀。要歪著玩，請用 Safari 開 ghvzon.github.io/tilt-sandbox。現在可以先拖鋼珠水平儀來轉框。';
+function showNote(msg,retry){$('nmsg').textContent=msg;$('nretry').hidden=!retry;noteEl.hidden=false}
+function gyroFail(msg,retry){gyro=false;setMode();showNote(msg,retry)}
+$('nclose').addEventListener('click',()=>{noteEl.hidden=true});
+$('nretry').addEventListener('click',()=>{noteEl.hidden=true;enableGyro();audioInit()});
+function addMot(){if(!motL){addEventListener('devicemotion',onMot);motL=true}}
+/* iOS：requestPermission 一定要在按下按鈕的同一個動作裡、第一個呼叫 */
 function enableGyro(){
   const DOE=window.DeviceOrientationEvent,DME=window.DeviceMotionEvent;
-  let pO=Promise.resolve(DOE?'granted':'denied'),pM=Promise.resolve(DME?'granted':'denied');
-  try{if(DOE&&typeof DOE.requestPermission==='function')pO=DOE.requestPermission()}catch(_){pO=Promise.resolve('denied')}
-  try{if(DME&&typeof DME.requestPermission==='function')pM=DME.requestPermission()}catch(_){pM=Promise.resolve('denied')}
-  return Promise.all([pO.catch(()=>'denied'),pM.catch(()=>'denied')]).then(([o,mo])=>{
-    if(mo==='granted'&&!motL){addEventListener('devicemotion',onMot);motL=true}
-    if(o!=='granted'){gyro=false;setMode();toast('沒拿到陀螺儀，改拖鋼珠水平儀來轉框。');return}
+  if(!DOE){gyroFail(inFrame?PREVIEW:'這個瀏覽器沒有陀螺儀功能，改拖鋼珠水平儀來轉框。',false);return Promise.resolve()}
+  let p;
+  if(typeof DOE.requestPermission==='function'){try{p=DOE.requestPermission()}catch(e){p=Promise.reject(e)}}
+  else p=Promise.resolve('granted');
+  return Promise.resolve(p).then(o=>{
+    if(o!=='granted')throw{denied:true};
     if(!oriL){addEventListener('deviceorientation',onOri);oriL=true}
-    gyro=true;setMode();
-    setTimeout(()=>{if(!gotEvt){gyro=false;setMode();toast('沒讀到陀螺儀，改拖鋼珠水平儀來轉框。')}},1500);
+    gyro=true;setMode();noteEl.hidden=true;
+    if(DME){if(typeof DME.requestPermission==='function')DME.requestPermission().then(m=>{if(m==='granted')addMot()}).catch(()=>{});else addMot()}
+    setTimeout(()=>{if(!gotEvt)gyroFail(inFrame?PREVIEW:'權限有了，可是沒收到陀螺儀的資料。請把 iPad 拿起來動一動，再按「再試一次」。',!inFrame)},1500);
+  }).catch(e=>{
+    if(inFrame){gyroFail(PREVIEW,false);return}
+    if(e&&e.denied){gyroFail('Safari 記得你之前按過「不允許」，所以這次沒有再問。請關掉這個分頁，從多工畫面把 Safari 往上滑掉，再重新打開網址按「開始」。還是不問的話，到「設定 › Safari › 進階 › 網站資料」（新版 iPadOS 在「設定 › App › Safari」裡）刪掉 ghvzon.github.io。',true);return}
+    gyroFail('剛才沒能跳出陀螺儀的詢問（'+((e&&(e.name||e.message))||'不明原因')+'）。請按「再試一次」。',true);
   });
 }
-$('go').addEventListener('click',()=>{audioInit();enableGyro();$('intro').hidden=true});
-modeB.addEventListener('click',()=>{audioInit();if(gyro){gyro=false;setMode()}else enableGyro()});
+$('go').addEventListener('click',()=>{enableGyro();audioInit();$('intro').hidden=true});
+modeB.addEventListener('click',()=>{if(gyro){gyro=false;setMode();audioInit()}else{enableGyro();audioInit()}});
 const sndB=$('snd');
 sndB.addEventListener('click',()=>{soundOn=!soundOn;audioInit();if(master)master.gain.value=soundOn?.7:0;sndB.setAttribute('aria-pressed',soundOn?'true':'false')});
 function setLevel(e){
