@@ -26,9 +26,9 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .screen{position:fixed;inset:0;--pr:0px;--ir:0px;--ib:0px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .box{position:absolute;inset:0;overflow:hidden}
 .box canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;outline-offset:-3px}
-.box.flat{background:var(--plate)}
+.box.flat{background:var(--bg)}
 .bar{position:absolute;z-index:2;left:0;top:0;right:var(--pr);padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
-.bar h1{font:900 19px/1.3 var(--display);letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bar h1{font:900 19px/1.3 var(--display);letter-spacing:.03em;color:var(--ink);text-shadow:0 0 8px var(--bg),0 0 2px var(--bg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .tops{display:flex;gap:6px;flex:none;pointer-events:auto}
 @media (max-width:419px){.bar h1{font-size:15px}}
 .view,.drag,.toast{position:absolute;z-index:1;font-size:12px;line-height:1.3;color:#fff;background:rgba(18,23,29,.74);border-radius:999px}
@@ -181,7 +181,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
       <h2>操作小提醒</h2>
       <ul>
         <li>在框裡拖曳可以倒沙、加水或畫石牆；在框外拖曳可以轉動視角，兩指開合或滾輪可以縮放；按「正面」從正前方看。</li>
-        <li>拖右邊的鋼珠水平儀，框會在黃銅轉軸上轉；雙擊水平儀回到正立，方向鍵也能轉。</li>
+        <li>拖面板上的鋼珠水平儀，框會在黃銅轉軸上轉；雙擊水平儀回到正立，方向鍵也能轉。</li>
         <li>開「陀螺儀」後直接歪 iPad：框固定在桌上，換成你手上的 iPad 在歪。用力搖 iPad，沙子會跳起來。</li>
         <li>iPhone 和 iPad 要按「開始」或「陀螺儀」再按允許。在 Claude 的預覽裡讀不到陀螺儀，要用網址單獨開。</li>
         <li>按「清空」後幾秒內，可以按「復原」拿回來。</li>
@@ -929,7 +929,8 @@ const ctl=$('ctl'),lab=$('lab'),dockQ=window.matchMedia?matchMedia('(orientation
 let panelOpen=true;
 function layout(){
   const BW=box.clientWidth,BH=box.clientHeight,r=ctl.getBoundingClientRect(),dock=!!(dockQ&&dockQ.matches);
-  const pr=dock?Math.max(0,BW-r.left):0,ir=dock?pr+4:0,ib=dock?0:Math.max(0,BH-r.top),it=$('bar').getBoundingClientRect().bottom+4;
+  const pr=dock?Math.max(0,BW-r.left):0,ir=dock&&panelOpen?pr+4:0,ib=dock?0:Math.max(0,BH-r.top);
+  let it=$('bar').getBoundingClientRect().bottom+4;if(dock&&!panelOpen)it=Math.max(it,r.bottom+6);
   lab.style.setProperty('--pr',pr+'px');lab.style.setProperty('--ir',ir+'px');lab.style.setProperty('--ib',ib+'px');
   V.inset(it,ir,ib?ib+4:0);
 }
