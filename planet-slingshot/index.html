@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>行星彈弓實驗室</title>
-<meta name="claude:search" content="行星彈弓實驗室：一整片往四面八方鋪開的 3D 引力網，星球把格線網子壓出凹洞。「太陽系」場景裡水星、金星、地球和月球、火星、木星、土星各自繞著太陽運行，並在網子上留下自己的軌跡。在網子上按住往後拉再放手，把衛星彈出去，看它繞著星球轉、撞上去，還是被甩得一去不回；可以放小行星、行星、巨行星和恆星，讓星球互相吸引，練習重力彈弓加速。有預測線、脫離速度表、六個場景（太陽系、一顆太陽、彈弓練習、兩顆行星、雙星、空白）。滿版畫面；按 🔒 鎖定可以只觀察不誤觸，一指轉視角一整圈、兩指平移和縮放，點一顆星球鏡頭就跟著它；操作面板可以收合，按「說明」打開軌道和重力彈弓的原理浮層。配色和聲波沙畫實驗室、傾斜沙盒同一套：冷灰實驗桌、黃銅強調色。">
+<meta name="claude:search" content="行星彈弓實驗室：一整片往四面八方鋪開的 3D 引力網，星球把格線網子壓出凹洞。「太陽系」場景裡水星、金星、地球和月球、火星、木星、土星各自繞著太陽運行，並在網子上留下自己的軌跡。在網子上按住往後拉再放手，把衛星彈出去，看它繞著星球轉、撞上去，還是被甩得一去不回；可以放小行星、行星、巨行星和恆星，讓星球互相吸引，練習重力彈弓加速。有預測線、脫離速度表、六個場景（太陽系、一顆太陽、彈弓練習、兩顆行星、雙星、空白）。滿版畫面；按 🔒 鎖定可以只觀察不誤觸，一指轉視角一整圈、兩指平移和縮放，點一顆星球鏡頭就跟著它；按「隱藏網格」可以把網子收起來，只看星球和軌跡；操作面板可以收合，按「說明」打開軌道和重力彈弓的原理浮層。配色和聲波沙畫實驗室、傾斜沙盒同一套：冷灰實驗桌、黃銅強調色。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
@@ -112,6 +112,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
     <div class="tops">
       <button class="view" id="home" type="button" hidden>回中央</button>
       <button class="view" id="lock" type="button" aria-pressed="false" aria-label="鎖定畫面，只觀察">🔒 鎖定</button>
+      <button class="view" id="grid" type="button" aria-pressed="false">隱藏網格</button>
       <button class="view" id="view" type="button">俯視</button>
       <button class="view" id="more" type="button" aria-haspopup="dialog">說明</button>
     </div>
@@ -206,6 +207,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
             <li>轉視角：鎖定後用一根手指拖，上下左右都能轉一整圈，連網子底下也看得到。沒鎖定時，在遠處的網子或星空上拖也可以轉。</li>
             <li>平移和縮放：兩根手指一起拖是平移，兩指開合是縮放。畫面移遠了，按上面出現的「回中央」就回來。</li>
             <li>用滑鼠：按住右鍵拖是轉視角，按住 Alt 拖是平移，滾輪是縮放。</li>
+            <li>按「隱藏網格」把整張網子收起來，只留星球、衛星和軌跡浮在星空裡；再按一次網子就回來。網子收起來時引力還在，一樣可以丟衛星。</li>
             <li>按「俯視」從正上方看；視角轉亂了，按「斜看」就回到原本的角度。</li>
             <li>面板右上角的「收合」可以把操作面板縮成一條，畫面就更大。</li>
             <li>速度表：指針在綠色區，衛星會留在星球身邊；超過長刻度就飛走。它是照拉力最強的那顆星球算的。</li>
@@ -230,7 +232,7 @@ const KINDS={
   star:{name:'恆星',mu:260,r:.95,c:'#ffc64f',dot:24}
 };
 const SATC=['#7fe3ff','#ff8fb3','#b6f27a','#ffd76a','#c9a2ff','#ff9d5c'];
-let bodies=[],sats=[],bid=0,sid=0,moving=false,paused=false,speed=1,tool='launch',kind='planet',scene='solar',showPre=true;
+let bodies=[],sats=[],bid=0,sid=0,moving=false,paused=false,speed=1,tool='launch',kind='planet',scene='solar',showPre=true,showGrid=true;
 let stat={out:0,hit:0,sling:0};
 let lock=false,held=null,holdOff={x:0,z:0},holdY=0,holdT=0;
 const aim={on:false,ax:0,az:0,cx:0,cz:0,y:0,vx:0,vz:0,pv:new Float32Array(PN*2),pn:0,out:'fly',ratio:NaN};
@@ -702,6 +704,7 @@ gl_FragColor=vec4(col,1.);}`});
     },
     center(){fol=null;ttx=ttz=0},
     follow(o){fol=o||null;folE=0},
+    grid(v){net.visible=far.visible=v},
     get following(){return!!fol},
     get off(){return!!fol||Math.hypot(ttx,ttz)>.3},
     render(dt){
@@ -741,13 +744,13 @@ gl_FragColor=vec4(col,1.);}`});
 }
 /* ---------- 沒有 WebGL 時的平面畫面 ---------- */
 function make2D(){
-  const c=cv.getContext('2d');let w=2,h=2,s=1,dpr=1,ox=1,oy=1,it=0,ir=0,ib=0,zm=1,panx=0,pany=0;
+  const c=cv.getContext('2d');let w=2,h=2,s=1,dpr=1,ox=1,oy=1,it=0,ir=0,ib=0,zm=1,panx=0,pany=0,gridOn=true;
   const X=x=>ox+x*s,Y=z=>oy+z*s,no=()=>{};
   $('view').hidden=true;
   const fit=()=>{const fw=Math.max(2,w-ir*dpr),fh=Math.max(2,h-(it+ib)*dpr);ox=fw/2+panx;oy=it*dpr+fh/2+pany;s=Math.min(fw,fh)/2/(R+1)/zm};
   const pick=(cx,cy)=>{const r=cv.getBoundingClientRect();return{x:((cx-r.left)*dpr-ox)/s,z:((cy-r.top)*dpr-oy)/s,y:0}};
   return{
-    is3d:false,addBody:no,removeBody:no,addSat:no,headOff:no,removeSat:no,emit:no,orbitStart:no,orbitMove:no,orbitBy:no,toggleTop:no,follow:no,following:false,pick,
+    is3d:false,addBody:no,removeBody:no,addSat:no,headOff:no,removeSat:no,emit:no,orbitStart:no,orbitMove:no,orbitBy:no,toggleTop:no,follow:no,following:false,pick,grid(v){gridOn=v},
     get zoom(){return zm},set zoom(v){zm=Math.max(.4,Math.min(3,v));fit()},
     panBy(dx,dy){panx+=dx*dpr;pany+=dy*dpr;fit()},center(){panx=pany=0;fit()},get off(){return panx!==0||pany!==0},
     inset(t,r,b){it=t;ir=r;ib=b;fit()},
@@ -757,11 +760,14 @@ function make2D(){
     render(){
       c.fillStyle='#0a0e13';c.fillRect(0,0,w,h);
       c.fillStyle='#10161d';c.fillRect(0,0,w,h);
-      c.strokeStyle='rgba(120,150,180,.22)';c.lineWidth=dpr;c.beginPath();
-      for(let i=Math.floor(-ox/s);i<=(w-ox)/s;i++){c.moveTo(X(i),0);c.lineTo(X(i),h)}
-      for(let i=Math.floor(-oy/s);i<=(h-oy)/s;i++){c.moveTo(0,Y(i));c.lineTo(w,Y(i))}
-      c.stroke();
-      for(const b of bodies)for(let k=1;k<=4;k++){c.strokeStyle='rgba(226,176,90,'+(.5/k)+')';c.beginPath();c.arc(X(b.x),Y(b.z),b.a*k*.9*s,0,TAU);c.stroke()}
+      c.lineWidth=dpr;
+      if(gridOn){
+        c.strokeStyle='rgba(120,150,180,.22)';c.beginPath();
+        for(let i=Math.floor(-ox/s);i<=(w-ox)/s;i++){c.moveTo(X(i),0);c.lineTo(X(i),h)}
+        for(let i=Math.floor(-oy/s);i<=(h-oy)/s;i++){c.moveTo(0,Y(i));c.lineTo(w,Y(i))}
+        c.stroke();
+        for(const b of bodies)for(let k=1;k<=4;k++){c.strokeStyle='rgba(226,176,90,'+(.5/k)+')';c.beginPath();c.arc(X(b.x),Y(b.z),b.a*k*.9*s,0,TAU);c.stroke()}
+      }
       c.lineWidth=1.6*dpr;
       for(const b of bodies){c.strokeStyle=b.tc;c.globalAlpha=.55;c.beginPath();c.moveTo(X(b.tx[0]),Y(b.tz[0]));for(let i=1;i<TB;i++)c.lineTo(X(b.tx[i]),Y(b.tz[i]));c.stroke()}
       c.globalAlpha=1;
@@ -802,6 +808,7 @@ function setLock(v){
 }
 $('lock').addEventListener('click',()=>{audioInit();setLock(!lock)});
 $('home').addEventListener('click',()=>V.center());
+$('grid').addEventListener('click',()=>{showGrid=!showGrid;$('grid').setAttribute('aria-pressed',!showGrid);V.grid(showGrid)});
 for(const k in KINDS){
   const K=KINDS[k],b=document.createElement('button');b.type='button';b.className='kind';b.dataset.k=k;b.setAttribute('aria-pressed',k===kind);
   b.innerHTML='<i style="--c:'+K.c+';width:'+K.dot+'px;height:'+K.dot+'px"></i>'+K.name;
