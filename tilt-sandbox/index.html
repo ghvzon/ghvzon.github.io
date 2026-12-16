@@ -4,69 +4,105 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>傾斜沙盒</title>
-<meta name="claude:search" content="一個可以歪著玩的沙盒網頁玩具：傾斜 iPad 或拖動水平儀，盒子裡的沙子、水和玻璃彈珠會跟著重力往低處流。手指可以倒沙子、彩色沙、水，放彈珠，畫石牆或擦掉。紅色外框裡一個深色玻璃盒，像落沙遊戲（falling sand）或沙畫瓶。">
+<meta name="claude:search" content="一個歪著玩的沙畫瓶網頁玩具：傾斜 iPad 或拖動鋼珠，玻璃盒裡一層層彩色沙、會反光的水和貓眼彈珠會跟著重力流動。從八個沙罐選顏色倒沙，加水、放彈珠、畫石牆，搖一搖會讓沙子跳起來，還有沙沙聲和彈珠碰撞聲。柿子紅背景上一個深色玻璃盒，像落沙遊戲（falling sand）或沙畫瓶。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--frame:#e5482f;--box:#16141c;--ink:#fff7f2;--chip:#fff7f2;--chipink:#3a1710}
+:root{color-scheme:dark;--ink:#fff6ee;--deep:#3b120a;--chip:#fff6ee;--f:"Huninn","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-body{background:var(--frame);color:var(--ink);font:16px/1.4 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;display:flex;flex-direction:column;gap:10px;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
-header{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-h1{font-size:clamp(24px,4vw,34px);line-height:1.05;margin:0;font-weight:800}
-header p{margin:0;flex:1;opacity:.85;font-size:15px}
-#stage{flex:1;position:relative;border-radius:22px;background:var(--box);overflow:hidden;box-shadow:inset 0 0 0 5px rgba(0,0,0,.28),0 8px 0 rgba(0,0,0,.16)}
+body{background:#d63f2a radial-gradient(130% 90% at 12% -10%,#ff9c55 0,#ef5a33 36%,#c9321f 70%,#9a2214 100%);color:var(--ink);font:16px/1.4 var(--f);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;display:flex;flex-direction:column;gap:12px;padding:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+h1{font-size:clamp(30px,4.6vw,46px);line-height:1.05;margin:0;font-weight:400;text-shadow:0 3px 0 rgba(90,18,6,.35)}
+header p{margin:0 0 4px;flex:1;font-size:16px;opacity:.9}
+.chips{display:flex;gap:6px;margin-left:auto}
+#stage{flex:1;position:relative;border-radius:30px;overflow:hidden;background:#110d16;box-shadow:0 0 0 6px rgba(255,236,222,.18),0 0 0 8px rgba(70,12,4,.3),0 18px 34px rgba(70,10,0,.38)}
+#stage::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22),inset 0 22px 44px rgba(255,255,255,.05);background:linear-gradient(112deg,rgba(255,255,255,.08) 0 12%,transparent 12% 17%,rgba(255,255,255,.045) 17% 20%,transparent 20%)}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-nav{display:flex;align-items:center;gap:10px}
-.tools{display:flex;gap:6px;flex-wrap:wrap;flex:1}
-button{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:0 14px;border-radius:999px;border:0;background:rgba(255,255,255,.17);color:var(--ink);display:inline-flex;align-items:center;gap:8px;touch-action:manipulation;cursor:pointer}
-button[aria-pressed=true]{background:var(--chip);color:var(--chipink)}
+nav{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;background:rgba(70,14,6,.3);border-radius:28px;padding:8px 10px 8px 8px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.tb{display:flex;flex-direction:column;gap:6px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border-radius:999px;border:0;background:rgba(255,246,238,.15);color:var(--ink);display:inline-flex;align-items:center;gap:7px;touch-action:manipulation;cursor:pointer}
+button[aria-pressed=true]{background:var(--chip);color:var(--deep)}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.sw{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:inset 0 -2px 0 rgba(0,0,0,.2)}
-.lv{display:flex;align-items:center;gap:8px;flex:none}
-.lv span{font-size:14px;font-weight:700;opacity:.9;text-align:right;line-height:1.2}
-#level{width:68px;height:68px;border-radius:50%;background:rgba(0,0,0,.24);position:relative;touch-action:none;flex:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.4);cursor:grab}
-#level::before,#level::after{content:"";position:absolute;background:rgba(255,255,255,.25)}
-#level::before{left:50%;top:8px;bottom:8px;width:1px}
-#level::after{top:50%;left:8px;right:8px;height:1px}
-#knob{position:absolute;width:24px;height:24px;border-radius:50%;left:50%;top:50%;margin:-12px;background:#fff7f2;box-shadow:0 2px 0 rgba(0,0,0,.3);z-index:1}
-#toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:rgba(255,247,242,.95);color:#2a1712;padding:10px 16px;border-radius:16px;font-weight:700;display:none;align-items:center;gap:12px;max-width:calc(100% - 32px);box-shadow:0 6px 18px rgba(0,0,0,.3)}
-#toast button{background:#e5482f;color:#fff;min-height:36px}
-#intro{position:fixed;inset:0;background:rgba(18,14,22,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
-#intro div{background:var(--frame);border-radius:28px;padding:clamp(24px,5vw,44px);max-width:460px;text-align:center;box-shadow:0 14px 0 rgba(0,0,0,.2)}
-#intro h2{font-size:clamp(36px,7vw,52px);line-height:1.05;margin:0 0 12px}
-#intro p{margin:0 0 22px;font-size:17px}
-#go{font-size:24px;min-height:64px;padding:0 48px;background:var(--chip);color:var(--chipink)}
-#intro small{display:block;margin-top:18px;font-size:14px;opacity:.85}
-@media(max-width:620px){header p{display:none}nav{align-items:flex-end}.lv span{display:none}button{padding:0 11px}}
+button svg{width:22px;height:22px;flex:none}
+.sep{width:1px;height:28px;background:rgba(255,246,238,.25);margin:0 4px}
+.jar{width:46px;padding:0;justify-content:center;background:transparent;border-radius:14px;min-height:52px}
+.jar i{display:block;width:24px;height:32px;margin-top:6px;border-radius:6px 6px 9px 9px;position:relative;background:linear-gradient(to top,var(--c) 0 64%,rgba(255,255,255,.14) 64%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.6),inset 5px 0 0 rgba(255,255,255,.16)}
+.jar i::before{content:"";position:absolute;left:2px;right:2px;top:-7px;height:6px;border-radius:3px 3px 1px 1px;background:#7a4a30;box-shadow:inset 0 2px 0 rgba(255,255,255,.2)}
+.jar[aria-pressed=true]{background:rgba(255,246,238,.22);box-shadow:0 0 0 2px var(--chip)}
+.lv{display:flex;align-items:center;gap:10px}
+.lv span{font-size:14px;opacity:.9;text-align:right;line-height:1.25}
+#level{width:78px;height:78px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#6a2a1b,#2c0c06 72%);box-shadow:inset 0 4px 10px rgba(0,0,0,.65),0 0 0 3px rgba(255,246,238,.38);position:relative;touch-action:none;flex:none;cursor:grab}
+#level::before{content:"";position:absolute;inset:26px;border-radius:50%;box-shadow:0 0 0 1px rgba(255,246,238,.22)}
+#knob{position:absolute;width:28px;height:28px;border-radius:50%;left:50%;top:50%;margin:-14px;background:radial-gradient(circle at 34% 30%,#fff 0 12%,#e2ddd8 26%,#8a837e 70%,#45403c);box-shadow:0 4px 5px rgba(0,0,0,.5)}
+#toast{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(255,246,238,.95);color:#2a1712;padding:10px 16px;border-radius:18px;display:none;align-items:center;gap:12px;max-width:calc(100% - 32px);box-shadow:0 8px 20px rgba(0,0,0,.35)}
+#toast button{background:#e5482f;color:#fff;min-height:38px}
+#intro{position:fixed;inset:0;background:rgba(34,8,4,.42);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
+.card{background:radial-gradient(120% 90% at 20% 0,#ff9c55,#e5482f 55%,#b92a1a);border-radius:34px;padding:clamp(22px,5vw,40px);max-width:480px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(40,6,0,.5),inset 0 0 0 2px rgba(255,255,255,.22)}
+.card svg{width:min(100%,280px);height:auto;display:block;margin:0 auto 8px}
+.card h2{font-size:clamp(38px,8vw,52px);line-height:1.05;margin:0 0 10px;font-weight:400}
+.card p{margin:0 0 22px;font-size:17px}
+#go{font-size:26px;min-height:66px;padding:0 54px;background:var(--chip);color:var(--deep);box-shadow:0 6px 0 rgba(90,18,6,.45)}
+#go:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(90,18,6,.45)}
+.card small{display:block;margin-top:18px;font-size:14px;opacity:.9}
+@media(max-width:700px){header p{display:none}.lv span{display:none}button{padding:0 11px}.jar{width:40px}nav{align-items:end}}
 </style>
 </head>
 <body>
 <header>
   <h1>傾斜沙盒</h1>
-  <p>手指在盒子裡倒東西，歪一歪讓它們流。</p>
-  <button id="mode" type="button" aria-pressed="false">陀螺儀：關</button>
+  <p>選一罐沙倒進去，歪一歪，看它們一層層流動。</p>
+  <div class="chips">
+    <button id="snd" type="button" aria-pressed="true">聲音：開</button>
+    <button id="mode" type="button" aria-pressed="false">陀螺儀：關</button>
+  </div>
 </header>
 <div id="stage">
   <canvas id="cv"></canvas>
   <div id="toast" role="status"><span id="tmsg"></span><button id="tbtn" type="button">復原</button></div>
 </div>
 <nav>
-  <div class="tools" id="tools">
-    <button type="button" data-t="sand" aria-pressed="true"><i class="sw" style="background:#f3c04f"></i>沙子</button>
-    <button type="button" data-t="rainbow" aria-pressed="false"><i class="sw" style="background:conic-gradient(#f2545b,#f3c04f,#3fbfb0,#5aa9ff,#c77dff,#f2545b)"></i>彩沙</button>
-    <button type="button" data-t="water" aria-pressed="false"><i class="sw" style="background:#38b6ff"></i>水</button>
-    <button type="button" data-t="marble" aria-pressed="false"><i class="sw" style="background:radial-gradient(circle at 35% 30%,#fff 0 18%,#ff5d8f 22%,#a4204c)"></i>彈珠</button>
-    <button type="button" data-t="stone" aria-pressed="false"><i class="sw" style="background:#7d736e;border-radius:4px"></i>石牆</button>
-    <button type="button" data-t="erase" aria-pressed="false"><i class="sw" style="box-shadow:inset 0 0 0 2px #fff7f2"></i>擦掉</button>
-    <button type="button" id="clear">清空</button>
+  <div class="tb">
+    <div class="row" id="jars"></div>
+    <div class="row">
+      <button type="button" data-t="water" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3c3.5 4.6 6 8 6 11a6 6 0 0 1-12 0c0-3 2.5-6.4 6-11z" fill="#38b6ff"/><path d="M9 14.5a3 3 0 0 0 2.5 3" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>水</button>
+      <button type="button" data-t="marble" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="#4cc9f0"/><path d="M6 13c3-4 6 2 12-2" stroke="#ffd23f" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="9" cy="8.3" rx="2.2" ry="1.4" fill="#fff" transform="rotate(-30 9 8.3)"/></svg>彈珠</button>
+      <button type="button" data-t="stone" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="8" height="5" rx="1" fill="#9a8f89"/><rect x="13" y="6" width="8" height="5" rx="1" fill="#7d736e"/><rect x="7" y="13" width="10" height="5" rx="1" fill="#8b817b"/></svg>石牆</button>
+      <button type="button" data-t="erase" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 15l8-8 7 7-5 5H8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8 11l6 6" stroke="currentColor" stroke-width="2"/></svg>擦掉</button>
+      <i class="sep"></i>
+      <button type="button" id="shake"><svg viewBox="0 0 24 24"><rect x="8" y="4" width="8" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 8v8M20 8v8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>搖一搖</button>
+      <button type="button" id="clear">清空</button>
+    </div>
   </div>
-  <div class="lv"><span>拖這裡<br>傾斜</span><div id="level" role="slider" aria-label="傾斜方向" tabindex="0"><i id="knob"></i></div></div>
+  <div class="lv"><span>拖鋼珠<br>來傾斜</span><div id="level" role="slider" aria-label="傾斜方向，鋼珠滾到哪邊哪邊就是低處" tabindex="0"><i id="knob"></i></div></div>
 </nav>
 <div id="intro">
-  <div>
+  <div class="card">
+    <svg viewBox="0 0 280 180" aria-hidden="true">
+      <defs><clipPath id="scr"><rect x="58" y="34" width="164" height="112" rx="10"/></clipPath></defs>
+      <path d="M78 22 Q140 2 202 22" stroke="#fff6ee" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M196 12 l10 10 -13 4z" fill="#fff6ee"/>
+      <g transform="rotate(-13 140 90)">
+        <rect x="48" y="24" width="184" height="132" rx="20" fill="#2b1a16" stroke="#fff6ee" stroke-width="5"/>
+        <rect x="58" y="34" width="164" height="112" rx="10" fill="#1a1320"/>
+        <g clip-path="url(#scr)"><g transform="rotate(13 140 90)">
+          <path d="M0 122 Q70 112 140 118 T300 112 V220 H0Z" fill="#f3c04f"/>
+          <path d="M0 134 Q70 126 140 131 T300 126 V220 H0Z" fill="#ff7a59"/>
+          <path d="M0 146 Q70 140 140 144 T300 139 V220 H0Z" fill="#f7a1b5"/>
+          <path d="M0 158 Q70 152 140 156 T300 151 V220 H0Z" fill="#3fc1b0"/>
+          <path d="M0 170 Q70 165 140 168 T300 164 V220 H0Z" fill="#5b7cfa"/>
+          <circle cx="92" cy="106" r="10" fill="#ff5d8f"/><circle cx="88" cy="102" r="3" fill="#fff"/>
+          <circle cx="178" cy="100" r="8" fill="#4cc9f0"/><circle cx="175" cy="97" r="2.4" fill="#fff"/>
+        </g></g>
+        <path d="M66 40 l26 0 -40 60z" fill="rgba(255,255,255,.08)"/>
+      </g>
+    </svg>
     <h2>傾斜沙盒</h2>
-    <p>把 iPad 歪一邊，沙子、水和彈珠就會往低處流。手指可以倒更多進去。</p>
+    <p>把 iPad 歪一邊，一層層的彩色沙、水和彈珠就會往低處流。搖一搖，沙子還會跳起來。</p>
     <button id="go" type="button">開始</button>
-    <small>按開始後如果跳出「動作與方向」的詢問，按允許就能用歪的玩。沒有的話，改拖右下角的水平儀。</small>
+    <small>按開始後如果跳出「動作與方向」的詢問，按允許就能歪著玩。沒有的話，改拖右下角的鋼珠。</small>
   </div>
 </div>
 <script>
@@ -74,24 +110,58 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage');
 const off=document.createElement('canvas'),octx=off.getContext('2d');
-const EMPTY=0,SAND=1,WATER=2,STONE=3;
+const EMPTY=0,SAND=1,WATER=2,STONE=3,TAU=Math.PI*2;
 const DX=[1,1,0,-1,-1,-1,0,1],DY=[0,1,1,1,0,-1,-1,-1];
-const pack=(r,g,b)=>((255<<24)|(b<<16)|(g<<8)|r)>>>0;
-const BG=pack(22,20,28);
-const hsl=(h,s,l)=>{s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return pack(f(0)*255|0,f(8)*255|0,f(4)*255|0)};
 const R=Math.random;
+const pack=(r,g,b)=>((255<<24)|(b<<16)|(g<<8)|r)>>>0;
+const hsl=(h,s,l)=>{h=((h%360)+360)%360;s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1));return pack(f(0)*255|0,f(8)*255|0,f(4)*255|0)};
+const adj=(c,d)=>{let r=(c&255)+d,gg=((c>>8)&255)+d,b=((c>>16)&255)+d;r=r<0?0:r>255?255:r;gg=gg<0?0:gg>255?255:gg;b=b<0?0:b>255?255:b;return((255<<24)|(b<<16)|(gg<<8)|r)>>>0};
 const CS=Math.max(3,Math.ceil(Math.sqrt(screen.width*screen.height/85000)));
-let W=0,H=0,type=null,col=null,mv,blk,img,buf,tick=1,cssW=0,cssH=0,dpr=1,sx=1,sy=1;
+let W=0,H=0,type=null,col=null,mv,blk,bg,img,buf,cX,cY,cD,tick=1,cssW=0,cssH=0,dpr=1,sx=1,sy=1;
 let g={x:0,y:1},gT={x:0,y:1},gyro=false,gotEvt=false;
-let marbles=[],tool='sand',seeded=false;
-const ptrs=new Map();
-const MC=['#ff5d8f','#4cc9f0','#ffd23f','#7bd389','#b388ff','#ff8a3d','#f2f2f2'];
+let marbles=[],parts=[],tool='sand',jar=0,seeded=false,sandMoves=0,waterMoves=0;
+const ptrs=new Map(),tmp=new Int32Array(16);
+const JARS=[['金沙','#f3c04f',[42,80,60]],['珊瑚','#ff7a59',[12,88,64]],['櫻粉','#f7a1b5',[346,82,80]],['湖青','#3fc1b0',[172,56,50]],['靛藍','#5b7cfa',[228,72,64]],['雪白','#f4efe6',[35,40,92]],['炭黑','#3a3340',[270,10,24]],['彩虹','conic-gradient(#f2545b,#f3c04f,#3fc1b0,#5b7cfa,#c77dff,#f2545b)',null]];
+const MC=['#ff5d8f','#4cc9f0','#ffd23f','#7bd389','#b388ff','#ff8a3d'];
+const jarC=(j,t)=>{const J=JARS[j][2];if(!J)return hsl(t/28,80,60+R()*8);return hsl(J[0]+R()*6-3,J[1],Math.min(96,J[2]+R()*8-4))};
+const waterC=()=>hsl(198+R()*10,85,46+R()*8);
+const stoneC=()=>hsl(16,8,36+R()*10);
 
-const sandC=()=>hsl(40+R()*9,72,57+R()*11);
-const rainC=t=>hsl((t/28)%360,78,58+R()*8);
-const waterC=()=>hsl(200+R()*10,85,50+R()*8);
-const stoneC=()=>hsl(18,7,38+R()*10);
+/* ---------- sound ---------- */
+let ac=null,master=null,hissG=null,gurG=null,soundOn=true,lastPing=0;
+function audioInit(){
+  if(ac){if(ac.resume)ac.resume();return}
+  try{
+    const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+    ac=new A();master=ac.createGain();master.gain.value=soundOn?.7:0;master.connect(ac.destination);
+    const len=ac.sampleRate*2|0,b=ac.createBuffer(1,len,ac.sampleRate),d=b.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=R()*2-1;
+    const mk=(tp,f,q)=>{const s=ac.createBufferSource();s.buffer=b;s.loop=true;const fl=ac.createBiquadFilter();fl.type=tp;fl.frequency.value=f;fl.Q.value=q;const gn=ac.createGain();gn.gain.value=0;s.connect(fl);fl.connect(gn);gn.connect(master);s.start();return gn};
+    hissG=mk('bandpass',4200,.8);gurG=mk('lowpass',520,4);
+  }catch(_){ac=null}
+}
+function flowSound(){
+  if(!ac)return;const t=ac.currentTime;
+  hissG.gain.setTargetAtTime(Math.min(.22,sandMoves/9000),t,.08);
+  gurG.gain.setTargetAtTime(Math.min(.32,waterMoves/7000)*(.6+.4*Math.sin(t*9)),t,.06);
+}
+function ping(f,v,d,tp,f2){
+  if(!ac||!soundOn||v<.01)return;const now=performance.now();if(now-lastPing<25)return;lastPing=now;
+  const t=ac.currentTime,o=ac.createOscillator(),gn=ac.createGain();
+  o.type=tp||'triangle';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(gn);gn.connect(master);o.start(t);o.stop(t+d+.03);
+}
+function whoosh(){if(!ac||!soundOn)return;const t=ac.currentTime;hissG.gain.cancelScheduledValues(t);hissG.gain.setValueAtTime(.4,t);hissG.gain.setTargetAtTime(0,t+.12,.25)}
 
+/* ---------- grid ---------- */
+function makeBg(){
+  bg=new Uint32Array(W*H);
+  for(let y=0;y<H;y++){const t=y/(H-1);for(let x=0;x<W;x++){
+    const vx=x/W-.5,vy=y/H-.45,v=1-(vx*vx+vy*vy)*.9,n=R()*5-2.5;
+    bg[y*W+x]=pack(Math.max(0,(44-26*t)*v+n),Math.max(0,(34-21*t)*v+n),Math.max(0,(58-34*t)*v+n));
+  }}
+}
 function alloc(nw,nh){
   const nt=new Uint8Array(nw*nh),nc=new Uint32Array(nw*nh);
   if(type){
@@ -100,8 +170,9 @@ function alloc(nw,nh){
       for(let x=0;x<Math.min(W,nw);x++){nt[ny*nw+x]=type[y*W+x];nc[ny*nw+x]=col[y*W+x]}}
     for(const m of marbles){m.y+=oy;m.x=Math.min(Math.max(m.x,m.r),nw-m.r);m.y=Math.min(Math.max(m.y,m.r),nh-m.r)}
   }
-  W=nw;H=nh;type=nt;col=nc;mv=new Uint8Array(W*H);blk=new Uint8Array(W*H);
-  off.width=W;off.height=H;img=octx.createImageData(W,H);buf=new Uint32Array(img.data.buffer);
+  W=nw;H=nh;type=nt;col=nc;mv=new Uint8Array(W*H);blk=new Uint8Array(W*H);parts=[];
+  cX=new Float32Array(W);cY=new Float32Array(H);cD=new Float32Array(W+H);
+  off.width=W;off.height=H;img=octx.createImageData(W,H);buf=new Uint32Array(img.data.buffer);makeBg();
 }
 function resize(){
   const r=stage.getBoundingClientRect();cssW=r.width;cssH=r.height;dpr=Math.min(2,devicePixelRatio||1);
@@ -111,28 +182,27 @@ function resize(){
   sx=cssW/W;sy=cssH/H;
   if(!seeded){seeded=true;seed()}
 }
-
 function put(x,y,t,c){x|=0;y|=0;if(x<0||y<0||x>=W||y>=H)return;const i=y*W+x;type[i]=t;col[i]=c}
 function seed(){
   const ledge=(x0,y0,x1,y1)=>{const n=Math.hypot(x1-x0,y1-y0)*2;for(let s=0;s<=n;s++){const x=x0+(x1-x0)*s/n,y=y0+(y1-y0)*s/n;for(let k=0;k<3;k++)put(x,y+k,STONE,stoneC())}};
-  ledge(W*.08,H*.5,W*.44,H*.62);
-  ledge(W*.56,H*.34,W*.92,H*.26);
-  const bands=[[44,74,60],[8,78,62],[350,70,74],[172,52,48],[44,74,60]];
-  const cx=W*.26,cy=H*.4,rx=W*.13,ry=H*.11;
-  for(let y=Math.floor(cy-ry);y<cy+ry;y++)for(let x=Math.floor(cx-rx);x<cx+rx;x++){
-    const u=(x-cx)/rx,v=(y-cy)/ry;if(u*u+v*v>1||R()>.85)continue;
-    const b=bands[Math.min(4,Math.floor((v+1)/2*5))];put(x,y,SAND,hsl(b[0]+R()*6,b[1],b[2]+R()*8));
-  }
-  for(let y=Math.floor(H*.18);y<H*.25;y++)for(let x=Math.floor(W*.66);x<W*.86;x++)if(R()<.85)put(x,y,SAND,sandC());
-  for(let y=Math.floor(H*.8);y<H;y++)for(let x=Math.floor(W*.5);x<W;x++)put(x,y,WATER,waterC());
-  addMarble(W*.3,H*.15);addMarble(W*.72,H*.1);addMarble(W*.8,H*.6);
+  const layers=[4,3,2,1,0,5,1,0];
+  for(let x=0;x<W*.6;x++){let top=H;
+    for(let L=0;L<layers.length;L++){
+      const h=H*.06*(1+.45*Math.sin(x*.045+L*1.7)+.2*Math.sin(x*.13+L*2.3));
+      const y0=top-h;for(let y=Math.max(0,Math.floor(y0));y<top;y++)put(x,y,SAND,jarC(layers[L]));top=y0;
+    }}
+  for(let y=Math.floor(H*.74);y<H;y++)for(let x=Math.ceil(W*.6);x<W;x++)put(x,y,WATER,waterC());
+  ledge(W*.6,H*.36,W*.94,H*.29);
+  ledge(W*.08,H*.2,W*.3,H*.26);
+  const cx=W*.8,cy=H*.24,rx=W*.1,ry=H*.07;
+  for(let y=Math.floor(cy-ry);y<cy+ry;y++)for(let x=Math.floor(cx-rx);x<cx+rx;x++){const u=(x-cx)/rx,v=(y-cy)/ry;if(u*u+v*v<=1&&R()<.9)put(x,y,SAND,hsl((x-cx+rx)/(2*rx)*330,80,62+R()*8))}
+  addMarble(W*.14,H*.08);addMarble(W*.24,H*.1);addMarble(W*.7,H*.12);addMarble(W*.86,H*.6);
 }
-
 function addMarble(x,y){
   const r=Math.max(3,15/CS);
   if(marbles.length>=40)marbles.shift();
-  const c=MC[marbles.length%MC.length];
-  marbles.push({x:Math.min(Math.max(x,r),W-r),y:Math.min(Math.max(y,r),H-r),vx:0,vy:0,r,a:R()*6.3,c,fw:0});
+  const c=MC[(marbles.length+(R()*6|0))%MC.length],n=parseInt(c.slice(1),16);
+  marbles.push({x:Math.min(Math.max(x,r),W-r),y:Math.min(Math.max(y,r),H-r),vx:0,vy:0,r,a:R()*TAU,c,glass:`rgba(${n>>16},${n>>8&255},${n&255},.38)`,fw:0});
 }
 
 /* ---------- grains ---------- */
@@ -168,26 +238,70 @@ function step(){
           if(best>=0){j=best;break}
         }
       }
-      if(j>=0)swap(i,j);
+      if(j>=0){swap(i,j);if(t===SAND)sandMoves++;else waterMoves++}
     }
   }
+}
+
+/* ---------- flying grains ---------- */
+function spawn(i,vx,vy){
+  if(parts.length>3500||type[i]===EMPTY||type[i]===STONE)return false;
+  parts.push({x:i%W+.5,y:(i/W|0)+.5,vx,vy,t:type[i],c:col[i],life:0,tries:0});type[i]=EMPTY;return true;
+}
+function deposit(p){
+  const x=Math.min(W-1,Math.max(0,p.x|0)),y=Math.min(H-1,Math.max(0,p.y|0));
+  for(let r=0;r<5;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){
+    const qx=x+dx,qy=y+dy;if(qx<0||qy<0||qx>=W||qy>=H)continue;const q=qy*W+qx;
+    if(type[q]===EMPTY&&!blk[q]){type[q]=p.t;col[q]=p.c;return true}
+  }
+  return false;
+}
+function updParts(dt){
+  const G=200;
+  for(let k=parts.length-1;k>=0;k--){
+    const p=parts[k];p.vx+=g.x*G*dt;p.vy+=g.y*G*dt;p.life+=dt;
+    const sp=Math.hypot(p.vx,p.vy);if(sp>120){p.vx*=120/sp;p.vy*=120/sp}
+    const ox=p.x,oy=p.y;p.x+=p.vx*dt;p.y+=p.vy*dt;
+    let land=p.life>2.5;
+    if(p.x<0||p.y<0||p.x>=W||p.y>=H){p.x=Math.min(W-.01,Math.max(0,p.x));p.y=Math.min(H-.01,Math.max(0,p.y));land=true}
+    if(!land){const i=(p.y|0)*W+(p.x|0);if(type[i]!==EMPTY||blk[i]){land=true;p.x=ox;p.y=oy}}
+    if(land){
+      if(deposit(p)||++p.tries>90){parts[k]=parts[parts.length-1];parts.pop()}
+      else{const mg=Math.hypot(g.x,g.y)||1;p.x=Math.min(W-.01,Math.max(0,p.x-g.x/mg*1.5));p.y=Math.min(H-.01,Math.max(0,p.y-g.y/mg*1.5));p.vx=p.vy=0;p.life=2.4}
+    }
+  }
+}
+function shake(pw){
+  const n=W*H,want=Math.min(2600,n*.08*pw),kd=((Math.round(Math.atan2(g.y,g.x)/(Math.PI/4))%8)+8)%8,ux=DX[(kd+4)&7],uy=DY[(kd+4)&7];let made=0;
+  for(let k=0;k<want*40&&made<want;k++){
+    const i=(R()*n)|0,t=type[i];if(t!==SAND&&t!==WATER)continue;
+    const x=i%W,y=i/W|0,qx=x+ux,qy=y+uy;if(R()>.15&&(qx<0||qy<0||qx>=W||qy>=H||type[qy*W+qx]!==EMPTY))continue;
+    if(spawn(i,(-g.x*70+(R()-.5)*90)*pw,(-g.y*70+(R()-.5)*90)*pw))made++;
+  }
+  for(const m of marbles){m.vx+=(-g.x*110+(R()-.5)*120)*pw;m.vy+=(-g.y*110+(R()-.5)*120)*pw}
+  whoosh();
 }
 
 /* ---------- marbles ---------- */
 function gridHit(m){
   const r=m.r,Rr=r+.5,x0=Math.max(0,Math.floor(m.x-Rr)),x1=Math.min(W-1,Math.floor(m.x+Rr)),y0=Math.max(0,Math.floor(m.y-Rr)),y1=Math.min(H-1,Math.floor(m.y+Rr));
-  let nx=0,ny=0,mp=0,c=0;
+  let nx=0,ny=0,mp=0,c=0,sc=0,stone=false;
   for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
-    const t=type[y*W+x];if(t!==SAND&&t!==STONE)continue;
+    const i=y*W+x,t=type[i];if(t!==SAND&&t!==STONE)continue;
     const dx=m.x-(x+.5),dy=m.y-(y+.5),d2=dx*dx+dy*dy;if(d2>=Rr*Rr)continue;
     const d=Math.sqrt(d2)||1e-3;if(t===SAND&&d<r-1.5)continue;
     const pen=Rr-d;nx+=dx/d*pen;ny+=dy/d*pen;if(pen>mp)mp=pen;c++;
+    if(t===STONE)stone=true;else if(sc<16)tmp[sc++]=i;
   }
   if(!c)return;
   const L=Math.hypot(nx,ny);if(L<1e-6)return;nx/=L;ny/=L;
   const push=Math.min(mp,1);m.x+=nx*push;m.y+=ny*push;
   const vn=m.vx*nx+m.vy*ny;
-  if(vn<0){m.vx-=1.3*vn*nx;m.vy-=1.3*vn*ny}
+  if(vn<0){
+    m.vx-=1.3*vn*nx;m.vy-=1.3*vn*ny;const imp=-vn;
+    if(imp>28){if(stone)ping(1500+R()*500,Math.min(.22,imp/520),.07);else ping(170+R()*70,Math.min(.3,imp/320),.09,'sine')}
+    if(imp>85)for(let k=0;k<sc;k++)if(R()<.6)spawn(tmp[k],-nx*imp*.25+(R()-.5)*40-g.x*imp*.35,-ny*imp*.25+(R()-.5)*40-g.y*imp*.35);
+  }
   m.vx*=.998;m.vy*=.998;
 }
 function physics(dt){
@@ -198,10 +312,12 @@ function physics(dt){
       if(m.fw>0){const k=Math.exp(-3.5*m.fw*h);m.vx*=k;m.vy*=k;m.vx-=g.x*G*.3*m.fw*h;m.vy-=g.y*G*.3*m.fw*h}
       const sp=Math.hypot(m.vx,m.vy);if(sp>vmax){m.vx*=vmax/sp;m.vy*=vmax/sp}
       m.x+=m.vx*h;m.y+=m.vy*h;
-      if(m.x<m.r){m.x=m.r;if(m.vx<0)m.vx*=-.4}
-      if(m.x>W-m.r){m.x=W-m.r;if(m.vx>0)m.vx*=-.4}
-      if(m.y<m.r){m.y=m.r;if(m.vy<0)m.vy*=-.4}
-      if(m.y>H-m.r){m.y=H-m.r;if(m.vy>0)m.vy*=-.4}
+      let wi=0;
+      if(m.x<m.r){m.x=m.r;if(m.vx<0){wi=-m.vx;m.vx*=-.4}}
+      if(m.x>W-m.r){m.x=W-m.r;if(m.vx>0){wi=m.vx;m.vx*=-.4}}
+      if(m.y<m.r){m.y=m.r;if(m.vy<0){wi=-m.vy;m.vy*=-.4}}
+      if(m.y>H-m.r){m.y=H-m.r;if(m.vy>0){wi=m.vy;m.vy*=-.4}}
+      if(wi>35)ping(900+R()*200,Math.min(.2,wi/600),.08);
       gridHit(m);
     }
     for(let i=0;i<marbles.length;i++)for(let j=i+1;j<marbles.length;j++){
@@ -210,7 +326,7 @@ function physics(dt){
       const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,pen=(rr-d)/2;
       a.x-=nx*pen;a.y-=ny*pen;b.x+=nx*pen;b.y+=ny*pen;
       const vn=(a.vx-b.vx)*nx+(a.vy-b.vy)*ny;
-      if(vn>0){const im=vn*.8;a.vx-=im*nx;a.vy-=im*ny;b.vx+=im*nx;b.vy+=im*ny}
+      if(vn>0){const im=vn*.8;a.vx-=im*nx;a.vy-=im*ny;b.vx+=im*nx;b.vy+=im*ny;if(vn>25)ping(2400+R()*700,Math.min(.2,vn/320),.13,'sine')}
     }
   }
   const mg=Math.hypot(g.x,g.y)||1,tx=-g.y/mg,ty=g.x/mg;
@@ -225,7 +341,7 @@ function buildBlk(){
 }
 function displace(){
   for(const m of marbles){
-    const r=m.r,Ro=r+2,x0=Math.max(0,Math.floor(m.x-Ro)),x1=Math.min(W-1,Math.floor(m.x+Ro)),y0=Math.max(0,Math.floor(m.y-Ro)),y1=Math.min(H-1,Math.floor(m.y+Ro));
+    const r=m.r,Ro=r+2,sp=Math.hypot(m.vx,m.vy),x0=Math.max(0,Math.floor(m.x-Ro)),x1=Math.min(W-1,Math.floor(m.x+Ro)),y0=Math.max(0,Math.floor(m.y-Ro)),y1=Math.min(H-1,Math.floor(m.y+Ro));
     let wc=0,tc=0;
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
       const i=y*W+x,t=type[i],dx=x+.5-m.x,dy=y+.5-m.y,d=Math.hypot(dx,dy);
@@ -233,6 +349,7 @@ function displace(){
       tc++;if(t===WATER)wc++;
       if(d>=r-.6||(t!==WATER&&!(t===SAND&&d<r-1.5)))continue;
       const ux=dx/(d||1),uy=dy/(d||1);
+      if(t===WATER&&sp>60&&R()<.4&&spawn(i,ux*sp*.35-g.x*sp*.4+(R()-.5)*25,uy*sp*.35-g.y*sp*.4+(R()-.5)*25))continue;
       for(let k=r+.6;k<r+6;k+=1){
         const qx=Math.floor(m.x+ux*k),qy=Math.floor(m.y+uy*k);
         if(qx<0||qy<0||qx>=W||qy>=H)break;
@@ -240,7 +357,8 @@ function displace(){
         if(type[q]===EMPTY&&!blk[q]){type[q]=t;col[q]=col[i];type[i]=EMPTY;break}
       }
     }
-    m.fw=tc?Math.min(1,wc/tc*1.6):0;
+    const prev=m.fw;m.fw=tc?Math.min(1,wc/tc*1.6):0;
+    if(prev<.12&&m.fw>=.12&&sp>45)ping(1100,Math.min(.3,sp/400),.16,'sine',260);
   }
 }
 
@@ -255,11 +373,10 @@ function brushAt(x,y,t){
     if(blk[q])continue;
     if(tool==='stone'){type[q]=STONE;col[q]=stoneC();continue}
     if(type[q]!==EMPTY)continue;
-    if(tool==='sand'){type[q]=SAND;col[q]=sandC()}
-    else if(tool==='rainbow'){type[q]=SAND;col[q]=rainC(t)}
+    if(tool==='sand'){type[q]=SAND;col[q]=jarC(jar,t)}
     else if(tool==='water'){type[q]=WATER;col[q]=waterC()}
   }
-  if(tool==='erase')marbles=marbles.filter(m=>Math.hypot(m.x-x,m.y-y)>m.r+4);
+  if(tool==='erase'){marbles=marbles.filter(m=>Math.hypot(m.x-x,m.y-y)>m.r+4);parts=parts.filter(p=>Math.hypot(p.x-x,p.y-y)>5)}
 }
 function brushes(t){
   for(const p of ptrs.values()){
@@ -271,8 +388,8 @@ function brushes(t){
 }
 const gp=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
 cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}
-  const[x,y]=gp(e);const p={x,y,px:x,py:y,lm:-1e9};ptrs.set(e.pointerId,p);
-  if(tool==='marble'){addMarble(x,y);p.lm=performance.now()}else brushAt(x,y,performance.now());});
+  audioInit();const[x,y]=gp(e);const p={x,y,px:x,py:y,lm:-1e9};ptrs.set(e.pointerId,p);
+  if(tool==='marble'){addMarble(x,y);p.lm=performance.now();ping(700,.08,.05)}else brushAt(x,y,performance.now());});
 cv.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const[x,y]=gp(e);p.x=x;p.y=y});
 const up=e=>ptrs.delete(e.pointerId);
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
@@ -280,28 +397,45 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 /* ---------- render ---------- */
 function drawMarble(m){
   const X=m.x*sx,Y=m.y*sy,Rr=m.r*sx;
-  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.arc(X+g.x*Rr*.2,Y+g.y*Rr*.2,Rr,0,6.283);ctx.fill();
-  const gr=ctx.createRadialGradient(X-Rr*.35,Y-Rr*.4,Rr*.1,X,Y,Rr);
-  gr.addColorStop(0,'#ffffff');gr.addColorStop(.35,m.c);gr.addColorStop(1,'rgba(10,8,14,.95)');
-  ctx.fillStyle=gr;ctx.beginPath();ctx.arc(X,Y,Rr,0,6.283);ctx.fill();
-  ctx.save();ctx.beginPath();ctx.arc(X,Y,Rr*.92,0,6.283);ctx.clip();
-  ctx.translate(X,Y);ctx.rotate(m.a);
-  ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=Rr*.22;ctx.lineCap='round';
-  ctx.beginPath();ctx.moveTo(-Rr*.8,-Rr*.2);ctx.bezierCurveTo(-Rr*.3,-Rr*.9,Rr*.3,Rr*.9,Rr*.8,Rr*.2);ctx.stroke();
+  ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.arc(X+g.x*Rr*.25,Y+g.y*Rr*.25,Rr*1.02,0,TAU);ctx.fill();
+  const gr=ctx.createRadialGradient(X-Rr*.3,Y-Rr*.35,Rr*.05,X,Y,Rr);
+  gr.addColorStop(0,'rgba(255,255,255,.6)');gr.addColorStop(.55,m.glass);gr.addColorStop(1,'rgba(12,8,18,.88)');
+  ctx.fillStyle=gr;ctx.beginPath();ctx.arc(X,Y,Rr,0,TAU);ctx.fill();
+  ctx.save();ctx.beginPath();ctx.arc(X,Y,Rr*.9,0,TAU);ctx.clip();ctx.translate(X,Y);ctx.rotate(m.a);ctx.fillStyle=m.c;
+  for(let k=0;k<3;k++){ctx.rotate(TAU/3);ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(Rr*.55,-Rr*.32,Rr*.98,Rr*.04);ctx.quadraticCurveTo(Rr*.45,Rr*.14,0,0);ctx.fill()}
   ctx.restore();
-  ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.ellipse(X-Rr*.38,Y-Rr*.42,Rr*.22,Rr*.14,-.6,0,6.283);ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.32)';ctx.lineWidth=Rr*.12;ctx.lineCap='round';ctx.beginPath();ctx.arc(X,Y,Rr*.72,.25,1.45);ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.9)';ctx.beginPath();ctx.ellipse(X-Rr*.38,Y-Rr*.42,Rr*.24,Rr*.14,-.6,0,TAU);ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.22)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(X,Y,Rr-.5,0,TAU);ctx.stroke();
 }
-function render(){
-  const n=W*H;
-  for(let i=0;i<n;i++)buf[i]=type[i]?col[i]:BG;
-  for(let s=n>>9;s>0;s--){const i=(R()*n)|0;if(type[i]===WATER){col[i]=waterC();buf[i]=col[i]}}
+function render(t){
+  const ph=t/1000;
+  const kd=((Math.round(Math.atan2(g.y,g.x)/(Math.PI/4))%8)+8)%8,ku=(kd+4)&7,ux=DX[ku],uy=DY[ku];
+  for(let x=0;x<W;x++)cX[x]=Math.sin(x*.33+ph*1.6);
+  for(let y=0;y<H;y++)cY[y]=Math.sin(y*.41-ph*1.2);
+  for(let k=0;k<W+H;k++)cD[k]=Math.sin(k*.19+ph*.9);
+  for(let y=0;y<H;y++){const ny=y+uy,rowOk=ny>=0&&ny<H;
+    for(let x=0;x<W;x++){
+      const i=y*W+x,tt=type[i];
+      if(tt===EMPTY){buf[i]=bg[i];continue}
+      const c=col[i],nx=x+ux,upE=rowOk&&nx>=0&&nx<W&&type[ny*W+nx]===EMPTY;
+      if(tt===SAND)buf[i]=upE?adj(c,26):c;
+      else if(tt===WATER)buf[i]=upE?adj(c,58):adj(c,((cX[x]+cY[y]+cD[x+y])*9)|0);
+      else buf[i]=adj(c,(x>0&&y>0&&type[i-W-1]===EMPTY?24:0)+(x<W-1&&y<H-1&&type[i+W+1]===EMPTY?-22:0));
+    }}
+  for(const p of parts){const i=(p.y|0)*W+(p.x|0);buf[i]=p.t===WATER?adj(p.c,50):adj(p.c,20)}
   octx.putImageData(img,0,0);
   ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(off,0,0,cv.width,cv.height);
   ctx.setTransform(dpr,0,0,dpr,0,0);
   for(const m of marbles)drawMarble(m);
+  if(tool!=='marble'){
+    const rad=(tool==='erase'?5:tool==='stone'?2.2:3.2)*sx;
+    ctx.strokeStyle='rgba(255,246,238,.55)';ctx.lineWidth=2;
+    for(const p of ptrs.values()){ctx.beginPath();ctx.arc(p.x*sx,p.y*sy,rad+3,0,TAU);ctx.stroke()}
+  }
 }
 
-/* ---------- tilt ---------- */
+/* ---------- tilt and shake ---------- */
 const level=$('level'),knob=$('knob'),modeB=$('mode');
 function setMode(){modeB.setAttribute('aria-pressed',gyro?'true':'false');modeB.textContent=gyro?'陀螺儀：開':'陀螺儀：關'}
 function onOri(e){
@@ -313,35 +447,53 @@ function onOri(e){
   if(ang===90){X=y;Y=-x}else if(ang===180){X=-x;Y=-y}else if(ang===270){X=-y;Y=x}
   gT.x=X;gT.y=Y;
 }
-let listening=false;
-async function enableGyro(){
-  let ok='DeviceOrientationEvent' in window;
-  try{if(ok&&typeof DeviceOrientationEvent.requestPermission==='function')ok=(await DeviceOrientationEvent.requestPermission())==='granted'}catch(_){ok=false}
-  if(!ok){gyro=false;setMode();toast('沒拿到陀螺儀，改拖右下角的水平儀來傾斜。');return}
-  if(!listening){addEventListener('deviceorientation',onOri);listening=true}
-  gyro=true;setMode();
-  setTimeout(()=>{if(!gotEvt){gyro=false;setMode();toast('沒讀到陀螺儀，改拖右下角的水平儀來傾斜。')}},1500);
+let lastShake=0;
+function onMot(e){
+  const a=e.acceleration;if(!a||a.x==null)return;
+  const m=Math.hypot(a.x,a.y,a.z||0),t=performance.now();
+  if(m>13&&t-lastShake>700){lastShake=t;shake(Math.min(1.6,m/18))}
 }
-$('go').addEventListener('click',()=>{const p=enableGyro();$('intro').style.display='none';return p});
-modeB.addEventListener('click',()=>{if(gyro){gyro=false;setMode()}else enableGyro()});
+let oriL=false,motL=false;
+function enableGyro(){
+  const DOE=window.DeviceOrientationEvent,DME=window.DeviceMotionEvent;
+  let pO=Promise.resolve(DOE?'granted':'denied'),pM=Promise.resolve(DME?'granted':'denied');
+  try{if(DOE&&typeof DOE.requestPermission==='function')pO=DOE.requestPermission()}catch(_){pO=Promise.resolve('denied')}
+  try{if(DME&&typeof DME.requestPermission==='function')pM=DME.requestPermission()}catch(_){pM=Promise.resolve('denied')}
+  return Promise.all([pO.catch(()=>'denied'),pM.catch(()=>'denied')]).then(([o,mo])=>{
+    if(mo==='granted'&&!motL){addEventListener('devicemotion',onMot);motL=true}
+    if(o!=='granted'){gyro=false;setMode();toast('沒拿到陀螺儀，改拖右下角的鋼珠來傾斜。');return}
+    if(!oriL){addEventListener('deviceorientation',onOri);oriL=true}
+    gyro=true;setMode();
+    setTimeout(()=>{if(!gotEvt){gyro=false;setMode();toast('沒讀到陀螺儀，改拖右下角的鋼珠來傾斜。')}},1500);
+  });
+}
+$('go').addEventListener('click',()=>{audioInit();enableGyro();$('intro').style.display='none'});
+modeB.addEventListener('click',()=>{audioInit();if(gyro){gyro=false;setMode()}else enableGyro()});
+const sndB=$('snd');
+sndB.addEventListener('click',()=>{soundOn=!soundOn;audioInit();if(master)master.gain.value=soundOn?.7:0;sndB.setAttribute('aria-pressed',soundOn?'true':'false');sndB.textContent=soundOn?'聲音：開':'聲音：關'});
 function setLevel(e){
-  const r=level.getBoundingClientRect(),rad=r.width/2-12;
+  const r=level.getBoundingClientRect(),rad=r.width/2-14;
   let x=(e.clientX-r.left-r.width/2)/rad,y=(e.clientY-r.top-r.height/2)/rad;
   const L=Math.hypot(x,y);if(L>1){x/=L;y/=L}gT.x=x;gT.y=y;
 }
-level.addEventListener('pointerdown',e=>{e.preventDefault();try{level.setPointerCapture(e.pointerId)}catch(_){}if(gyro){gyro=false;setMode()}setLevel(e)});
+level.addEventListener('pointerdown',e=>{e.preventDefault();try{level.setPointerCapture(e.pointerId)}catch(_){}audioInit();if(gyro){gyro=false;setMode()}setLevel(e)});
 level.addEventListener('pointermove',e=>{if(level.hasPointerCapture&&level.hasPointerCapture(e.pointerId))setLevel(e)});
 level.addEventListener('dblclick',()=>{gyro=false;setMode();gT.x=0;gT.y=1});
 const keys={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
 addEventListener('keydown',e=>{const k=keys[e.key];if(!k)return;e.preventDefault();gyro=false;setMode();gT.x=k[0];gT.y=k[1]});
 
 /* ---------- toolbar ---------- */
-const tb=[...document.querySelectorAll('[data-t]')];
-tb.forEach(b=>b.addEventListener('click',()=>{tool=b.dataset.t;tb.forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'))}));
+$('jars').innerHTML=JARS.map((j,k)=>`<button type="button" class="jar" data-j="${k}" aria-pressed="${k===0}" aria-label="${j[0]}" title="${j[0]}"><i style="--c:${j[1]}"></i></button>`).join('');
+const allT=[...document.querySelectorAll('[data-t],[data-j]')];
+allT.forEach(b=>b.addEventListener('click',()=>{
+  if(b.dataset.j!==undefined){tool='sand';jar=+b.dataset.j}else tool=b.dataset.t;
+  allT.forEach(o=>o.setAttribute('aria-pressed',o===b?'true':'false'));
+}));
+$('shake').addEventListener('click',()=>{audioInit();shake(1.1)});
 let undo=null,tt=0;
 const toastEl=$('toast');
 function toast(msg,withUndo){$('tmsg').textContent=msg;$('tbtn').style.display=withUndo?'':'none';toastEl.style.display='flex';clearTimeout(tt);tt=setTimeout(()=>{toastEl.style.display='none';undo=null},4500)}
-$('clear').addEventListener('click',()=>{undo={t:type.slice(),c:col.slice(),m:marbles.map(m=>({...m})),W,H};type.fill(0);marbles=[];toast('清空了',true)});
+$('clear').addEventListener('click',()=>{undo={t:type.slice(),c:col.slice(),m:marbles.map(m=>({...m})),W,H};type.fill(0);marbles=[];parts=[];toast('清空了',true)});
 $('tbtn').addEventListener('click',()=>{if(undo&&undo.W===W&&undo.H===H){type.set(undo.t);col.set(undo.c);marbles=undo.m}undo=null;toastEl.style.display='none'});
 
 /* ---------- loop ---------- */
@@ -350,8 +502,9 @@ let last=performance.now();
 function frame(t){
   const dt=Math.min(.033,Math.max(0,(t-last)/1000));last=t;
   const k=1-Math.exp(-dt*10);g.x+=(gT.x-g.x)*k;g.y+=(gT.y-g.y)*k;
-  brushes(t);physics(dt);buildBlk();displace();step();step();render();
-  const kr=level.clientWidth/2-12;knob.style.transform=`translate(${g.x*kr}px,${g.y*kr}px)`;
+  sandMoves=0;waterMoves=0;
+  brushes(t);physics(dt);buildBlk();displace();step();step();updParts(dt);render(t);flowSound();
+  const kr=level.clientWidth/2-14;knob.style.transform=`translate(${g.x*kr}px,${g.y*kr}px)`;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
