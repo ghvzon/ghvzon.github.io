@@ -546,7 +546,51 @@ function init3D(){
     geo.setAttribute('position',pa);geo.setAttribute('color',ca);geo.setDrawRange(0,0);
     const pts=new THREE.Points(geo,mat);pts.frustumCulled=false;roll.add(pts);return{pos,cl,geo,pa,ca,n:0}};
   const S=mk(new THREE.PointsMaterial({size:CELL*1.85,vertexColors:true,map:disc(false),alphaTest:.5,sizeAttenuation:true}));
-  const Wt=mk(new THREE.PointsMaterial({size:CELL*2.3,vertexColors:true,map:disc(true),transparent:true,opacity:.62,depthWrite:false,sizeAttenuation:true}));
+  /* 濺起來的水滴還是用小點 */
+  const WtM=new THREE.PointsMaterial({size:CELL*1.6,vertexColors:true,map:disc(true),transparent:true,opacity:.85,depthWrite:false,sizeAttenuation:true}),Wt=mk(WtM);
+  let waterOK=true,frames=0;
+  /* 水體：把水格子做成一張貼圖，用著色器畫出平滑的水面、深淺、折射波紋、光斑和反光 */
+  const wd=new Uint8Array(W*H*4),wtex=new THREE.DataTexture(wd,W,H,THREE.RGBAFormat);
+  wtex.magFilter=wtex.minFilter=THREE.LinearFilter;wtex.generateMipmaps=false;wtex.needsUpdate=true;
+  const WU={map:{value:wtex},tx:{value:new THREE.Vector2(1/W,1/H)},time:{value:0},up:{value:new THREE.Vector2(0,-1)}};
+  const WVS='varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}';
+  const WFS=`precision highp float;
+varying vec2 vUv;uniform sampler2D map;uniform vec2 tx,up;uniform float time,layer;
+float f(vec2 p){return texture2D(map,p).r;}
+void main(){
+  vec2 p=vec2(vUv.x,1.0-vUv.y);
+  float c=0.0;
+  for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)c+=f(p+vec2(float(i),float(j))*tx*1.35);
+  c/=9.0;
+  float a=smoothstep(0.3,0.58,c);
+  if(a<0.01)discard;
+  vec2 u=normalize(up+vec2(1e-5));
+  float above=f(p+u*tx*2.2);
+  float surf=a*(1.0-smoothstep(0.15,0.6,above));
+  float dep=(f(p+u*tx*5.0)+f(p+u*tx*11.0)+f(p+u*tx*22.0)+f(p+u*tx*38.0))*0.25;
+  float gx=f(p+vec2(tx.x*2.0,0.0))-f(p-vec2(tx.x*2.0,0.0));
+  float gy=f(p+vec2(0.0,tx.y*2.0))-f(p-vec2(0.0,tx.y*2.0));
+  vec2 q=p*vec2(192.0,144.0);
+  vec2 rip=vec2(sin(q.x*0.42+time*2.1)+sin((q.x+q.y)*0.27-time*1.7),cos(q.y*0.37-time*1.9)+sin((q.x-q.y)*0.31+time*1.3))*0.09;
+  vec3 N=normalize(vec3(-gx*1.6+rip.x,gy*1.6+rip.y,1.0));
+  vec3 L=normalize(vec3(-0.45,0.62,0.65));
+  float spec=pow(max(dot(reflect(-L,N),vec3(0.0,0.0,1.0)),0.0),36.0);
+  float k1=sin(q.x*0.21+sin(q.y*0.17+time*0.9)*2.2+time*0.7);
+  float k2=sin(q.y*0.19+sin(q.x*0.15-time*0.8)*2.4-time*0.6);
+  float caus=pow(abs(k1*k2),5.0)*(1.0-dep*0.7);
+  float edge=clamp(length(vec2(gx,gy))*1.4,0.0,1.0);
+  vec3 shallow=vec3(0.42,0.80,0.92),deep=vec3(0.03,0.22,0.42);
+  vec3 col=mix(shallow,deep,dep*0.85+0.1);
+  col+=caus*vec3(0.55,0.85,1.0)*0.55;
+  col=mix(col,vec3(0.86,0.97,1.0),surf*0.75);
+  col+=spec*0.9+edge*vec3(0.25,0.4,0.5);
+  float al=a*(0.42+0.4*dep)+surf*0.35+spec*0.6+caus*0.12;
+  if(layer<0.5){col=mix(deep,shallow,0.25);al=a*0.45;}
+  gl_FragColor=vec4(col,clamp(al,0.0,0.96));
+}`;
+  const wMat=lay=>new THREE.ShaderMaterial({uniforms:Object.assign({layer:{value:lay}},WU),vertexShader:WVS,fragmentShader:WFS,transparent:true,depthWrite:false});
+  const waterB=new THREE.Mesh(new THREE.PlaneGeometry(FW,FH),wMat(0));waterB.position.z=-T/2+.003;waterB.renderOrder=1;roll.add(waterB);
+  const waterF=new THREE.Mesh(new THREE.PlaneGeometry(FW,FH),wMat(1));waterF.position.z=T/2-.003;waterF.renderOrder=4;roll.add(waterF);
   const LX=new Float32Array(W),LY=new Float32Array(H);
   for(let x=0;x<W;x++)LX[x]=(x+.5)*CELL-FW/2;
   for(let y=0;y<H;y++)LY[y]=FH/2-(y+.5)*CELL;
@@ -622,12 +666,14 @@ function init3D(){
     },
     draw(t,dt){
       const ph=t/1000,[ux,uy]=upDir();
-      S.n=0;Wt.n=0;
+      S.n=0;Wt.n=0;wd.fill(0);
       for(let y=0;y<H;y++){const ly=LY[y];for(let x=0;x<W;x++){
-        const tt=type[y*W+x];if(tt===EMPTY)continue;
-        const c=shadeCell(x,y,ux,uy,ph);
-        push(tt===WATER?Wt:S,LX[x],ly,c,0);
+        const i=y*W+x,tt=type[i];if(tt===EMPTY)continue;
+        if(tt===WATER){if(waterOK){wd[i*4]=255;continue}push(Wt,LX[x],ly,shadeCell(x,y,ux,uy,ph),0);continue}
+        push(S,LX[x],ly,shadeCell(x,y,ux,uy,ph),0);
       }}
+      wtex.needsUpdate=true;WU.time.value=ph;
+      {const mg=Math.hypot(g.x,g.y)||1;WU.up.value.set(-g.x/mg,-g.y/mg)}
       for(const p of parts)push(p.t===WATER?Wt:S,p.x*CELL-FW/2,FH/2-p.y*CELL,p.c,p.t===WATER?50:20);
       for(const B of[S,Wt]){B.geo.setDrawRange(0,B.n);B.pa.updateRange.count=B.n*3;B.ca.updateRange.count=B.n*3;B.pa.needsUpdate=true;B.ca.needsUpdate=true}
       /* 彈珠 */
@@ -644,6 +690,9 @@ function init3D(){
       roll.rotation.z=curRoll+Math.sin(ph*38)*wob*.035;lean.rotation.x=-curLean+Math.sin(ph*31)*wob*.02;
       if(anim){az+=(tAz-az)*.14;el+=(tEl-el)*.14;if(Math.abs(tAz-az)+Math.abs(tEl-el)<.002){az=tAz;el=tEl;anim=false}}
       placeCam();Rn.render(scene,cam);
+      /* 水的著色器編譯失敗時，退回用水滴點畫水 */
+      if(waterOK&&++frames===3){try{for(const pr of(Rn.info&&Rn.info.programs)||[])if(pr.diagnostics&&pr.diagnostics.runnable===false)waterOK=false}catch(_){}
+        if(!waterOK){waterF.visible=waterB.visible=false;WtM.size=CELL*2.3;WtM.opacity=.62}}
     }
   };
 }
