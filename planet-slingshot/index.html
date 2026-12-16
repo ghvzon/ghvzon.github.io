@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>行星彈弓實驗室</title>
-<meta name="claude:search" content="行星彈弓實驗室：一整片往四面八方鋪開的 3D 引力網，星球把格線網子壓出凹洞。「太陽系」場景裡水星、金星、地球和月球、火星、木星、土星各自繞著太陽運行，並在網子上留下自己的軌跡。在網子上按住往後拉再放手，把衛星彈出去，看它繞著星球轉、撞上去，還是被甩得一去不回；可以放小行星、行星、巨行星和恆星，讓星球互相吸引，練習重力彈弓加速。有預測線、脫離速度表、六個場景（太陽系、一顆太陽、彈弓練習、兩顆行星、雙星、空白）。滿版畫面；按 🔒 鎖定可以只觀察不誤觸，一指轉視角一整圈、兩指平移和縮放，點一顆星球鏡頭就跟著它；按「隱藏網格」可以把網子收起來，只看星球和軌跡；操作面板可以收合，按「說明」打開軌道和重力彈弓的原理浮層。配色和聲波沙畫實驗室、傾斜沙盒同一套：冷灰實驗桌、黃銅強調色。">
+<meta name="claude:search" content="行星彈弓實驗室：一整片往四面八方鋪開的 3D 引力網，星球把格線網子壓出凹洞。「太陽系」場景裡水星、金星、地球和月球、火星、木星、土星各自繞著太陽運行，並在網子上留下自己的軌跡。在網子上按住往後拉再放手，把衛星彈出去，看它繞著星球轉、撞上去，還是被甩得一去不回；沒有邊界，飛得再遠也不會消失，鏡頭可以一路跟過去；可以放小行星、行星、巨行星和恆星，讓星球互相吸引，練習重力彈弓加速。有預測線、脫離速度表、六個場景（太陽系、一顆太陽、彈弓練習、兩顆行星、雙星、空白）。滿版畫面；按 🔒 鎖定可以只觀察不誤觸，一指轉視角一整圈、兩指平移和縮放，點一顆星球鏡頭就跟著它；按「隱藏網格」可以把網子收起來，只看星球和軌跡；操作面板可以收合，按「說明」打開軌道和重力彈弓的原理浮層。配色和聲波沙畫實驗室、傾斜沙盒同一套：冷灰實驗桌、黃銅強調色。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
@@ -202,7 +202,8 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
           <ul>
             <li>選「丟衛星」，在網子上按住、往後拉、放手。拉得越長，速度越快，衛星會往拉的反方向飛。只點一下不拉，衛星沒有速度，會直直掉向星球。</li>
             <li>選「放星球」和大小，點網子就放下一顆。任何時候都可以直接拖動星球；開了「星球會動」，放手時星球會帶著你手的速度飛出去。</li>
-            <li>「擦掉」可以點掉星球或衛星。最多放 10 顆星球、40 顆衛星。網子往四面八方一直鋪出去，縮小畫面可以看得更遠。</li>
+            <li>「擦掉」可以點掉星球或衛星。最多放 10 顆星球、40 顆衛星。</li>
+            <li>這裡沒有邊界：網子往四面八方一直鋪出去，衛星和星球飛得再遠也不會消失。想追過去看，用兩指平移，或鎖定後點它讓鏡頭跟著走；按「回中央」就回來。</li>
             <li>「🔒 鎖定」是觀察用的：鎖定後不會放下、丟出、拖動或擦掉任何東西，手指只會動鏡頭。點一顆星球或衛星，鏡頭就跟著它；點空白處就不跟了。再按一次解鎖。</li>
             <li>轉視角：鎖定後用一根手指拖，上下左右都能轉一整圈，連網子底下也看得到。沒鎖定時，在遠處的網子或星空上拖也可以轉。</li>
             <li>平移和縮放：兩根手指一起拖是平移，兩指開合是縮放。畫面移遠了，按上面出現的「回中央」就回來。</li>
@@ -223,7 +224,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 {
 const $=id=>document.getElementById(id);
 const cv=$('cv'),box=$('box');
-const TAU=Math.PI*2,PI=Math.PI,R=10,ROUT=24,BMAX=16,PLAY=20,VMAX=16,KV=2.6,MAXB=10,MAXS=40,TN=300,TB=250,PN=200,DMAX=4.5,PANMAX=40;
+const TAU=Math.PI*2,PI=Math.PI,R=10,ROUT=24,PLAY=20,VMAX=16,KV=2.6,MAXB=10,MAXS=40,TN=300,TB=250,PN=200,DMAX=4.5;
 const reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 const KINDS={
   rock:{name:'小行星',mu:4,r:.22,c:'#9a9189',dot:12},
@@ -297,15 +298,15 @@ function trailTick(){
   }
 }
 function mkSat(x,z,vx,vz,pre){
-  if(sats.filter(q=>!q.dead).length>=MAXS){const o=sats.find(q=>!q.dead);if(o)kill(o)}
+  /* 滿了就先收掉飛得最遠、已經一去不回的那顆；沒有的話收掉最舊的 */
+  if(sats.filter(q=>!q.dead).length>=MAXS){let o=null,od=0;for(const q of sats)if(!q.dead&&q.away){const d=q.x*q.x+q.z*q.z;if(d>=od){od=d;o=q}}if(!o)o=sats.find(q=>!q.dead);if(o)kill(o)}
   const q={id:++sid,x,z,vx,vz,c:SATC[sid%SATC.length],tx:new Float32Array(TN).fill(x),tz:new Float32Array(TN).fill(z),tt:0,
-    dom:0,ang:0,pa:0,angC:0,pc:null,laps:0,enc:null,dead:false,hit:null,fade:1,pre:!!pre,bonus:pre?1:0,fresh:true,ratio:NaN};
+    dom:0,ang:0,pa:0,angC:0,pc:null,laps:0,enc:null,dead:false,away:false,hit:null,fade:1,pre:!!pre,bonus:pre?1:0,fresh:true,ratio:NaN};
   sats.push(q);V.addSat(q);return q;
 }
 function kill(q,why){
   if(q.dead)return;q.dead=true;V.headOff(q);
   if(why==='hit'){stat.hit++;V.emit(q.x,q.z,26,q.c,3.2);thud(.35);if(!q.pre)toast('撞上'+KINDS[q.hit.kind].name+'了')}
-  else if(why==='out'){stat.out++;if(!q.pre)toast('越飛越遠，一去不回')}
 }
 /* 繞著星球 b 的圓軌道衛星；k 不等於 1 時變成橢圓 */
 function orbitSat(b,r,ang,dir,k){
@@ -391,10 +392,13 @@ function step(dt){
       q.vx+=ax*h;q.vz+=az*h;q.x+=q.vx*h;q.z+=q.vz*h;
     }
   }
+  /* 沒有邊界：衛星飛得再遠也繼續飛。離得夠遠、速度又超過脫離速度，只記一筆「飛走」 */
+  let gx=0,gz=0,gm=0,mt=0;for(let i=0;i<nb;i++){const b=bodies[i],w=b.mu*b.f;gx+=b.x*w;gz+=b.z*w;gm+=w;mt+=b.mu}
+  if(gm>0){gx/=gm;gz/=gm}
   for(const q of sats){
     if(q.dead)continue;
     if(q.hit){kill(q,'hit');continue}
-    if(q.x*q.x+q.z*q.z>ROUT*ROUT){kill(q,'out');continue}
+    if(!q.away){const d=Math.hypot(q.x-gx,q.z-gz);if(d>ROUT&&(q.vx*q.vx+q.vz*q.vz)/2>mt/d){q.away=true;stat.out++;if(!q.pre)toast('越飛越遠，一去不回')}}
     q.tt+=dt;while(q.tt>=1/45){q.tt-=1/45;q.tx.copyWithin(0,1);q.tz.copyWithin(0,1);q.tx[TN-1]=q.x;q.tz[TN-1]=q.z}
     track(q);
   }
@@ -404,7 +408,6 @@ function kindOf(mu,was){return was==='star'||mu>=150?'star':mu>=40?'giant':mu>=1
 function collide(){
   for(let i=0;i<bodies.length;i++){
     const a=bodies[i];
-    if(!a.held&&a.x*a.x+a.z*a.z>(BMAX+2)*(BMAX+2)){rmBody(a);i--;toast('一顆'+KINDS[a.kind].name+'飛遠了');continue}
     for(let j=i+1;j<bodies.length;j++){
       const b=bodies[j];if(a.held||b.held)continue;
       const d=Math.hypot(a.x-b.x,a.z-b.z);if(d>(a.r+b.r)*.75)continue;
@@ -481,7 +484,6 @@ function preview(){
     }
     if(hit){out='hit';break}
     vx+=ax*h;vz+=az*h;x+=vx*h;z+=vz*h;
-    if(x*x+z*z>ROUT*ROUT){out='out';break}
     if(s%12===0){
       if(n<PN){aim.pv[n*2]=x;aim.pv[n*2+1]=z;n++}
       if(bi>=0){
@@ -544,7 +546,8 @@ function make3D(){
     }else{x.fillStyle='#8d857c';x.fillRect(0,0,256,128);blobs(90,['#6f6860','#a59c92','#5c5650','#b4aca3'],2,10,.7)}
     return texC[k]=new THREE.CanvasTexture(c);
   }
-  /* 遠方的星點，讓整片網子有個天空可以對照 */
+  /* 遠方的星點，讓整片網子有個天空可以對照。星空跟著鏡頭走，走再遠都在 */
+  let sky;
   {
     const n=700,P=new Float32Array(n*3),C=new Float32Array(n*3);
     for(let i=0;i<n;i++){
@@ -554,31 +557,32 @@ function make3D(){
     }
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('color',new THREE.BufferAttribute(C,3));
     const pts=new THREE.Points(g,new THREE.PointsMaterial({size:1.4*Math.min(window.devicePixelRatio||1,2),sizeAttenuation:false,vertexColors:true,transparent:true,opacity:.8,depthWrite:false}));
-    pts.frustumCulled=false;scene.add(pts);
+    pts.frustumCulled=false;scene.add(pts);sky=pts;
   }
-  /* 引力網：格線和凹洞都在著色器裡算。網子沒有邊界：中間一塊切得細（凹洞才圓滑），外面一大圈切得粗，越遠越淡、融進背景 */
+  /* 引力網：格線和凹洞都在著色器裡算。網子沒有邊界：三層網子一層套一層（細、中、粗），整組跟著鏡頭看的地方走，所以走到哪裡都有網子；離鏡頭看的地方越遠越淡、融進背景 */
   const uB=[],uG=[];for(let i=0;i<MAXB;i++){uB.push(new THREE.Vector4(0,0,0,1));uG.push(0)}
+  const uC=new THREE.Vector2();
   const netMat=outer=>new THREE.ShaderMaterial({
-    uniforms:{uB:{value:uB},uG:{value:uG}},side:THREE.DoubleSide,extensions:{derivatives:true},defines:outer?{OUTER:1}:{},
-    vertexShader:`uniform vec4 uB[${MAXB}];varying vec2 vP;varying float vH;varying vec3 vW;
+    uniforms:{uB:{value:uB},uG:{value:uG},uO:{value:new THREE.Vector2()},uQ:{value:new THREE.Vector2()},uH:{value:new THREE.Vector3()},uC:{value:uC}},side:THREE.DoubleSide,extensions:{derivatives:true},defines:outer?{OUTER:1}:{},
+    vertexShader:`uniform vec4 uB[${MAXB}];uniform vec2 uO;uniform vec2 uQ;varying vec2 vP;varying vec2 vQ;varying float vH;varying vec3 vW;
 float th(float x){float e=exp(-2.*x);return (1.-e)/(1.+e);}
-void main(){vec2 p=position.xy;float s=0.;
+void main(){vec2 p=position.xy+uO;vQ=position.xy+uQ;float s=0.;
 for(int i=0;i<${MAXB};i++){vec2 d=p-uB[i].xy;s+=uB[i].z/sqrt(1.+dot(d,d)/(uB[i].w*uB[i].w));}
 float h=-${DMAX.toFixed(1)}*th(s/${DMAX.toFixed(1)});
 vP=p;vH=h;vec3 w=vec3(p.x,h,p.y);vW=w;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
-    fragmentShader:`uniform vec4 uB[${MAXB}];uniform float uG[${MAXB}];varying vec2 vP;varying float vH;varying vec3 vW;
+    fragmentShader:`uniform vec4 uB[${MAXB}];uniform float uG[${MAXB}];uniform vec3 uH;uniform vec2 uC;varying vec2 vP;varying vec2 vQ;varying float vH;varying vec3 vW;
 float grid(vec2 g){vec2 fw=fwidth(g)*1.25;vec2 a=abs(fract(g-.5)-.5)/fw;return (1.-min(min(a.x,a.y),1.))*(1.-smoothstep(.12,.55,max(fw.x,fw.y)));}
 void main(){
 #ifdef OUTER
-if(max(abs(vP.x),abs(vP.y))<18.2)discard;
+if(max(abs(vP.x-uH.x),abs(vP.y-uH.y))<uH.z)discard;
 #endif
-float r=length(vP);
+float r=length(vP-uC);
 vec3 n=normalize(cross(dFdx(vW),dFdy(vW)));vec3 v=normalize(cameraPosition-vW);if(dot(n,v)<0.)n=-n;
 float diff=clamp(dot(n,normalize(vec3(.35,.85,.4))),0.,1.);
 float dep=clamp(-vH/2.6,0.,1.);
 vec3 base=mix(vec3(.062,.084,.110),vec3(.030,.040,.060),dep)*(.5+.62*diff);
-float line=grid(vP),big=grid(vP/5.);
-vec2 g2=vP*4.;vec2 fw2=fwidth(g2);vec2 a2=abs(fract(g2-.5)-.5)/fw2;
+float line=grid(vQ),big=grid(vQ/5.);
+vec2 g2=vQ*4.;vec2 fw2=fwidth(g2);vec2 a2=abs(fract(g2-.5)-.5)/fw2;
 float fine=(1.-min(min(a2.x,a2.y),1.))*.17*(1.-smoothstep(.08,.5,max(fw2.x,fw2.y)));
 vec3 lc=mix(vec3(.27,.37,.48),vec3(.95,.73,.36),smoothstep(.03,.5,dep));
 vec3 col=mix(base,lc,max(max(line*.88,fine),big*.8));
@@ -586,10 +590,19 @@ float gl=0.;for(int i=0;i<${MAXB};i++){vec2 d=vP-uB[i].xy;gl+=uG[i]*exp(-dot(d,d
 col+=vec3(1.,.64,.26)*gl*.4;
 col=mix(col,vec3(.039,.055,.075),smoothstep(26.,230.,r));
 gl_FragColor=vec4(col,1.);}`});
-  const net=new THREE.Mesh(new THREE.PlaneGeometry(38,38,254,254),netMat(false));
-  const far=new THREE.Mesh(new THREE.PlaneGeometry(800,800,160,160),netMat(true));
-  far.frustumCulled=false;scene.add(far);
-  net.frustumCulled=false;scene.add(net);
+  /* [邊長, 切幾格, 一次挪多少]：挪動的距離是格子大小的整數倍，網子跟著鏡頭走時頂點不會晃 */
+  const lv=[[38.1,254,3],[152.4,254,12],[800,160,20]].map(([size,seg,snap],i)=>{
+    const m=netMat(i>0),o=new THREE.Mesh(new THREE.PlaneGeometry(size,size,seg,seg),m);o.frustumCulled=false;return{o,m,snap,half:size/2};
+  });
+  for(let i=lv.length-1;i>=0;i--)scene.add(lv[i].o);
+  function netAt(x,z){
+    for(let i=0;i<lv.length;i++){
+      const L=lv[i],u=L.m.uniforms,ox=Math.round(x/L.snap)*L.snap,oz=Math.round(z/L.snap)*L.snap;
+      u.uO.value.set(ox,oz);u.uQ.value.set(ox%20,oz%20);
+      if(i){const q=lv[i-1].m.uniforms.uO.value;u.uH.value.set(q.x,q.y,lv[i-1].half-.85)}
+    }
+    uC.set(x,z);sky.position.set(x,0,z);
+  }
   /* 軌跡是一條貼在網子上的細帶子（線條在高解析螢幕上太細）。衛星和星球都用它 */
   const ribIdx={};
   function ribbon(n,c,pw){
@@ -699,19 +712,19 @@ gl_FragColor=vec4(col,1.);}`});
       let ux=e[4],uz=e[6];const ul=Math.hypot(ux,uz);
       if(ul>.02){ux/=ul;uz/=ul}else{ux=-e[8];uz=-e[10];const l=Math.hypot(ux,uz)||1;ux/=l;uz/=l}
       const f=k/Math.max(ul,.3);
-      let x=ttx-rx*dx*k+ux*dy*f,z=ttz-rz*dx*k+uz*dy*f;const r=Math.hypot(x,z);if(r>PANMAX){x*=PANMAX/r;z*=PANMAX/r}
-      tgx=ttx=x;tgz=ttz=z;
+      tgx=ttx=ttx-rx*dx*k+ux*dy*f;tgz=ttz=ttz-rz*dx*k+uz*dy*f;
     },
     center(){fol=null;ttx=ttz=0},
     follow(o){fol=o||null;folE=0},
-    grid(v){net.visible=far.visible=v},
+    grid(v){for(const L of lv)L.o.visible=v},
+    far(p){return Math.hypot(p.x-tgx,p.z-tgz)>PLAY*Math.max(1,zoom)},
     get following(){return!!fol},
     get off(){return!!fol||Math.hypot(ttx,ttz)>.3},
     render(dt){
       if(fol){if(fol.dead||(fol.mu!==undefined&&bodies.indexOf(fol)<0))fol=null;else{ttx=fol.x;ttz=fol.z;folE=Math.min(1,folE+dt*2)}}
       {const k=fol?Math.max(Math.min(1,dt*8),folE*folE):Math.min(1,dt*9);tgx+=(ttx-tgx)*k;tgz+=(ttz-tgz)*k}
       if(phT!==null){const g=wrapA(phT-ph);if(Math.abs(g)<.003){ph=phT;phT=null}else ph=wrapA(ph+g*Math.min(1,dt*9))}
-      place(Math.min(1,dt*10));
+      place(Math.min(1,dt*10));netAt(tgx,tgz);
       for(let i=0;i<MAXB;i++){const b=bodies[i];if(b){uB[i].set(b.x,b.z,b.dep,b.a);uG[i]=b.kind==='star'?1:0}else{uB[i].set(0,0,0,1);uG[i]=0}}
       for(const b of bodies){b.o.position.set(b.x,bodyY(b),b.z);if(!reduce&&!paused)b.m.rotation.y+=dt*.35;ribSet(b.rb,b.tx,b.tz,.02,.035)}
       for(const q of sats){
@@ -750,7 +763,7 @@ function make2D(){
   const fit=()=>{const fw=Math.max(2,w-ir*dpr),fh=Math.max(2,h-(it+ib)*dpr);ox=fw/2+panx;oy=it*dpr+fh/2+pany;s=Math.min(fw,fh)/2/(R+1)/zm};
   const pick=(cx,cy)=>{const r=cv.getBoundingClientRect();return{x:((cx-r.left)*dpr-ox)/s,z:((cy-r.top)*dpr-oy)/s,y:0}};
   return{
-    is3d:false,addBody:no,removeBody:no,addSat:no,headOff:no,removeSat:no,emit:no,orbitStart:no,orbitMove:no,orbitBy:no,toggleTop:no,follow:no,following:false,pick,grid(v){gridOn=v},
+    is3d:false,addBody:no,removeBody:no,addSat:no,headOff:no,removeSat:no,emit:no,orbitStart:no,orbitMove:no,orbitBy:no,toggleTop:no,follow:no,following:false,pick,grid(v){gridOn=v},far:()=>false,
     get zoom(){return zm},set zoom(v){zm=Math.max(.4,Math.min(3,v));fit()},
     panBy(dx,dy){panx+=dx*dpr;pany+=dy*dpr;fit()},center(){panx=pany=0;fit()},get off(){return panx!==0||pany!==0},
     inset(t,r,b){it=t;ir=r;ib=b;fit()},
@@ -880,7 +893,7 @@ cv.addEventListener('pointerdown',e=>{
   if(lock){mode='orbit';V.orbitStart(e);tap={x:e.clientX,y:e.clientY,t:performance.now()};return}
   if(e.button===2||e.shiftKey){mode='orbit';V.orbitStart(e);return}
   const b=V.pickBody(e.clientX,e.clientY),p=V.pick(e.clientX,e.clientY);
-  if(!b&&(!p||Math.hypot(p.x,p.z)>PLAY)){mode='orbit';V.orbitStart(e);return}
+  if(!b&&(!p||V.far(p))){mode='orbit';V.orbitStart(e);return}
   if(tool==='erase'){mode='erase';eraseAt(e);return}
   if(b){mode='body';grab(b,e);return}
   if(tool==='planet'){
@@ -902,7 +915,7 @@ cv.addEventListener('pointermove',e=>{
   else if(mode==='aim'){const p=V.pick(e.clientX,e.clientY,aim.y);if(p){aim.cx=p.x;aim.cz=p.z;setAim()}}
   else if(mode==='body'&&held){
     const p=V.pick(e.clientX,e.clientY,holdY);if(!p)return;
-    let x=p.x+holdOff.x,z=p.z+holdOff.z;const r=Math.hypot(x,z),m=BMAX;if(r>m){x*=m/r;z*=m/r}
+    const x=p.x+holdOff.x,z=p.z+holdOff.z;
     const now=performance.now(),dt=Math.max(.008,(now-holdT)/1000);holdT=now;
     held.hvx+=((x-held.x)/dt-held.hvx)*.5;held.hvz+=((z-held.z)/dt-held.hvz)*.5;
     held.x=x;held.z=z;held.vx=held.hvx;held.vz=held.hvz;
@@ -949,12 +962,12 @@ function readout(){
     else txt='還在飛';
   }else{
     let q=null;for(let i=sats.length-1;i>=0;i--)if(!sats[i].dead){q=sats[i];break}
-    if(q){ratio=q.ratio;if(q.laps>=1){txt='已繞 '+q.laps+' 圈';st='on'}else txt='飛行中'}
+    if(q){ratio=q.ratio;if(q.away){txt='飛遠了，還在飛';st='warn'}else if(q.laps>=1){txt='已繞 '+q.laps+' 圈';st='on'}else txt='飛行中'}
   }
   $('deg').textContent=isFinite(ratio)?Math.min(999,Math.round(ratio*100)):'—';
   const p=$('pill');p.textContent=txt;p.dataset.s=st;
   const v=isFinite(ratio)?Math.min(1.5,ratio):0;$('needle').setAttribute('transform','rotate('+(150+240*v/1.5).toFixed(1)+' 36 38)');
-  let orb=0;for(const q of sats)if(!q.dead&&q.laps>=1)orb++;
+  let orb=0;for(const q of sats)if(!q.dead&&!q.away&&q.laps>=1)orb++;
   $('st1').textContent='在軌 '+orb+'・飛走 '+stat.out;$('st2').textContent='撞上 '+stat.hit+'・彈弓 '+stat.sling;
 }
 
