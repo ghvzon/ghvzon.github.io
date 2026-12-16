@@ -584,7 +584,7 @@ function init3D(){
   const wd=new Uint8Array(W*H*4),wtex=new THREE.DataTexture(wd,W,H,THREE.RGBAFormat);
   wtex.magFilter=wtex.minFilter=THREE.LinearFilter;wtex.generateMipmaps=false;wtex.needsUpdate=true;
   /* 兩個場擠在同一個整數裡一起模糊（水在低 16 位、水加沙在高 16 位），權重 1-4-6-4-1，總和 256 */
-  const pA=new Uint32Array(W*H),pT=new Uint32Array(W*H),pO=new Uint32Array(W*H),pA2=new Uint32Array(W*H),pO2=new Uint32Array(W*H);
+  const pA=new Uint32Array(W*H),pT=new Uint32Array(W*H),pO=new Uint32Array(W*H);
   function blurP(pA,pO){
     for(let y=0;y<H;y++){const o=y*W;
       for(let x=2;x<W-2;x++){const i=o+x;pT[i]=pA[i-2]+pA[i+2]+4*(pA[i-1]+pA[i+1])+6*pA[i]}
@@ -595,72 +595,17 @@ function init3D(){
     for(let y=0;y<H;y++){const y0=Math.max(0,y-2)*W,y1=Math.max(0,y-1)*W,y2=y*W,y3=Math.min(H-1,y+1)*W,y4=Math.min(H-1,y+2)*W;
       for(let x=0;x<W;x++)pO[y2+x]=pT[y0+x]+pT[y4+x]+4*(pT[y1+x]+pT[y3+x])+6*pT[y2+x]}
   }
-  const WU={map:{value:wtex},res:{value:new THREE.Vector2(W,H)},tx:{value:new THREE.Vector2(1/W,1/H)},time:{value:0},up:{value:new THREE.Vector2(0,-1)}};
-  const WVS='varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}';
-  const WFS=`precision highp float;
-varying vec2 vUv;uniform sampler2D map;uniform vec2 res,tx,up;uniform float time,layer;
-vec4 cubic(float v){vec4 n=vec4(1.0,2.0,3.0,4.0)-v;vec4 s=n*n*n;float x=s.x;float y=s.y-4.0*s.x;float z=s.z-4.0*s.y+6.0*s.x;float w=6.0-x-y-z;return vec4(x,y,z,w)*(1.0/6.0);}
-vec4 bc(vec2 uv){
-  uv=uv*res-0.5;vec2 fx=fract(uv);uv-=fx;
-  vec4 xc=cubic(fx.x),yc=cubic(fx.y);
-  vec4 c=uv.xxyy+vec2(-0.5,1.5).xyxy;
-  vec4 s=vec4(xc.xz+xc.yw,yc.xz+yc.yw);
-  vec4 o=(c+vec4(xc.yw,yc.yw)/s)/res.xxyy;
-  vec4 s0=texture2D(map,o.xz),s1=texture2D(map,o.yz),s2=texture2D(map,o.xw),s3=texture2D(map,o.yw);
-  float sx=s.x/(s.x+s.y),sy=s.z/(s.z+s.w);
-  return mix(mix(s3,s2,sx),mix(s1,s0,sx),sy);
-}
-void main(){
-  vec2 p=vec2(vUv.x,1.0-vUv.y);
-  vec2 q=p*res;
-  vec4 c0=bc(p);
-  float F=c0.g,Rw=c0.r;
-  float wob=(0.035*sin(q.x*0.36+time*2.3)+0.022*sin(q.x*0.81-time*3.1+q.y*0.21))*(1.0-smoothstep(0.5,0.85,F));
-  float Fw=F+wob;
-  float aw=max(fwidth(Fw)*0.75,0.004);
-  float inside=smoothstep(0.5-aw,0.5+aw,Fw);
-  float wt=smoothstep(0.07,0.42,Rw);
-  float a=inside*wt;
-  if(a<0.004)discard;
-  if(layer<0.5){gl_FragColor=vec4(0.05,0.24,0.36,a*0.5);return;}
-  vec2 u=normalize(up+vec2(1e-5));
-  float gx=bc(p+vec2(tx.x,0.0)).g-F,gy=bc(p+vec2(0.0,tx.y)).g-F;
-  vec2 gr=vec2(gx,gy);float gm=length(gr);
-  vec2 nOut=-gr/max(gm,1e-4);
-  float topF=smoothstep(-0.25,0.7,dot(nOut,u));
-  float band=1.0-smoothstep(0.03,0.13+aw,Fw-0.5);
-  float line=band*inside*smoothstep(0.004,0.03,gm);
-  float under=smoothstep(0.1,0.18,Fw-0.5)*(1.0-smoothstep(0.18,0.42,Fw-0.5))*topF;
-  float dep=(texture2D(map,p+u*tx*4.0).r+texture2D(map,p+u*tx*10.0).r+texture2D(map,p+u*tx*20.0).r+texture2D(map,p+u*tx*36.0).r)*0.25;
-  vec2 rip=vec2(sin(q.x*0.42+time*2.1)+sin((q.x+q.y)*0.27-time*1.7),cos(q.y*0.37-time*1.9)+sin((q.x-q.y)*0.31+time*1.3))*0.05;
-  vec3 N=normalize(vec3(-gx*3.0+rip.x,gy*3.0+rip.y,1.0));
-  vec3 L=normalize(vec3(-0.45,0.62,0.65));
-  float spec=pow(max(dot(reflect(-L,N),vec3(0.0,0.0,1.0)),0.0),48.0);
-  /* 水底光網：一張慢慢扭動的波紋，取它的零線當成亮線 */
-  vec2 w=q*0.11+0.9*vec2(sin(q.y*0.083+time*0.6),sin(q.x*0.071-time*0.5));
-  float v1=sin(w.x+time*0.7)+sin(w.y*1.13-time*0.5)+sin((w.x+w.y)*0.77+time*0.4);
-  float v2=sin(w.x*0.83-w.y*0.6-time*0.45)+sin(w.y*0.9+w.x*0.4+time*0.65);
-  float caus=max(1.0-smoothstep(0.0,0.32,abs(v1)),0.7*(1.0-smoothstep(0.0,0.3,abs(v2))));
-  caus*=(1.0-dep*0.7)*smoothstep(0.55,0.8,Fw);
-  vec3 shallow=vec3(0.36,0.74,0.88),deep=vec3(0.02,0.18,0.36);
-  vec3 col=mix(shallow,deep,dep*0.85+0.08);
-  col+=caus*vec3(0.5,0.82,1.0)*0.32;
-  col=mix(col,shallow*1.15,under*0.35);
-  col=mix(col,vec3(0.88,0.97,1.0),line*mix(0.35,0.9,topF));
-  col+=spec*0.7;
-  float al=a*(0.4+0.42*dep)+line*0.4*topF+spec*0.5+caus*0.07;
-  gl_FragColor=vec4(col,clamp(al,0.0,0.95));
-}`;
-  const wMat=lay=>new THREE.ShaderMaterial({uniforms:Object.assign({layer:{value:lay}},WU),vertexShader:WVS,fragmentShader:WFS,transparent:true,depthWrite:false,extensions:{derivatives:true}});
-  const waterB=new THREE.Mesh(new THREE.PlaneGeometry(FW,FH),wMat(0));waterB.position.z=-T/2+.003;waterB.renderOrder=1;roll.add(waterB);
-  const waterF=new THREE.Mesh(new THREE.PlaneGeometry(FW,FH),wMat(1));waterF.position.z=T/2-.003;waterF.renderOrder=4;roll.add(waterF);
-  /* 沙和石頭：也用一張場貼圖（B＝沙、A＝石頭，模糊過）加一張顏色貼圖，著色器畫出一顆顆沙粒和有凹凸、裂紋的石頭。
-     框有厚度，所以疊五片：最前面一片有完整的光影，後面四片只畫顏色，斜看時就看得到沙層的側面。 */
+  /* 沙、石頭和水放在同一個有厚度的盒子裡：著色器從眼睛射出光線穿過盒子，
+     碰到沙或石頭就畫它的表面（一顆顆沙粒、石頭的凹凸），先穿過水就照水走過的長度染色、折射，
+     所以斜著看也是真的立體，不是幾片疊起來的。 */
   const cd=new Uint8Array(W*H*4),ctex=new THREE.DataTexture(cd,W,H,THREE.RGBAFormat);
   ctex.magFilter=ctex.minFilter=THREE.LinearFilter;ctex.generateMipmaps=false;ctex.needsUpdate=true;
-  const SU={fld:{value:wtex},colT:{value:ctex},res:WU.res,tx:WU.tx,time:WU.time,up:WU.up};
-  const SFS=`precision highp float;
-varying vec2 vUv;uniform sampler2D fld,colT;uniform vec2 res,tx,up;uniform float time,slice;
+  const BD3=T-.006;
+  const WU={fld:{value:wtex},colT:{value:ctex},res:{value:new THREE.Vector2(W,H)},tx:{value:new THREE.Vector2(1/W,1/H)},time:{value:0},up:{value:new THREE.Vector2(0,-1)},
+    cell:{value:CELL},camL:{value:new THREE.Vector3()},hs:{value:new THREE.Vector3(FW/2,FH/2,BD3/2)},uMW:{value:new THREE.Matrix4()},uVP:{value:new THREE.Matrix4()}};
+  const VFS=`precision highp float;
+varying vec3 vL;
+uniform sampler2D fld,colT;uniform vec2 res,tx,up;uniform float time,cell;uniform vec3 camL,hs;uniform mat4 uMW,uVP;
 vec4 cubic(float v){vec4 n=vec4(1.0,2.0,3.0,4.0)-v;vec4 s=n*n*n;float x=s.x;float y=s.y-4.0*s.x;float z=s.z-4.0*s.y+6.0*s.x;float w=6.0-x-y-z;return vec4(x,y,z,w)*(1.0/6.0);}
 vec4 bc(vec2 uv){
   uv=uv*res-0.5;vec2 fx=fract(uv);uv-=fx;
@@ -672,59 +617,167 @@ vec4 bc(vec2 uv){
   float sx=s.x/(s.x+s.y),sy=s.z/(s.z+s.w);
   return mix(mix(s3,s2,sx),mix(s1,s0,sx),sy);
 }
-float h12(vec2 p){vec3 p3=fract(vec3(p.xyx)*0.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
-vec2 h22(vec2 p){vec3 p3=fract(vec3(p.xyx)*vec3(0.1031,0.1030,0.0973));p3+=dot(p3,p3.yzx+33.33);return fract((p3.xx+p3.yz)*p3.zy);}
-float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
-  return mix(mix(h12(i),h12(i+vec2(1.0,0.0)),f.x),mix(h12(i+vec2(0.0,1.0)),h12(i+vec2(1.0,1.0)),f.x),f.y);}
-float fbm(vec2 p){return vn(p)*0.55+vn(p*2.1+7.3)*0.3+vn(p*4.3+3.1)*0.15;}
+float h13(vec3 p3){p3=fract(p3*0.1031);p3+=dot(p3,p3.zyx+31.32);return fract((p3.x+p3.y)*p3.z);}
+vec3 h33(vec3 p3){p3=fract(p3*vec3(0.1031,0.1030,0.0973));p3+=dot(p3,p3.yxz+33.33);return fract((p3.xxy+p3.yxx)*p3.zyx);}
+float vn3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);
+  float a=h13(i),b=h13(i+vec3(1.0,0.0,0.0)),c=h13(i+vec3(0.0,1.0,0.0)),d=h13(i+vec3(1.0,1.0,0.0));
+  float e=h13(i+vec3(0.0,0.0,1.0)),g=h13(i+vec3(1.0,0.0,1.0)),k=h13(i+vec3(0.0,1.0,1.0)),l=h13(i+vec3(1.0,1.0,1.0));
+  return mix(mix(mix(a,b,f.x),mix(c,d,f.x),f.y),mix(mix(e,g,f.x),mix(k,l,f.x),f.y),f.z);}
+vec2 toP(vec3 P){return vec2(P.x/(2.0*hs.x)+0.5,0.5-P.y/(2.0*hs.y));}
+vec3 toG(vec3 P){return vec3(toP(P)*res,(P.z+hs.z)/cell);}
+/* 沙和石頭的密度：大於 0 就是實心。格子本身用雙三次取樣變成平滑曲面，再加一點立體雜訊讓邊緣像沙粒堆起來的樣子 */
+vec2 sol(vec3 P,vec4 f){vec3 g=toG(P);
+  float ds=-1.0,dt=-1.0;
+  if(f.b>0.12){float n=vn3(g*1.9)*0.62+vn3(g*4.3+7.0)*0.38;ds=f.b+(n-0.5)*0.3-0.46;}
+  if(f.a>0.12){float r=vn3(g*0.5)*0.6+vn3(g*1.6+3.0)*0.4;dt=f.a+(r-0.5)*0.32-0.5;}
+  return vec2(ds,dt);}
+float wob(vec2 q,float F){return (0.035*sin(q.x*0.36+time*2.3)+0.022*sin(q.x*0.81-time*3.1+q.y*0.21))*(1.0-smoothstep(0.5,0.85,F));}
+float wat(vec3 P,vec4 f){vec2 q=toP(P)*res;return min(f.g+wob(q,f.g)-0.5,f.r-0.2);}
+float exitT(vec3 P,vec3 rd){vec3 sd=vec3(rd.x>=0.0?1.0:-1.0,rd.y>=0.0?1.0:-1.0,rd.z>=0.0?1.0:-1.0);
+  vec3 tt=(sd*hs-P)/(sd*max(abs(rd),vec3(1e-5)));return min(min(tt.x,tt.y),tt.z);}
+float stepOf(vec3 rd,float left){return max(min(0.45*cell/max(length(rd.xy),1e-4),1.1*cell/max(abs(rd.z),1e-4)),left/64.0);}
+vec3 envC(vec3 R){return mix(vec3(0.46,0.38,0.3),vec3(0.94,0.96,1.0),smoothstep(-0.35,0.75,R.y));}
 void main(){
-  vec2 p=vec2(vUv.x,1.0-vUv.y);vec2 q=p*res;
-  vec4 f0=bc(p);
-  float Sd=f0.b,St=f0.a;
-  vec2 gq=q*1.7;vec2 gid=floor(gq);float gh=h12(gid);vec2 go=h22(gid)-0.5;vec2 gf=fract(gq)-0.5-go*0.35;
-  float rock=fbm(q*0.35);
-  float aw=max(fwidth(Sd+St)*0.7,0.004);
-  float sIn=smoothstep(0.5-aw,0.5+aw,Sd+(gh-0.5)*0.28);
-  float tIn=smoothstep(0.5-aw,0.5+aw,St+(rock-0.5)*0.22);
-  if(max(sIn,tIn)<0.5)discard;
-  float isT=step(sIn,tIn);
-  vec4 cc=texture2D(colT,p);vec3 base=cc.rgb/max(cc.a,0.02);
-  if(slice<0.5){gl_FragColor=vec4(base*mix(0.5,0.42,isT)*(0.85+0.3*gh),1.0);return;}
+  vec3 rd=normalize(vL-camL),V=-rd;
+  vec3 sd=vec3(rd.x>=0.0?1.0:-1.0,rd.y>=0.0?1.0:-1.0,rd.z>=0.0?1.0:-1.0);
+  vec3 ia=1.0/(sd*max(abs(rd),vec3(1e-5)));
+  vec3 t1=(-hs-camL)*ia,t2=(hs-camL)*ia,tn=min(t1,t2);
+  float t0=max(max(tn.x,tn.y),tn.z);
+  vec3 nF=t0==tn.x?vec3(-sd.x,0.0,0.0):(t0==tn.y?vec3(0.0,-sd.y,0.0):vec3(0.0,0.0,-sd.z));
+  vec3 P=camL+rd*max(t0,0.0);
+  float left=exitT(P,rd),dt=stepOf(rd,left);
+  vec3 Pp=P;int kind=0;bool face=true,inW=false,wIn=false,wFace=false;float wL=0.0;vec3 Pe=P,Ne=nF;vec4 fe=vec4(0.0);
+  for(int i=0;i<72;i++){
+    /* 先用一次取樣看附近是不是全空的，空的就直接往前走，省下大部分的計算 */
+    if(texture2D(fld,toP(P)).g<0.02){inW=false;if(left<=0.0)break;float s0=min(dt,left+1e-4);Pp=P;P+=rd*s0;left-=s0;face=false;continue;}
+    vec4 f=bc(toP(P));
+    vec2 s=sol(P,f);
+    if(max(s.x,s.y)>0.0){
+      if(i>0){vec3 a=Pp,b=P;
+        for(int k=0;k<5;k++){vec3 m=(a+b)*0.5;vec2 sm=sol(m,bc(toP(m)));if(max(sm.x,sm.y)>0.0)b=m;else a=m;}
+        if(inW)wL-=length(P-b);P=b;face=false;s=sol(P,bc(toP(P)));}
+      kind=s.y>s.x?2:1;break;
+    }
+    float w=wat(P,f);
+    if(w>0.0&&!inW){
+      inW=true;
+      if(!wIn){wIn=true;
+        if(i>0){vec3 a=Pp,b=P;
+          for(int k=0;k<5;k++){vec3 m=(a+b)*0.5;if(wat(m,bc(toP(m)))>0.0)b=m;else a=m;}
+          P=b;fe=bc(toP(P));
+          vec3 e=vec3(cell*0.6,0.0,0.0);
+          float gx=bc(toP(P+e)).g-bc(toP(P-e)).g,gy=bc(toP(P+e.yxz)).g-bc(toP(P-e.yxz)).g;
+          Ne=normalize(-vec3(gx,gy,0.0)+vec3(0.0,0.0,1e-3));
+        }else{fe=f;wFace=true;
+          vec2 q=toP(P)*res;
+          vec2 rp=vec2(sin(q.x*0.42+time*2.1)+sin((q.x+q.y)*0.27-time*1.7),cos(q.y*0.37-time*1.9)+sin((q.x-q.y)*0.31+time*1.3))*0.05;
+          Ne=normalize(nF+vec3(rp,0.0));}
+        Pe=P;
+        vec3 rr=refract(rd,Ne,0.75);if(dot(rr,rr)>0.0)rd=normalize(rr);
+        left=exitT(P,rd);dt=stepOf(rd,left);Pp=P;P+=rd*dt*0.5;left-=dt*0.5;face=false;continue;
+      }
+    }else if(w<=0.0)inW=false;
+    if(inW)wL+=dt;
+    if(left<=0.0)break;
+    float st=min(dt,left+1e-4);
+    Pp=P;P+=rd*st;left-=st;face=false;
+  }
+  if(kind==0&&!wIn)discard;
   vec2 u=normalize(up+vec2(1e-5));
   vec2 lg=normalize(u+vec2(-u.y,u.x)*0.45);
-  vec4 fx=bc(p+vec2(tx.x,0.0)),fy=bc(p+vec2(0.0,tx.y));
-  vec3 col;
-  if(isT<0.5){
-    float F=Sd+St;
-    vec2 gr=vec2(fx.b+fx.a-F,fy.b+fy.a-F);float gm=length(gr);vec2 nO=-gr/max(gm,1e-4);
-    float rim=smoothstep(0.004,0.03,gm)*(1.0-smoothstep(0.0,0.35,F-0.5))*max(dot(nO,lg),0.0);
-    float d=length(gf);float bump=1.0-smoothstep(0.18,0.5,d);
-    float sh=0.74+0.2*bump+0.22*clamp(dot(gf,lg)*2.0,-1.0,1.0)*bump;
-    col=base*sh*(0.86+0.26*gh);
-    float wet=smoothstep(0.12,0.55,f0.r);
-    col*=mix(1.0,0.62,wet);
-    float spark=step(0.985,gh)*bump*(0.6+0.4*sin(time*3.0+gh*80.0));
-    col+=vec3(spark*0.5)*(1.0-wet*0.5);
-    col+=rim*0.2;
-    col+=wet*bump*0.05;
-  }else{
-    vec2 gr=vec2(fx.a-St,fy.a-St);
-    float rx=fbm(q*0.35+vec2(0.6,0.0))-rock,ry=fbm(q*0.35+vec2(0.0,0.6))-rock;
-    vec3 N=normalize(vec3(-gr.x*5.0-rx*1.6,gr.y*5.0+ry*1.6,1.0));
-    vec3 L=normalize(vec3(lg.x,-lg.y,0.9));
-    float dif=max(dot(N,L),0.0);
-    float spec=pow(max(dot(reflect(-L,N),vec3(0.0,0.0,1.0)),0.0),18.0);
-    float crack=(1.0-smoothstep(0.0,0.035,abs(vn(q*0.55+5.0)-0.5)))*0.5;
-    float speck=step(0.93,h12(floor(q*2.3)))*0.12;
-    vec3 rc=base*(0.75+0.5*rock);
-    col=rc*(0.38+0.75*dif)*(1.0-crack)+spec*0.18+speck;
+  vec3 L=normalize(vec3(lg.x,-lg.y,1.1));
+  vec3 H=normalize(L+V);
+  vec3 col=vec3(0.0);vec3 Ph=P;
+  if(kind>0){
+    vec4 f=bc(toP(P));
+    vec2 pp=toP(P);
+    vec4 cc=texture2D(colT,pp);vec3 base=cc.rgb/max(cc.a,0.02);
+    vec3 N=nF;
+    if(!face){vec3 e=vec3(cell*0.5,0.0,0.0);
+      float c0=kind==2?1.0:0.0;
+      vec2 ax=sol(P+e,bc(toP(P+e)))-sol(P-e,bc(toP(P-e)));
+      vec2 ay=sol(P+e.yxz,bc(toP(P+e.yxz)))-sol(P-e.yxz,bc(toP(P-e.yxz)));
+      vec2 az=sol(P+e.zyx,f)-sol(P-e.zyx,f);
+      vec3 gr=mix(vec3(ax.x,ay.x,az.x),vec3(ax.y,ay.y,az.y),c0);
+      N=normalize(-gr+nF*1e-3);}
+    float zf=(P.z+hs.z)/(2.0*hs.z);
+    float ao=face?0.95:mix(0.42,1.0,zf);
+    float cv=(texture2D(fld,pp+vec2(tx.x*1.6,0.0)).b+texture2D(fld,pp-vec2(tx.x*1.6,0.0)).b+texture2D(fld,pp+vec2(0.0,tx.y*1.6)).b+texture2D(fld,pp-vec2(0.0,tx.y*1.6)).b
+      +texture2D(fld,pp+vec2(tx.x*1.6,0.0)).a+texture2D(fld,pp-vec2(tx.x*1.6,0.0)).a+texture2D(fld,pp+vec2(0.0,tx.y*1.6)).a+texture2D(fld,pp-vec2(0.0,tx.y*1.6)).a)*0.25;
+    float cav=face?1.0:1.0-0.4*smoothstep(0.35,0.95,cv);
+    vec3 g=toG(P);
+    float wet=smoothstep(0.1,0.5,f.r);
+    if(kind==1){
+      vec3 gg=g*2.3;vec3 gid=floor(gg);vec3 hh=h33(gid);vec3 gf=fract(gg)-0.5-(hh-0.5)*0.5;gf.y=-gf.y;
+      float bump=1.0-smoothstep(0.22,0.62,length(gf));
+      vec3 Ng=normalize(N+gf*bump*1.5);
+      vec3 tint=base*(0.8+0.38*hh.x);
+      if(hh.x<0.07)tint*=0.55;
+      if(hh.x>0.95)tint=mix(tint,vec3(1.0,0.98,0.94),0.35);
+      tint*=mix(vec3(1.0),vec3(1.06,0.98,0.9),hh.z);
+      float dif=max(dot(Ng,L),0.0);
+      vec3 amb=mix(vec3(0.42,0.37,0.32),vec3(0.62,0.64,0.68),Ng.y*0.5+0.5);
+      col=tint*(amb*0.8*ao*cav+dif*0.78*(0.5+0.5*ao)*(0.55+0.45*bump));
+      vec3 fn=normalize(Ng+(h33(gid+17.0)-0.5)*1.3);
+      float glt=pow(max(dot(fn,H),0.0),220.0)*step(0.5,hh.y)*bump*(1.0-wet*0.6);
+      col+=glt*vec3(1.0,0.97,0.9)*2.4*(0.4+0.6*ao);
+      col*=mix(1.0,0.56,wet);
+      col+=pow(max(dot(Ng,H),0.0),48.0)*wet*0.3;
+    }else{
+      float r=vn3(g*0.5)*0.6+vn3(g*1.6+3.0)*0.4,r2=vn3(g*3.4+11.0);
+      vec3 Nb=normalize(N+(vec3(vn3(g*1.8+1.0),vn3(g*1.8+9.0),vn3(g*1.8+17.0))-0.5)*0.8);
+      vec3 rc=base*(0.6+0.55*r)*(0.88+0.24*r2);
+      float crack=(1.0-smoothstep(0.0,0.045,abs(vn3(g*0.75+5.0)-0.5)))*0.6;
+      float dif=max(dot(Nb,L),0.0);
+      vec3 amb=mix(vec3(0.4,0.37,0.34),vec3(0.6,0.62,0.66),Nb.y*0.5+0.5);
+      col=rc*(amb*0.8*ao*cav+dif*0.85)*(1.0-crack);
+      col+=pow(max(dot(Nb,H),0.0),26.0)*(0.12+wet*0.25);
+      col+=step(0.95,h13(floor(g*2.6)))*0.08;
+      col*=mix(1.0,0.7,wet);
+    }
   }
-  gl_FragColor=vec4(col,1.0);
-}`;
-  const sMat=sl=>new THREE.ShaderMaterial({uniforms:Object.assign({slice:{value:sl}},SU),vertexShader:WVS,fragmentShader:SFS,extensions:{derivatives:true}});
-  const solidM=[];
-  {const sg=new THREE.PlaneGeometry(FW,FH),bm=sMat(0);
-   for(let k=0;k<5;k++){const m=new THREE.Mesh(sg,k===0?sMat(1):bm);m.position.z=k===0?ZS:-T/2+.006+(k-1)*(ZS-.004+T/2-.006)/3;roll.add(m);solidM.push(m)}}
+  vec4 outc;
+  if(wIn){
+    vec2 pe=toP(Pe);
+    float dep=(texture2D(fld,pe+u*tx*4.0).r+texture2D(fld,pe+u*tx*10.0).r+texture2D(fld,pe+u*tx*20.0).r+texture2D(fld,pe+u*tx*36.0).r)*0.25;
+    vec3 Tw=exp(-vec3(11.0,4.5,3.2)*max(wL,0.0)*mix(0.9,1.5,dep));
+    vec3 sc=(1.0-Tw)*vec3(0.1,0.34,0.46)*mix(1.2,0.5,dep);
+    float Fr=0.02+0.98*pow(1.0-abs(dot(Ne,V)),5.0);
+    vec3 R=reflect(rd,Ne);
+    vec3 env=envC(reflect(-V,Ne));
+    float sp=pow(max(dot(reflect(-L,Ne),V),0.0),90.0)*1.2;
+    float line=0.0;
+    if(wFace){vec2 q=pe*res;float Fw=fe.g+wob(q,fe.g);
+      float gx=bc(pe+vec2(tx.x,0.0)).g-fe.g,gy=bc(pe+vec2(0.0,tx.y)).g-fe.g;vec2 gr2=vec2(gx,gy);float gm=length(gr2);
+      float topF=smoothstep(-0.25,0.7,dot(-gr2/max(gm,1e-4),u));
+      line=(1.0-smoothstep(0.03,0.13,Fw-0.5))*smoothstep(0.004,0.03,gm)*mix(0.3,0.85,topF);}
+    if(kind>0){
+      vec2 q=toP(P)*res;
+      vec2 w2=q*0.11+0.9*vec2(sin(q.y*0.083+time*0.6),sin(q.x*0.071-time*0.5));
+      float v1=sin(w2.x+time*0.7)+sin(w2.y*1.13-time*0.5)+sin((w2.x+w2.y)*0.77+time*0.4);
+      float v2=sin(w2.x*0.83-w2.y*0.6-time*0.45)+sin(w2.y*0.9+w2.x*0.4+time*0.65);
+      float caus=max(1.0-smoothstep(0.0,0.32,abs(v1)),0.7*(1.0-smoothstep(0.0,0.3,abs(v2))))*(1.0-dep*0.7);
+      col+=caus*vec3(0.55,0.85,1.0)*0.22*Tw;
+      vec3 c=col*Tw+sc;
+      c=mix(c,env,Fr)+sp+line*vec3(0.88,0.97,1.0);
+      outc=vec4(c,1.0);
+    }else{
+      float tm=dot(Tw,vec3(0.3333));
+      outc=vec4(sc+env*Fr+sp+line*vec3(0.88,0.97,1.0),clamp(1.0-tm*(1.0-Fr)+line*0.4,0.0,1.0));
+    }
+    Ph=Pe;
+  }else outc=vec4(col,1.0);
+  vec4 cp=uVP*(uMW*vec4(Ph,1.0));
+  gl_FragDepthEXT=clamp(cp.z/cp.w*0.5+0.5,0.0,1.0);
+  gl_FragColor=outc;
+}
+`;
+  const vol=new THREE.Mesh(new THREE.BoxGeometry(FW,FH,BD3),new THREE.ShaderMaterial({uniforms:WU,
+    vertexShader:'varying vec3 vL;void main(){vL=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+    fragmentShader:VFS,transparent:true,depthWrite:true,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
+    extensions:{fragDepth:true}}));
+  vol.renderOrder=5;vol.frustumCulled=false;roll.add(vol);
+  const camW=new THREE.Vector3();
   let solidOK=true;
   const LX=new Float32Array(W),LY=new Float32Array(H);
   for(let x=0;x<W;x++)LX[x]=(x+.5)*CELL-FW/2;
@@ -736,7 +789,7 @@ void main(){
   }
   /* 彈珠：玻璃球裡有三片轉動的貓眼花瓣 */
   const sphG=new THREE.SphereGeometry(1,28,20),vaneG=new THREE.SphereGeometry(1,16,10),mats={};
-  const matFor=c=>mats[c]||(mats[c]={glass:new THREE.MeshStandardMaterial({color:new THREE.Color(c).lerp(new THREE.Color(0xffffff),.2),roughness:.04,metalness:.05,transparent:true,opacity:.28,envMap:env,envMapIntensity:1.6,depthWrite:false}),vane:new THREE.MeshStandardMaterial({color:c,roughness:.35,metalness:.05,envMap:env,envMapIntensity:.5})});
+  const matFor=c=>mats[c]||(mats[c]={glass:new THREE.MeshStandardMaterial({color:new THREE.Color(c).lerp(new THREE.Color(0xffffff),.2),roughness:.04,metalness:.05,transparent:true,opacity:.28,envMap:env,envMapIntensity:1.6,depthWrite:true}),vane:new THREE.MeshStandardMaterial({color:c,roughness:.35,metalness:.05,envMap:env,envMapIntensity:.5})});
   const mesh=new Map();
   function marbleMesh(m){
     let o=mesh.get(m.id);if(o)return o;
@@ -797,22 +850,24 @@ void main(){
   });
   cv.tabIndex=0;cv.setAttribute('role','img');cv.setAttribute('aria-label','桌上的 3D 玻璃沙畫框。在框裡拖曳可以倒沙，在框外拖曳或用方向鍵可以轉動視角。');
   box.insertBefore(cv,box.firstChild);viewBtn.hidden=false;dragHint.hidden=false;
-  let t0=0;
+  let t0=0,lowQ=false,ft=0,fn=0;
+  /* 畫面太吃力時（每格超過約 26 毫秒）自動把解析度降一點，保持順暢 */
+  function doResize(){
+    const w=Math.max(60,box.clientWidth),h=Math.max(60,box.clientHeight);
+    Rn.setPixelRatio(Math.min(window.devicePixelRatio||1,lowQ?1.25:2));Rn.setSize(w,h,false);cam.aspect=w/h;vw=w;vh=h;applyInset();
+  }
   return{
     cv,is3d:true,pick,orbitDown,orbitMove,orbitUp,
-    resize(){
-      const w=Math.max(60,box.clientWidth),h=Math.max(60,box.clientHeight);
-      Rn.setPixelRatio(Math.min(window.devicePixelRatio||1,2));Rn.setSize(w,h,false);cam.aspect=w/h;vw=w;vh=h;applyInset();
-    },
+    resize:doResize,
     inset(t,r,b){inT=t;inR=r;inB=b;applyInset()},
     draw(t,dt){
       const ph=t/1000,[ux,uy]=upDir();
       S.n=0;Wt.n=0;
       if(waterOK){
-        for(let i=0;i<W*H;i++){const tt=type[i];pA[i]=tt===EMPTY?0:tt===WATER?65537:65536;pA2[i]=tt===SAND?1:tt===STONE?65536:0}
-        blurP(pA,pO);blurP(pA2,pO2);
-        for(let i=0,k=0;i<W*H;i++,k+=4){const v=pO[i],v2=pO2[i];wd[k]=((v&65535)*255)>>8;wd[k+1]=((v>>>16)*255)>>8;wd[k+2]=((v2&65535)*255)>>8;wd[k+3]=((v2>>>16)*255)>>8;
-          const tt=type[i];if(tt===SAND||tt===STONE){const c=col[i];cd[k]=c&255;cd[k+1]=(c>>8)&255;cd[k+2]=(c>>16)&255;cd[k+3]=255}else{cd[k]=cd[k+1]=cd[k+2]=cd[k+3]=0}}
+        for(let i=0;i<W*H;i++){const tt=type[i];pA[i]=tt===EMPTY?0:tt===WATER?65537:65536}
+        blurP(pA,pO);
+        for(let i=0,k=0;i<W*H;i++,k+=4){const v=pO[i],tt=type[i];wd[k]=((v&65535)*255)>>8;wd[k+1]=((v>>>16)*255)>>8;wd[k+2]=tt===SAND?255:0;wd[k+3]=tt===STONE?255:0;
+          if(tt===SAND||tt===STONE){const c=col[i];cd[k]=c&255;cd[k+1]=(c>>8)&255;cd[k+2]=(c>>16)&255;cd[k+3]=255}else{cd[k]=cd[k+1]=cd[k+2]=cd[k+3]=0}}
         wtex.needsUpdate=true;ctex.needsUpdate=true;
       }
       for(let y=0;y<H;y++){const ly=LY[y];for(let x=0;x<W;x++){
@@ -820,6 +875,8 @@ void main(){
         /* 太細的水（單獨的水滴、細水柱）模糊後會不見，改用水滴點畫 */
         if(tt===WATER){if(!waterOK||(pO[i]&65535)<108)push(Wt,LX[x],ly,shadeCell(x,y,ux,uy,ph),waterOK?30:0);continue}
         if(!solidOK)push(S,LX[x],ly,shadeCell(x,y,ux,uy,ph),0);
+        else if(tt===SAND){const l=x>0?type[i-1]:0,r=x<W-1?type[i+1]:0,a=y>0?type[i-W]:0,b=y<H-1?type[i+W]:0;
+          if(l!==SAND&&l!==STONE&&r!==SAND&&r!==STONE&&a!==SAND&&a!==STONE&&b!==SAND&&b!==STONE)push(S,LX[x],ly,shadeCell(x,y,ux,uy,ph),0)}
       }}
       WU.time.value=ph;
       {const mg=Math.hypot(g.x,g.y)||1;WU.up.value.set(-g.x/mg,-g.y/mg)}
@@ -838,10 +895,15 @@ void main(){
       wob*=Math.exp(-dt*5);
       roll.rotation.z=curRoll+Math.sin(ph*38)*wob*.035;lean.rotation.x=-curLean+Math.sin(ph*31)*wob*.02;
       if(anim){az+=(tAz-az)*.14;el+=(tEl-el)*.14;if(Math.abs(tAz-az)+Math.abs(tEl-el)<.002){az=tAz;el=tEl;anim=false}}
-      placeCam();Rn.render(scene,cam);
+      placeCam();
+      if(waterOK){scene.updateMatrixWorld();cam.updateMatrixWorld();WU.uMW.value.copy(vol.matrixWorld);
+        WU.uVP.value.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
+        cam.getWorldPosition(camW);WU.camL.value.copy(vol.worldToLocal(camW))}
+      Rn.render(scene,cam);
+      if(!lowQ&&dt>0&&dt<.2){ft=ft?ft*.95+dt*.05:dt;if(++fn>120&&ft>.026){lowQ=true;doResize()}}
       /* 水的著色器編譯失敗時，退回用水滴點畫水 */
       if(waterOK&&++frames===3){try{for(const pr of(Rn.info&&Rn.info.programs)||[])if(pr.diagnostics&&pr.diagnostics.runnable===false)waterOK=false}catch(_){}
-        if(!waterOK){waterF.visible=waterB.visible=false;WtM.size=CELL*2.3;WtM.opacity=.62;solidOK=false;for(const m of solidM)m.visible=false}}
+        if(!waterOK){vol.visible=false;WtM.size=CELL*2.3;WtM.opacity=.62;solidOK=false}}
     }
   };
 }
