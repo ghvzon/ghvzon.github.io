@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>行星彈弓實驗室</title>
+<meta name="claude:search" content="行星彈弓實驗室：一整片往四面八方鋪開的 3D 引力網，星球把格線網子壓出凹洞。「太陽系」場景裡水星、金星、地球和月球、火星、木星、土星各自繞著太陽運行，並在網子上留下自己的軌跡。在網子上按住往後拉再放手，把衛星彈出去，看它繞著星球轉、撞上去，還是被甩得一去不回；可以放小行星、行星、巨行星和恆星，讓星球互相吸引，練習重力彈弓加速。有預測線、脫離速度表、六個場景（太陽系、一顆太陽、彈弓練習、兩顆行星、雙星、空白）。滿版畫面；按 🔒 鎖定可以只觀察不誤觸，一指轉視角一整圈、兩指平移和縮放，點一顆星球鏡頭就跟著它；操作面板可以收合，按「說明」打開軌道和重力彈弓的原理浮層。配色和聲波沙畫實驗室、傾斜沙盒同一套：冷灰實驗桌、黃銅強調色。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
+<style>
+/* 和聲波沙畫實驗室、傾斜沙盒同一套配色：冷灰實驗桌、黃銅強調色。畫面滿版，標題和視角按鈕浮在上面；操作面板可收合（直放在下方、橫放靠右）；原理說明是浮層。 */
+:root{--bg:#e8ecf0;--surface:#f6f8fa;--ink:#16202b;--muted:#566473;--line:#c8d0d9;--accent:#95590c;--on-accent:#fff;--good:#1f7a4d;
+  --plate:#0a0e13;--display:"Noto Serif TC","Songti TC",serif;--body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0c1116;--surface:#151c24;--ink:#e7ecf1;--muted:#93a1b0;--line:#2a3541;--accent:#e2b05a;--on-accent:#1b1305;--good:#5fd39a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0c1116;--surface:#151c24;--ink:#e7ecf1;--muted:#93a1b0;--line:#2a3541;--accent:#e2b05a;--on-accent:#1b1305;--good:#5fd39a}
+*{box-sizing:border-box}
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--plate);color:var(--ink);font:400 16px/1.7 var(--body);overflow:hidden;overscroll-behavior:none}
+h1,h2,h3{text-wrap:balance;margin:0}
+button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.screen{position:fixed;inset:0;--pr:0px;--ir:0px;--ib:0px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.box{position:absolute;inset:0;overflow:hidden;background:var(--plate)}
+.box canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;outline-offset:-3px}
+.bar{position:absolute;z-index:2;left:0;top:0;right:var(--pr);padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
+.bar h1{font:900 17px/1.3 var(--display);letter-spacing:.03em;color:#f1f4f7;text-shadow:0 1px 6px rgba(0,0,0,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tops{display:flex;gap:6px;flex:none;pointer-events:auto}
+.view{min-width:50px;min-height:38px;padding:4px 11px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(18,23,29,.78);color:#fff;font-weight:700;font-size:13px;line-height:1.3;cursor:pointer;white-space:nowrap}
+.view[aria-pressed="true"]{background:#e2b05a;border-color:#e2b05a;color:#1b1305}
+#home{border-color:rgba(226,176,90,.8);color:#ffe7b8}
+.view:focus-visible{outline-color:#e2b05a}
+@media (max-width:419px){.bar h1{font-size:14px}.view{min-width:44px;padding:4px 8px;font-size:12px}}
+.drag,.toast{position:absolute;z-index:1;font-size:12px;line-height:1.3;color:#fff;background:rgba(18,23,29,.78);border-radius:999px;pointer-events:none}
+.drag{left:max(10px,env(safe-area-inset-left));bottom:calc(max(var(--ib),env(safe-area-inset-bottom)) + 8px);padding:3px 10px;max-width:calc(100% - var(--ir) - 20px)}
+.toast{left:calc((100% - var(--ir))/2);top:calc(max(10px,env(safe-area-inset-top)) + 48px);transform:translateX(-50%);padding:7px 14px;font-size:13px;font-weight:700;max-width:calc(100% - var(--ir) - 24px);border:1px solid rgba(226,176,90,.6);color:#ffe7b8;text-align:center}
+
+/* 操作面板 */
+.ctl{position:absolute;z-index:3;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 16px));max-height:calc(100% - 64px);overflow:auto;overscroll-behavior:contain;display:grid;gap:7px;min-width:0;padding:10px 12px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.ctl-body{display:grid;gap:7px;min-width:0}
+.ctl[data-open="false"]{width:min(400px,calc(100% - 16px));padding:8px 12px}
+.ctl[data-open="false"] .ctl-body,.ctl[data-open="false"] .more2{display:none}
+.ctl[data-open="false"] .deg{font-size:24px}
+.ctl[data-open="false"] .dial{width:46px;height:46px}
+.fold{align-self:center;flex:none;min-width:48px;min-height:44px;padding:4px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;font-size:13px;line-height:1.2;cursor:pointer;white-space:nowrap}
+.fold:hover{border-color:var(--accent)}
+
+.ctl{display:grid;gap:7px;min-width:0}
+.read{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:12px}
+.deg{font:600 30px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em;min-width:2.6ch;display:grid;gap:3px}
+.deg small{font:500 12px/1.2 var(--body);color:var(--muted);letter-spacing:0;white-space:nowrap}
+.state{display:grid;gap:2px;justify-items:start;font-size:12px;line-height:1.35;color:var(--muted);white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
+.pill{font-size:12px;font-weight:700;padding:1px 9px;border-radius:999px;border:1.5px solid var(--line);color:var(--muted)}
+.pill[data-s="on"]{border-color:var(--good);background:var(--good);color:var(--surface)}
+.pill[data-s="warn"]{border-color:var(--accent);color:var(--accent)}
+.dial{width:66px;height:66px;border-radius:50%;flex:none;display:block;background:radial-gradient(circle at 50% 40%,#2b333d,#12171d 70%);box-shadow:0 0 0 4px var(--surface),0 0 0 5.5px var(--line),inset 0 3px 8px rgba(0,0,0,.6)}
+.dial path{fill:none;stroke-width:5;stroke-linecap:butt}
+.dial #zA{stroke:#5fd39a}.dial #zB{stroke:#e2b05a}
+.dial .tk{stroke:#fff;stroke-width:1.6}
+.dial #needle{stroke:#fff;stroke-width:2.4;stroke-linecap:round}
+.dial circle{fill:#dfe3e7}
+.btns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.btns.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ctl[data-lock="true"] [data-t],.ctl[data-lock="true"] .kinds{opacity:.42}
+.btn{min-height:40px;padding:4px 2px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);font-weight:500;font-size:13px;cursor:pointer;line-height:1.2;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn[aria-pressed="true"],.btn.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+.btn.tg[aria-pressed="true"]{background:var(--surface);color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
+@media (max-width:345px){.btn{font-size:11.5px}}
+.kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.kind{display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:3px 4px;border-radius:7px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font:500 12.5px/1.2 var(--body);white-space:nowrap}
+.kind i{display:block;flex:none;border-radius:50%;background:var(--c);box-shadow:inset -2px -3px 4px rgba(0,0,0,.35)}
+.kind[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.cap{font-size:11.5px;line-height:1;color:var(--muted);margin:2px 0 -3px;letter-spacing:.06em}
+@media (max-height:700px) and (orientation:portrait){.cap{display:none}.btn{min-height:36px}.kind{min-height:32px}}
+@media (orientation:landscape) and (min-width:700px){
+  .ctl,.ctl[data-open="false"]{left:auto;transform:none;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));bottom:auto;width:340px;max-height:calc(100% - 20px)}
+  .ctl{gap:10px;padding:12px 14px 14px}
+  .ctl-body{gap:10px}
+}
+@media (orientation:landscape) and (min-width:700px) and (min-height:600px){.btn{min-height:44px}.kind{min-height:40px;font-size:13px}.deg{font-size:36px}.dial{width:76px;height:76px}}
+@media (orientation:landscape) and (max-height:480px){.cap{display:none}.btn{min-height:34px}.kind{min-height:30px}}
+
+/* 原理說明浮層 */
+.modal{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.modal-bg{position:absolute;inset:0;background:rgba(5,8,11,.66);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.modal-card{position:relative;width:min(920px,100%);max-height:100%;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6);overflow:hidden}
+.modal-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line);background:var(--surface)}
+.modal-head h2{font:900 18px/1.3 var(--display);letter-spacing:.03em}
+.modal-body{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px;display:grid;gap:16px;align-content:start}
+.lede{margin:0;color:var(--muted);max-width:36em}
+.cols{display:grid;gap:16px}
+@media (min-width:760px){.modal-body{padding:20px}.cols{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:12px}
+.panel h3{font:700 17px/1.4 var(--body)}
+.panel ol,.panel ul{margin:0;padding-left:1.3em;display:grid;gap:8px}
+.fine{margin:0;font-size:13px;color:var(--muted);max-width:60em}
+</style>
+</head>
+<body>
+<main class="screen" id="lab">
+  <div class="box" id="box">
+    <canvas id="cv" tabindex="0" role="img" aria-label="一整片引力網：星球把網子壓出凹洞，行星繞著恆星轉並留下軌跡，衛星在上面飛。按住往後拉再放手可以發射衛星；按空白鍵會自動發射一顆繞圈的衛星，方向鍵轉視角，按住 Shift 加方向鍵平移，加減號縮放。"></canvas>
+  </div>
+  <header class="bar" id="bar">
+    <h1>行星彈弓實驗室</h1>
+    <div class="tops">
+      <button class="view" id="home" type="button" hidden>回中央</button>
+      <button class="view" id="lock" type="button" aria-pressed="false" aria-label="鎖定畫面，只觀察">🔒 鎖定</button>
+      <button class="view" id="view" type="button">俯視</button>
+      <button class="view" id="more" type="button" aria-haspopup="dialog">說明</button>
+    </div>
+  </header>
+  <span class="drag" id="drag">按住往後拉，放手就把衛星彈出去。兩指拖是平移</span>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <section class="ctl" id="ctl" aria-label="操作面板" data-open="true">
+    <div class="read">
+      <div class="deg"><span id="deg">—</span><small>% 脫離速度</small></div>
+      <div class="state"><span class="pill" id="pill">等你發射</span><span class="more2" id="st1">在軌 0・飛走 0</span><span class="more2" id="st2">撞上 0・彈弓 0</span></div>
+      <svg class="dial" id="dial" viewBox="0 0 72 72" role="img" aria-label="脫離速度表：指針在綠色區，衛星會留在星球身邊；超過長刻度就會飛走；短刻度是剛好繞正圓的速度。">
+        <path id="zA"/><path id="zB"/><line class="tk" id="tkC"/><line class="tk" id="tkE"/>
+        <line id="needle" x1="36" y1="38" x2="58" y2="38"/><circle cx="36" cy="38" r="3.2"/>
+      </svg>
+      <button class="fold" id="fold" type="button" aria-expanded="true" aria-controls="ctlBody">收合</button>
+    </div>
+    <div class="ctl-body" id="ctlBody">
+      <div class="btns" role="group" aria-label="工具">
+        <button class="btn" type="button" data-t="launch" aria-pressed="true">丟衛星</button>
+        <button class="btn" type="button" data-t="planet" aria-pressed="false">放星球</button>
+        <button class="btn" type="button" data-t="erase" aria-pressed="false">擦掉</button>
+        <button class="btn tg" type="button" id="pre" aria-pressed="true">預測線</button>
+        <button class="btn tg" type="button" id="mov" aria-pressed="false">星球會動</button>
+      </div>
+      <div class="kinds" id="kinds" role="group" aria-label="要放的星球"></div>
+      <p class="cap" id="capS">場景</p>
+      <div class="btns three" role="group" aria-labelledby="capS" id="scenes">
+        <button class="btn" type="button" data-s="solar" aria-pressed="true">太陽系</button>
+        <button class="btn" type="button" data-s="sun" aria-pressed="false">一顆太陽</button>
+        <button class="btn" type="button" data-s="sling" aria-pressed="false">彈弓練習</button>
+        <button class="btn" type="button" data-s="mini" aria-pressed="false">兩顆行星</button>
+        <button class="btn" type="button" data-s="binary" aria-pressed="false">雙星</button>
+        <button class="btn" type="button" data-s="empty" aria-pressed="false">空白</button>
+      </div>
+      <div class="btns">
+        <button class="btn tg" id="pause" type="button" aria-pressed="false">暫停</button>
+        <button class="btn" id="spd" type="button">速度 ×1</button>
+        <button class="btn tg" id="snd" type="button" aria-pressed="true">聲音</button>
+        <button class="btn" id="wipe" type="button">清衛星</button>
+        <button class="btn" id="reset" type="button">重來</button>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="modal" id="learn" hidden>
+  <div class="modal-bg" id="learnBg"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="learnT">
+    <header class="modal-head"><h2 id="learnT">原理說明</h2><button class="fold" id="learnX" type="button">關閉</button></header>
+    <div class="modal-body" id="learnBody" tabindex="0">
+      <p class="lede">星球把這張網子壓出一個個凹洞，衛星就像在網子上滾的小鋼珠。丟得太慢會掉進洞裡，太快會一去不回，剛剛好就一圈一圈繞下去。</p>
+      <div class="cols">
+        <section class="panel">
+          <h3>為什麼有的繞圈、有的飛走？</h3>
+          <ol>
+            <li><b>引力一直把衛星往星球拉。</b>網子上的凹洞就是引力：星球越重，洞越深、越陡。</li>
+            <li><b>衛星有橫向的速度，就會一邊掉、一邊往旁邊跑。</b>跑得夠快，永遠掉不到星球上，這就是軌道。</li>
+            <li><b>太慢會撞上星球；太快就一去不回。</b>剛好飛得走的那個速度叫做脫離速度。</li>
+            <li><b>離星球越近，要跑得越快。</b>橢圓軌道上的衛星，靠近星球時衝得特別快，離遠了又慢下來。</li>
+            <li><b>行星繞恆星也是同一回事。</b>在「太陽系」裡，每顆行星後面拖著自己走過的軌跡：水星離太陽近，一下就繞完一圈；土星離得遠，要慢慢走。月球則是一邊繞地球、一邊跟著地球繞太陽。</li>
+          </ol>
+        </section>
+        <section class="panel">
+          <h3>重力彈弓是什麼？</h3>
+          <ol>
+            <li><b>星球要在動才有用。</b>衛星從一顆移動中的星球後面追上去、擦身而過，會被順手帶一把，飛出來比原來更快。</li>
+            <li><b>從星球前面繞過去就相反，</b>衛星會被拖慢。</li>
+            <li><b>星球不動時沒有這個效果。</b>衛星滑進洞裡加了多少速，爬出來就減掉多少。</li>
+            <li>真的太空船也這樣省燃料。航海家號就是靠木星和土星一路甩，才飛出太陽系。</li>
+          </ol>
+        </section>
+        <section class="panel">
+          <h3>動手試試看</h3>
+          <ul>
+            <li>打開「太陽系」，按「🔒 鎖定」再點一顆行星，鏡頭會跟著它繞太陽。比比看水星和土星誰轉得快；速度可以切到 ×4。</li>
+            <li>在「一顆太陽」裡，拉到速度表指針停在綠色區的短刻度再放手，看能不能繞出正圓。</li>
+            <li>丟慢一點，軌道會變成扁扁的橢圓。</li>
+            <li>換到「彈弓練習」，瞄準巨行星的後方，讓衛星被甩得更快，越飛越遠。</li>
+            <li>在「兩顆行星」裡，試試看讓同一顆衛星連續被兩顆行星甩兩次。</li>
+            <li>在「雙星」裡，試試看能不能畫出 8 字形。</li>
+            <li>在「空白」放兩顆星球、按「星球會動」，再用手把其中一顆丟出去，看它們互相繞還是撞在一起。</li>
+            <li>把視角轉到網子底下，看星球把網子拉出多深的漏斗。</li>
+            <li>關掉「預測線」，只靠感覺瞄準。</li>
+          </ul>
+        </section>
+        <section class="panel">
+          <h3>操作小提醒</h3>
+          <ul>
+            <li>選「丟衛星」，在網子上按住、往後拉、放手。拉得越長，速度越快，衛星會往拉的反方向飛。只點一下不拉，衛星沒有速度，會直直掉向星球。</li>
+            <li>選「放星球」和大小，點網子就放下一顆。任何時候都可以直接拖動星球；開了「星球會動」，放手時星球會帶著你手的速度飛出去。</li>
+            <li>「擦掉」可以點掉星球或衛星。最多放 10 顆星球、40 顆衛星。網子往四面八方一直鋪出去，縮小畫面可以看得更遠。</li>
+            <li>「🔒 鎖定」是觀察用的：鎖定後不會放下、丟出、拖動或擦掉任何東西，手指只會動鏡頭。點一顆星球或衛星，鏡頭就跟著它；點空白處就不跟了。再按一次解鎖。</li>
+            <li>轉視角：鎖定後用一根手指拖，上下左右都能轉一整圈，連網子底下也看得到。沒鎖定時，在遠處的網子或星空上拖也可以轉。</li>
+            <li>平移和縮放：兩根手指一起拖是平移，兩指開合是縮放。畫面移遠了，按上面出現的「回中央」就回來。</li>
+            <li>用滑鼠：按住右鍵拖是轉視角，按住 Alt 拖是平移，滾輪是縮放。</li>
+            <li>按「俯視」從正上方看；視角轉亂了，按「斜看」就回到原本的角度。</li>
+            <li>面板右上角的「收合」可以把操作面板縮成一條，畫面就更大。</li>
+            <li>速度表：指針在綠色區，衛星會留在星球身邊；超過長刻度就飛走。它是照拉力最強的那顆星球算的。</li>
+          </ul>
+        </section>
+      </div>
+      <p class="fine">本頁用牛頓萬有引力在平面上計算，衛星之間不會互相吸引。凹下去的網子只是幫助想像引力的比喻，星球的大小、重量和距離也不是真實比例。「太陽系」場景把行星彼此之間的拉力調得很小，軌道才排得穩；行星對衛星的拉力不變。</p>
+    </div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),box=$('box');
+const TAU=Math.PI*2,PI=Math.PI,R=10,ROUT=24,BMAX=16,PLAY=20,VMAX=16,KV=2.6,MAXB=10,MAXS=40,TN=300,TB=250,PN=200,DMAX=4.5,PANMAX=40;
+const reduce=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const KINDS={
+  rock:{name:'小行星',mu:4,r:.22,c:'#9a9189',dot:12},
+  planet:{name:'行星',mu:16,r:.38,c:'#3f8fd6',dot:16},
+  giant:{name:'巨行星',mu:50,r:.62,c:'#d9a05b',dot:20},
+  star:{name:'恆星',mu:260,r:.95,c:'#ffc64f',dot:24}
+};
+const SATC=['#7fe3ff','#ff8fb3','#b6f27a','#ffd76a','#c9a2ff','#ff9d5c'];
+let bodies=[],sats=[],bid=0,sid=0,moving=false,paused=false,speed=1,tool='launch',kind='planet',scene='solar',showPre=true;
+let stat={out:0,hit:0,sling:0};
+let lock=false,held=null,holdOff={x:0,z:0},holdY=0,holdT=0;
+const aim={on:false,ax:0,az:0,cx:0,cz:0,y:0,vx:0,vz:0,pv:new Float32Array(PN*2),pn:0,out:'fly',ratio:NaN};
+let V=null;
+
+/* ---------- 聲音 ---------- */
+let ac=null,master=null,noiseB=null,soundOn=true,lastSnd=0;
+function audioInit(){
+  if(ac){if(ac.state==='suspended'&&ac.resume)ac.resume();return}
+  try{
+    const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+    ac=new A();master=ac.createGain();master.gain.value=soundOn?.6:0;master.connect(ac.destination);
+    const len=ac.sampleRate*.4|0;noiseB=ac.createBuffer(1,len,ac.sampleRate);const d=noiseB.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=Math.random()*2-1;
+  }catch(_){ac=null}
+}
+function tone(f,f2,d,v,tp,when){
+  if(!ac||!soundOn)return;const t=ac.currentTime+(when||0),o=ac.createOscillator(),g=ac.createGain();
+  o.type=tp||'triangle';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+d);
+  o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.04);
+}
+function thud(v){
+  if(!ac||!soundOn)return;const now=performance.now();if(now-lastSnd<60)return;lastSnd=now;
+  const t=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
+  s.buffer=noiseB;f.type='lowpass';f.frequency.value=420;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);
+  s.connect(f);f.connect(g);g.connect(master);s.start(t);s.stop(t+.32);tone(130,48,.3,v*.8,'sine');
+}
+const sndLaunch=sp=>tone(170+sp*22,90+sp*8,.2,.22,'triangle');
+const sndSling=()=>{tone(520,1040,.16,.16,'triangle');tone(780,1560,.22,.12,'sine',.1)};
+const sndLap=()=>tone(880,880,.3,.08,'sine');
+
+/* ---------- 引力網的高度（和著色器裡同一條式子） ---------- */
+function hAt(x,z){
+  let s=0;
+  for(let i=0;i<bodies.length;i++){const b=bodies[i],dx=x-b.x,dz=z-b.z;s+=b.dep/Math.sqrt(1+(dx*dx+dz*dz)/(b.a*b.a))}
+  if(s===0)return 0;
+  return -DMAX*Math.tanh(s/DMAX);
+}
+const satY=(x,z)=>hAt(x,z)+.11;
+const bodyY=b=>hAt(b.x,b.z)+b.r*.85;
+
+/* ---------- 星球與衛星 ---------- */
+function shape(b){b.a=b.r*1.6;b.dep=.0152*b.mu/b.a}
+/* o.f：這顆星球拉其他星球的力道比例（對衛星的拉力不受影響）；o.host：它繞著哪顆星球轉（衛星的衛星，例如月球） */
+function mkBody(k,x,z,vx,vz,mu,r,o){
+  const K=KINDS[k];o=o||{};
+  const b={id:++bid,kind:k,mu:mu||K.mu,r:r||K.r,x,z,vx:vx||0,vz:vz||0,ax:0,az:0,held:false,hvx:0,hvz:0,
+    f:o.f===undefined?1:o.f,host:o.host||null,name:o.name||K.name,tint:o.tint||null,ring:o.ring===undefined?k==='giant':o.ring,
+    tc:o.tc||o.tint||K.c,tx:new Float32Array(TB).fill(x),tz:new Float32Array(TB).fill(z),lx:x,lz:z,ds2:.0025};
+  shape(b);bodies.push(b);V.addBody(b);return b;
+}
+function rmBody(b){const i=bodies.indexOf(b);if(i<0)return;bodies.splice(i,1);V.removeBody(b);if(held===b)held=null;for(const o of bodies)if(o.host===b)o.host=null}
+/* 星球自己的軌跡：每走一小段記一個點，一圈大約記 220 點 */
+function trailReset(b){b.tx.fill(b.x);b.tz.fill(b.z);b.lx=b.x;b.lz=b.z}
+function trailTick(){
+  let cm=0,cx=0,cz=0;for(const b of bodies){const w=b.mu*b.f;cm+=w;cx+=b.x*w;cz+=b.z*w}
+  for(const b of bodies){
+    if(b.held){trailReset(b);continue}
+    const ds=b.host?.05:Math.max(.05,Math.hypot(b.x-cx/cm,b.z-cz/cm)*TAU/220);b.ds2=ds*ds;
+    b.tx[TB-1]=b.x;b.tz[TB-1]=b.z;
+  }
+}
+function mkSat(x,z,vx,vz,pre){
+  if(sats.filter(q=>!q.dead).length>=MAXS){const o=sats.find(q=>!q.dead);if(o)kill(o)}
+  const q={id:++sid,x,z,vx,vz,c:SATC[sid%SATC.length],tx:new Float32Array(TN).fill(x),tz:new Float32Array(TN).fill(z),tt:0,
+    dom:0,ang:0,pa:0,angC:0,pc:null,laps:0,enc:null,dead:false,hit:null,fade:1,pre:!!pre,bonus:pre?1:0,fresh:true,ratio:NaN};
+  sats.push(q);V.addSat(q);return q;
+}
+function kill(q,why){
+  if(q.dead)return;q.dead=true;V.headOff(q);
+  if(why==='hit'){stat.hit++;V.emit(q.x,q.z,26,q.c,3.2);thud(.35);if(!q.pre)toast('撞上'+KINDS[q.hit.kind].name+'了')}
+  else if(why==='out'){stat.out++;if(!q.pre)toast('越飛越遠，一去不回')}
+}
+/* 繞著星球 b 的圓軌道衛星；k 不等於 1 時變成橢圓 */
+function orbitSat(b,r,ang,dir,k){
+  const v=Math.sqrt(b.mu/r)*(k||1)*dir;
+  return mkSat(b.x+r*Math.cos(ang),b.z+r*Math.sin(ang),b.vx-v*Math.sin(ang),b.vz+v*Math.cos(ang),true);
+}
+
+/* ---------- 場景 ---------- */
+const SCENES={
+  /* 太陽系：六顆行星加月球，各自繞著太陽轉。行星彼此的拉力調得很小（f），軌道才排得穩 */
+  solar(){
+    moving=true;const F=.002,s=mkBody('star',0,0,0,0,0,0,{name:'太陽'});
+    const P=[['rock',2.2,.5,1,.14,'水星',null,'#c9c2ba'],['rock',3.3,2.2,5,.24,'金星','#f0cf8e','#f0cf8e'],['planet',4.6,4,12,.26,'地球',null,'#5fb0ff'],
+      ['rock',6.2,5.3,2,.2,'火星','#ff8f66','#ff7d52'],['giant',8.6,1.2,24,.55,'木星',null,'#e8b070'],['giant',12,3.3,14,.46,'土星','#f3e2b4','#f3e2b4']];
+    for(const [k,r,a,mu,rad,name,tint,tc] of P){
+      const v=Math.sqrt(s.mu*r*r/Math.pow(r*r+.04,1.5));
+      const b=mkBody(k,r*Math.cos(a),r*Math.sin(a),-v*Math.sin(a),v*Math.cos(a),mu,rad,{f:F,name,tint,tc,ring:name==='土星'});
+      if(name==='地球'){const d=.42,w=Math.sqrt(mu*d*d/Math.pow(d*d+.04,1.5));
+        mkBody('rock',b.x+d*Math.cos(a),b.z+d*Math.sin(a),b.vx-w*Math.sin(a),b.vz+w*Math.cos(a),.05,.08,{f:F,host:b,name:'月球',tint:'#dfe3e8',tc:'#dfe3e8'})}
+    }
+    let px=0,pz=0;for(const b of bodies)if(b!==s){px+=b.mu*b.f*b.vx;pz+=b.mu*b.f*b.vz}
+    s.vx=-px/s.mu;s.vz=-pz/s.mu;
+  },
+  sun(){moving=false;const s=mkBody('star',0,0);orbitSat(s,3,.4,1);orbitSat(s,5.2,2.6,1,.82);orbitSat(s,7.6,4.4,1)},
+  sling(){
+    moving=true;const M=260,m=50,d=6,vr=Math.sqrt((M+m)/d);
+    const s=mkBody('star',-d*m/(M+m),0,0,-vr*m/(M+m)),g=mkBody('giant',d*M/(M+m),0,0,vr*M/(M+m));
+    orbitSat(s,2.3,1,1);orbitSat(g,1.35,2,-1);
+  },
+  binary(){
+    moving=true;const mu=90,d=3,vr=Math.sqrt(2*mu/d);
+    mkBody('star',-d/2,0,0,-vr/2,mu,.7);mkBody('star',d/2,0,0,vr/2,mu,.7);
+    const c={x:0,z:0,vx:0,vz:0,mu:2*mu};orbitSat(c,8.2,.5,1);orbitSat(c,9.1,3.4,1);
+  },
+  mini(){
+    moving=true;const s=mkBody('star',0,0),p=mkBody('rock',3.2,0,0,Math.sqrt(264/3.2)),g=mkBody('planet',-7.2,0,0,-Math.sqrt(280/7.2));
+    /* 讓整個系統的重心停在畫面中央 */
+    let m=0,cx=0,cz=0,px=0,pz=0;for(const b of bodies){m+=b.mu;cx+=b.x*b.mu;cz+=b.z*b.mu;px+=b.vx*b.mu;pz+=b.vz*b.mu}
+    for(const b of bodies){b.x-=cx/m;b.z-=cz/m;b.vx-=px/m;b.vz-=pz/m}
+    orbitSat(s,1.7,.6,1);orbitSat(g,.95,1,-1);
+  },
+  empty(){moving=false}
+};
+function loadScene(n){
+  while(bodies.length)rmBody(bodies[0]);
+  for(const q of sats)V.removeSat(q);sats=[];
+  stat={out:0,hit:0,sling:0};aim.on=false;held=null;scene=n;
+  SCENES[n]();
+  V.zoom=n==='solar'?1.3:1;V.center();
+  for(const b of document.querySelectorAll('#scenes .btn'))b.setAttribute('aria-pressed',b.dataset.s===n);
+  $('mov').setAttribute('aria-pressed',moving);
+  if(n==='solar')toast('行星繞著太陽轉：越靠近太陽，轉得越快',3000);
+  else if(n==='empty')toast('空白的網子：先放幾顆星球，再丟衛星',2600);
+  else if(n==='sling')toast('瞄準巨行星的後方，讓它把衛星甩出去',2800);
+}
+
+/* ---------- 物理 ---------- */
+function accB(){
+  const n=bodies.length;for(let i=0;i<n;i++){bodies[i].ax=0;bodies[i].az=0}
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+    const a=bodies[i],b=bodies[j],dx=b.x-a.x,dz=b.z-a.z,d2=dx*dx+dz*dz+.04,inv=1/(d2*Math.sqrt(d2));
+    const mb=b.mu*(a.host===b?1:b.f),ma=a.mu*(b.host===a?1:a.f);
+    a.ax+=mb*dx*inv;a.az+=mb*dz*inv;b.ax-=ma*dx*inv;b.az-=ma*dz*inv;
+  }
+}
+function step(dt){
+  const n=Math.max(1,Math.ceil(dt*480)),h=dt/n,nb=bodies.length,ns=sats.length;
+  for(let s=0;s<n;s++){
+    if(moving&&nb>1){accB();for(let i=0;i<nb;i++){const b=bodies[i];if(b.held)continue;b.vx+=b.ax*h;b.vz+=b.az*h}}
+    if(moving)for(let i=0;i<nb;i++){
+      const b=bodies[i];if(b.held)continue;b.x+=b.vx*h;b.z+=b.vz*h;
+      const ux=b.x-b.lx,uz=b.z-b.lz;
+      if(ux*ux+uz*uz>=b.ds2){b.tx.copyWithin(0,1);b.tz.copyWithin(0,1);b.tx[TB-2]=b.lx=b.x;b.tz[TB-2]=b.lz=b.z}
+    }
+    for(let k=0;k<ns;k++){
+      const q=sats[k];if(q.dead||q.hit)continue;let ax=0,az=0;
+      for(let i=0;i<nb;i++){
+        const b=bodies[i],dx=b.x-q.x,dz=b.z-q.z,d2=dx*dx+dz*dz;
+        if(d2<b.r*b.r*.8){q.hit=b;break}
+        const e=d2+.0025,inv=1/(e*Math.sqrt(e));ax+=b.mu*dx*inv;az+=b.mu*dz*inv;
+      }
+      if(q.hit)continue;
+      q.vx+=ax*h;q.vz+=az*h;q.x+=q.vx*h;q.z+=q.vz*h;
+    }
+  }
+  for(const q of sats){
+    if(q.dead)continue;
+    if(q.hit){kill(q,'hit');continue}
+    if(q.x*q.x+q.z*q.z>ROUT*ROUT){kill(q,'out');continue}
+    q.tt+=dt;while(q.tt>=1/45){q.tt-=1/45;q.tx.copyWithin(0,1);q.tz.copyWithin(0,1);q.tx[TN-1]=q.x;q.tz[TN-1]=q.z}
+    track(q);
+  }
+  if(moving)collide();
+}
+function kindOf(mu,was){return was==='star'||mu>=150?'star':mu>=40?'giant':mu>=10?'planet':'rock'}
+function collide(){
+  for(let i=0;i<bodies.length;i++){
+    const a=bodies[i];
+    if(!a.held&&a.x*a.x+a.z*a.z>(BMAX+2)*(BMAX+2)){rmBody(a);i--;toast('一顆'+KINDS[a.kind].name+'飛遠了');continue}
+    for(let j=i+1;j<bodies.length;j++){
+      const b=bodies[j];if(a.held||b.held)continue;
+      const d=Math.hypot(a.x-b.x,a.z-b.z);if(d>(a.r+b.r)*.75)continue;
+      const mu=a.mu+b.mu,big=a.mu>=b.mu?a:b,x=(a.x*a.mu+b.x*b.mu)/mu,z=(a.z*a.mu+b.z*b.mu)/mu;
+      const vx=(a.vx*a.mu+b.vx*b.mu)/mu,vz=(a.vz*a.mu+b.vz*b.mu)/mu,r=Math.cbrt(a.r**3+b.r**3),k=kindOf(mu,big.kind);
+      V.emit(x,z,40,KINDS[k].c,4.5);thud(.5);toast('兩顆星球撞在一起，合成一顆');
+      rmBody(a);rmBody(b);mkBody(k,x,z,vx,vz,mu,r);return;
+    }
+  }
+}
+const soi=b=>3.2*b.r+.6;
+function track(q){
+  let best=null,bs=0,bd=1,cx=0,cz=0,cm=0;
+  for(let i=0;i<bodies.length;i++){
+    const b=bodies[i],dx=q.x-b.x,dz=q.z-b.z,d2=dx*dx+dz*dz,s=b.mu/d2;
+    if(s>bs){bs=s;best=b;bd=Math.sqrt(d2)}
+    const w=b.mu*b.f;cx+=b.x*w;cz+=b.z*w;cm+=w;
+  }
+  if(!best){q.dom=0;q.ratio=NaN;q.enc=null;return}
+  const wrap=d=>d>PI?d-TAU:d<-PI?d+TAU:d;
+  const a=Math.atan2(q.z-best.z,q.x-best.x);
+  if(q.dom===best.id)q.ang+=wrap(a-q.pa);else{q.dom=best.id;q.ang=0}
+  q.pa=a;
+  const c=Math.atan2(q.z-cz/cm,q.x-cx/cm);
+  if(q.pc!==null)q.angC+=wrap(c-q.pc);q.pc=c;
+  const L=Math.floor(Math.max(Math.abs(q.ang),Math.abs(q.angC))/TAU+.003)+q.bonus;
+  if(L>q.laps){const first=q.laps===0;q.laps=L;if(first&&!q.pre){toast('繞滿一圈，進入軌道');sndLap();V.emit(q.x,q.z,10,q.c,1.4)}}
+  else if(L<q.laps&&Math.abs(q.angC)<TAU)q.laps=L;
+  q.ratio=Math.hypot(q.vx-best.vx,q.vz-best.vz)/Math.sqrt(2*best.mu/bd);
+  /* 重力彈弓：飛進又飛出一顆移動中星球的身邊，比較前後速度 */
+  const sp=Math.hypot(q.vx,q.vz);
+  if(q.enc){
+    const b=bodies.find(o=>o.id===q.enc.id);
+    if(!b)q.enc=null;
+    else{
+      const d=Math.hypot(q.x-b.x,q.z-b.z);
+      if(Math.hypot(b.vx,b.vz)>.6)q.enc.mv=true;
+      if(d>soi(b)){
+        const g=sp/Math.max(.2,q.enc.v)-1,fly=((q.vx-b.vx)**2+(q.vz-b.vz)**2)/2-b.mu/d>0;
+        if(!fly||!q.enc.mv||q.enc.skip){}
+        else if(g>.12){stat.sling++;sndSling();V.emit(q.x,q.z,18,'#ffe2a0',2.4);toast('彈弓加速 +'+Math.round(g*100)+'%')}
+        else if(g<-.12&&!q.pre)toast('被拖慢了 '+Math.round(g*100)+'%');
+        q.enc=null;
+      }
+    }
+  }else for(let i=0;i<bodies.length;i++){
+    const b=bodies[i];if(Math.hypot(q.x-b.x,q.z-b.z)<soi(b)){q.enc={id:b.id,v:sp,mv:Math.hypot(b.vx,b.vz)>.6,skip:q.fresh};break}
+  }
+  q.fresh=false;
+}
+
+/* ---------- 預測線：把衛星和星球先偷跑 10 秒 ---------- */
+const PB=new Float64Array(MAXB*10);
+function preview(){
+  const nb=bodies.length,h=1/240;let x=aim.ax,z=aim.az,vx=aim.vx,vz=aim.vz,n=0,out='fly',w=0,pa=0,pd=-1,wc=0,pc=null;
+  for(let i=0;i<nb;i++){const b=bodies[i],o=i*10;PB[o]=b.x;PB[o+1]=b.z;PB[o+2]=b.held?0:b.vx;PB[o+3]=b.held?0:b.vz;PB[o+4]=b.mu;PB[o+5]=b.r*b.r*.8;PB[o+8]=b.f;PB[o+9]=b.host?bodies.indexOf(b.host):-1}
+  for(let s=0;s<2400;s++){
+    if(moving&&nb>1){
+      for(let i=0;i<nb;i++){PB[i*10+6]=0;PB[i*10+7]=0}
+      for(let i=0;i<nb;i++)for(let j=i+1;j<nb;j++){
+        const a=i*10,b=j*10,dx=PB[b]-PB[a],dz=PB[b+1]-PB[a+1],d2=dx*dx+dz*dz+.04,inv=1/(d2*Math.sqrt(d2));
+        const mb=PB[b+4]*(PB[a+9]===j?1:PB[b+8]),ma=PB[a+4]*(PB[b+9]===i?1:PB[a+8]);
+        PB[a+6]+=mb*dx*inv;PB[a+7]+=mb*dz*inv;PB[b+6]-=ma*dx*inv;PB[b+7]-=ma*dz*inv;
+      }
+      for(let i=0;i<nb;i++){const o=i*10;PB[o+2]+=PB[o+6]*h;PB[o+3]+=PB[o+7]*h}
+    }
+    if(moving)for(let i=0;i<nb;i++){const o=i*10;PB[o]+=PB[o+2]*h;PB[o+1]+=PB[o+3]*h}
+    let ax=0,az=0,hit=false,bs=0,bi=-1;
+    for(let i=0;i<nb;i++){
+      const o=i*10,dx=PB[o]-x,dz=PB[o+1]-z,d2=dx*dx+dz*dz;
+      if(d2<PB[o+5]){hit=true;break}
+      const e=d2+.0025,inv=1/(e*Math.sqrt(e));ax+=PB[o+4]*dx*inv;az+=PB[o+4]*dz*inv;
+      const f=PB[o+4]/d2;if(f>bs){bs=f;bi=i}
+    }
+    if(hit){out='hit';break}
+    vx+=ax*h;vz+=az*h;x+=vx*h;z+=vz*h;
+    if(x*x+z*z>ROUT*ROUT){out='out';break}
+    if(s%12===0){
+      if(n<PN){aim.pv[n*2]=x;aim.pv[n*2+1]=z;n++}
+      if(bi>=0){
+        const wrap=d=>d>PI?d-TAU:d<-PI?d+TAU:d;
+        const a=Math.atan2(z-PB[bi*10+1],x-PB[bi*10]);if(bi===pd)w+=wrap(a-pa);else{pd=bi;w=0}pa=a;
+        let cx=0,cz=0,cm=0;for(let i=0;i<nb;i++){const w=PB[i*10+4]*PB[i*10+8];cx+=PB[i*10]*w;cz+=PB[i*10+1]*w;cm+=w}
+        const c=Math.atan2(z-cz/cm,x-cx/cm);if(pc!==null)wc+=wrap(c-pc);pc=c;
+      }
+    }
+  }
+  if(n<PN){aim.pv[n*2]=x;aim.pv[n*2+1]=z;n++}
+  if(out==='fly'&&nb){
+    /* 10 秒內還沒飛遠，但速度已經超過脫離速度、而且離得夠遠，也算飛走 */
+    let cx=0,cz=0,cm=0,mt=0;for(let i=0;i<nb;i++){const w=PB[i*10+4]*PB[i*10+8];cx+=PB[i*10]*w;cz+=PB[i*10+1]*w;cm+=w;mt+=PB[i*10+4]}
+    const d=Math.hypot(x-cx/cm,z-cz/cm);if(d>12&&(vx*vx+vz*vz)/2>mt/d)out='out';
+  }
+  if(out==='fly'&&Math.max(Math.abs(w),Math.abs(wc))>=TAU*.97)out='orbit';
+  aim.pn=n;aim.out=out;
+  /* 速度表：發射點上，照拉力最強的那顆星球算 */
+  let best=null,bs=0,bd=1;
+  for(const b of bodies){const d2=(aim.ax-b.x)**2+(aim.az-b.z)**2,f=b.mu/d2;if(f>bs){bs=f;best=b;bd=Math.sqrt(d2)}}
+  aim.ratio=best?Math.hypot(aim.vx-best.vx,aim.vz-best.vz)/Math.sqrt(2*best.mu/bd):NaN;
+}
+function setAim(){
+  const dx=aim.ax-aim.cx,dz=aim.az-aim.cz,L=Math.hypot(dx,dz);
+  if(L<.3){aim.vx=0;aim.vz=0}else{const v=Math.min(VMAX,L*KV);aim.vx=dx/L*v;aim.vz=dz/L*v}
+}
+
+/* ---------- 3D 畫面（Three.js） ---------- */
+function make3D(){
+  if(!window.THREE)return null;
+  let Rn;try{Rn=new THREE.WebGLRenderer({canvas:cv,antialias:true})}catch(e){return null}
+  Rn.setClearColor(0x0a0e13,1);
+  const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(34,1,.5,1500);
+  scene.add(new THREE.AmbientLight(0x93a4bd,.62));
+  const key=new THREE.DirectionalLight(0xfff0d8,.95);key.position.set(7,14,9);scene.add(key);
+  const mkCv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+  const rnd=Math.random;
+  /* 光暈貼圖 */
+  const gc=mkCv(128,128),gx=gc.getContext('2d'),gg=gx.createRadialGradient(64,64,0,64,64,64);
+  gg.addColorStop(0,'rgba(255,255,255,1)');gg.addColorStop(.22,'rgba(255,255,255,.55)');gg.addColorStop(.55,'rgba(255,255,255,.12)');gg.addColorStop(1,'rgba(255,255,255,0)');
+  gx.fillStyle=gg;gx.fillRect(0,0,128,128);const glowTex=new THREE.CanvasTexture(gc);
+  /* 星球表面貼圖 */
+  const texC={};
+  function tex(k){
+    if(texC[k])return texC[k];
+    const c=mkCv(256,128),x=c.getContext('2d');
+    const blobs=(n,cols,rmin,rmax,al)=>{for(let i=0;i<n;i++){x.globalAlpha=al*(.5+rnd()*.5);x.fillStyle=cols[rnd()*cols.length|0];x.beginPath();x.ellipse(rnd()*256,rnd()*128,rmin+rnd()*(rmax-rmin),(rmin+rnd()*(rmax-rmin))*.6,rnd()*PI,0,TAU);x.fill()}x.globalAlpha=1};
+    if(k==='star'){x.fillStyle='#ffc552';x.fillRect(0,0,256,128);blobs(260,['#fff3c4','#ff9a2e','#ffe08a','#ffb13b'],3,11,.5)}
+    else if(k==='giant'){
+      const pal=['#ecd2aa','#c98f58','#f4e3c6','#a9693c','#dcae78','#b97a48'];let y=0;
+      while(y<128){const h=5+rnd()*13;x.fillStyle=pal[rnd()*pal.length|0];x.fillRect(0,y,256,h+1);y+=h}
+      for(let i=0;i<70;i++){x.globalAlpha=.16;x.fillStyle=rnd()<.5?'#fff3dc':'#8a5530';x.fillRect(rnd()*256,rnd()*128,20+rnd()*70,1+rnd()*2)}
+      x.globalAlpha=.9;x.fillStyle='#b0482e';x.beginPath();x.ellipse(170,82,15,8,0,0,TAU);x.fill();x.globalAlpha=1;
+    }else if(k==='planet'){
+      const g=x.createLinearGradient(0,0,0,128);g.addColorStop(0,'#2a5fa8');g.addColorStop(.5,'#3585cf');g.addColorStop(1,'#2a5fa8');x.fillStyle=g;x.fillRect(0,0,256,128);
+      blobs(26,['#5d9e6a','#7fae6a','#c9b47a','#4f8a5c'],6,24,.95);
+      x.fillStyle='#f2f6fa';x.fillRect(0,0,256,9);x.fillRect(0,119,256,9);
+      for(let i=0;i<34;i++){x.globalAlpha=.35;x.fillStyle='#fff';x.beginPath();x.ellipse(rnd()*256,14+rnd()*100,10+rnd()*26,1.5+rnd()*3,0,0,TAU);x.fill()}x.globalAlpha=1;
+    }else{x.fillStyle='#8d857c';x.fillRect(0,0,256,128);blobs(90,['#6f6860','#a59c92','#5c5650','#b4aca3'],2,10,.7)}
+    return texC[k]=new THREE.CanvasTexture(c);
+  }
+  /* 遠方的星點，讓整片網子有個天空可以對照 */
+  {
+    const n=700,P=new Float32Array(n*3),C=new Float32Array(n*3);
+    for(let i=0;i<n;i++){
+      const u=rnd()*2-1,a=rnd()*TAU,q=Math.sqrt(1-u*u),f=.35+rnd()*.65,w=rnd();
+      P[i*3]=600*q*Math.cos(a);P[i*3+1]=600*u;P[i*3+2]=600*q*Math.sin(a);
+      C[i*3]=f*(.8+.2*w);C[i*3+1]=f*.88;C[i*3+2]=f*(1-.2*w);
+    }
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('color',new THREE.BufferAttribute(C,3));
+    const pts=new THREE.Points(g,new THREE.PointsMaterial({size:1.4*Math.min(window.devicePixelRatio||1,2),sizeAttenuation:false,vertexColors:true,transparent:true,opacity:.8,depthWrite:false}));
+    pts.frustumCulled=false;scene.add(pts);
+  }
+  /* 引力網：格線和凹洞都在著色器裡算。網子沒有邊界：中間一塊切得細（凹洞才圓滑），外面一大圈切得粗，越遠越淡、融進背景 */
+  const uB=[],uG=[];for(let i=0;i<MAXB;i++){uB.push(new THREE.Vector4(0,0,0,1));uG.push(0)}
+  const netMat=outer=>new THREE.ShaderMaterial({
+    uniforms:{uB:{value:uB},uG:{value:uG}},side:THREE.DoubleSide,extensions:{derivatives:true},defines:outer?{OUTER:1}:{},
+    vertexShader:`uniform vec4 uB[${MAXB}];varying vec2 vP;varying float vH;varying vec3 vW;
+float th(float x){float e=exp(-2.*x);return (1.-e)/(1.+e);}
+void main(){vec2 p=position.xy;float s=0.;
+for(int i=0;i<${MAXB};i++){vec2 d=p-uB[i].xy;s+=uB[i].z/sqrt(1.+dot(d,d)/(uB[i].w*uB[i].w));}
+float h=-${DMAX.toFixed(1)}*th(s/${DMAX.toFixed(1)});
+vP=p;vH=h;vec3 w=vec3(p.x,h,p.y);vW=w;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
+    fragmentShader:`uniform vec4 uB[${MAXB}];uniform float uG[${MAXB}];varying vec2 vP;varying float vH;varying vec3 vW;
+float grid(vec2 g){vec2 fw=fwidth(g)*1.25;vec2 a=abs(fract(g-.5)-.5)/fw;return (1.-min(min(a.x,a.y),1.))*(1.-smoothstep(.12,.55,max(fw.x,fw.y)));}
+void main(){
+#ifdef OUTER
+if(max(abs(vP.x),abs(vP.y))<18.2)discard;
+#endif
+float r=length(vP);
+vec3 n=normalize(cross(dFdx(vW),dFdy(vW)));vec3 v=normalize(cameraPosition-vW);if(dot(n,v)<0.)n=-n;
+float diff=clamp(dot(n,normalize(vec3(.35,.85,.4))),0.,1.);
+float dep=clamp(-vH/2.6,0.,1.);
+vec3 base=mix(vec3(.062,.084,.110),vec3(.030,.040,.060),dep)*(.5+.62*diff);
+float line=grid(vP),big=grid(vP/5.);
+vec2 g2=vP*4.;vec2 fw2=fwidth(g2);vec2 a2=abs(fract(g2-.5)-.5)/fw2;
+float fine=(1.-min(min(a2.x,a2.y),1.))*.17*(1.-smoothstep(.08,.5,max(fw2.x,fw2.y)));
+vec3 lc=mix(vec3(.27,.37,.48),vec3(.95,.73,.36),smoothstep(.03,.5,dep));
+vec3 col=mix(base,lc,max(max(line*.88,fine),big*.8));
+float gl=0.;for(int i=0;i<${MAXB};i++){vec2 d=vP-uB[i].xy;gl+=uG[i]*exp(-dot(d,d)/(uB[i].w*uB[i].w*5.));}
+col+=vec3(1.,.64,.26)*gl*.4;
+col=mix(col,vec3(.039,.055,.075),smoothstep(26.,230.,r));
+gl_FragColor=vec4(col,1.);}`});
+  const net=new THREE.Mesh(new THREE.PlaneGeometry(38,38,254,254),netMat(false));
+  const far=new THREE.Mesh(new THREE.PlaneGeometry(800,800,160,160),netMat(true));
+  far.frustumCulled=false;scene.add(far);
+  net.frustumCulled=false;scene.add(net);
+  /* 軌跡是一條貼在網子上的細帶子（線條在高解析螢幕上太細）。衛星和星球都用它 */
+  const ribIdx={};
+  function ribbon(n,c,pw){
+    if(!ribIdx[n]){const A=ribIdx[n]=new Uint16Array((n-1)*6);for(let i=0;i<n-1;i++){const a=i*2,o=i*6;A[o]=a;A[o+1]=a+1;A[o+2]=a+2;A[o+3]=a+1;A[o+4]=a+3;A[o+5]=a+2}}
+    const col=new THREE.Color(c),P=new Float32Array(n*6),C=new Float32Array(n*6);
+    for(let i=0;i<n;i++){const f=Math.pow(i/(n-1),pw);for(let k=0;k<2;k++){const o=(i*2+k)*3;C[o]=col.r*f;C[o+1]=col.g*f;C[o+2]=col.b*f}}
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(P,3));geo.setAttribute('color',new THREE.BufferAttribute(C,3));geo.setIndex(new THREE.BufferAttribute(ribIdx[n],1));
+    const ln=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,side:THREE.DoubleSide}));
+    ln.frustumCulled=false;scene.add(ln);return{ln,P,n};
+  }
+  function ribSet(rb,tx,tz,w0,w1){
+    const P=rb.P,n=rb.n;
+    for(let i=0;i<n;i++){
+      const x=tx[i],z=tz[i],i0=i>0?i-1:0,i1=i<n-1?i+1:i;let dx=tx[i1]-tx[i0],dz=tz[i1]-tz[i0];const l=Math.hypot(dx,dz);
+      if(l>1e-6){const w=(w0+w1*i/n)/l;dx*=w;dz*=w}else{dx=0;dz=0}
+      const o=i*6,x0=x-dz,z0=z+dx,x1=x+dz,z1=z-dx;
+      P[o]=x0;P[o+1]=satY(x0,z0);P[o+2]=z0;P[o+3]=x1;P[o+4]=satY(x1,z1);P[o+5]=z1;
+    }
+    rb.ln.geometry.attributes.position.needsUpdate=true;
+  }
+  function ribOff(rb){if(!rb)return;scene.remove(rb.ln);rb.ln.geometry.dispose();rb.ln.material.dispose()}
+  /* 星球 */
+  const sph=new THREE.SphereGeometry(1,40,28),ringG1=new THREE.RingGeometry(1.32,1.62,72),ringG2=new THREE.RingGeometry(1.68,1.95,72);
+  function addBody(b){
+    const g=new THREE.Group();let m;
+    if(b.kind==='star'){
+      m=new THREE.Mesh(sph,new THREE.MeshBasicMaterial({map:tex('star')}));
+      const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffb14a,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));sp.scale.set(5.4,5.4,1);g.add(sp);
+    }else m=new THREE.Mesh(sph,new THREE.MeshPhongMaterial({map:tex(b.kind),color:b.tint?new THREE.Color(b.tint):0xffffff,shininess:b.kind==='rock'?3:16,specular:0x30363c}));
+    const tg=new THREE.Group();tg.rotation.set(b.kind==='giant'?.3:.2,0,b.kind==='giant'?.16:.3);tg.add(m);g.add(tg);
+    if(b.ring)for(const [rg,op] of [[ringG1,.6],[ringG2,.32]]){const rr=new THREE.Mesh(rg,new THREE.MeshBasicMaterial({color:0xecd6ae,transparent:true,opacity:op,side:THREE.DoubleSide,depthWrite:false}));rr.rotation.x=-PI/2;tg.add(rr)}
+    g.scale.setScalar(b.r);b.o=g;b.m=m;scene.add(g);
+    b.rb=ribbon(TB,b.tc,1.25);
+  }
+  function removeBody(b){if(!b.o)return;scene.remove(b.o);b.o.traverse(o=>{if(o.material)o.material.dispose()});b.o=null;ribOff(b.rb);b.rb=null}
+  /* 衛星與軌跡 */
+  const satG=new THREE.SphereGeometry(.12,14,10);
+  function addSat(q){
+    const col=new THREE.Color(q.c),g=new THREE.Group();
+    g.add(new THREE.Mesh(satG,new THREE.MeshBasicMaterial({color:col.clone().lerp(new THREE.Color(0xffffff),.6)})));
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:col,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));sp.scale.set(1.15,1.15,1);g.add(sp);
+    scene.add(g);q.o=g;q.rb=ribbon(TN,q.c,1.7);
+  }
+  function headOff(q){if(q.o){scene.remove(q.o);q.o.children.forEach(o=>o.material.dispose());q.o=null}}
+  function removeSat(q){headOff(q);if(q.rb){ribOff(q.rb);q.rb=null}}
+  /* 瞄準：橡皮筋、箭頭、預測點 */
+  const bandM=new THREE.MeshBasicMaterial({color:0xe2b05a});
+  const band=new THREE.Mesh(new THREE.BoxGeometry(1,.05,.09),bandM);band.visible=false;scene.add(band);
+  const coneG=new THREE.ConeGeometry(.2,.6,14);coneG.rotateZ(-PI/2);
+  const cone=new THREE.Mesh(coneG,bandM);cone.visible=false;scene.add(cone);
+  const ghost=new THREE.Mesh(satG,new THREE.MeshBasicMaterial({color:0xffffff}));ghost.scale.setScalar(1.3);ghost.visible=false;scene.add(ghost);
+  const grip=new THREE.Mesh(new THREE.SphereGeometry(.2,14,10),bandM);grip.visible=false;scene.add(grip);
+  const pvP=new Float32Array(PN*3),pvG=new THREE.BufferGeometry();pvG.setAttribute('position',new THREE.BufferAttribute(pvP,3));
+  const pvM=new THREE.PointsMaterial({size:6,sizeAttenuation:false,map:glowTex,color:0xffe2a0,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
+  const pv=new THREE.Points(pvG,pvM);pv.frustumCulled=false;pv.visible=false;scene.add(pv);
+  const endS=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xff5a4a,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));endS.scale.set(1.3,1.3,1);endS.visible=false;scene.add(endS);
+  /* 火花 */
+  const FN=260,fP=new Float32Array(FN*3),fC=new Float32Array(FN*3),fV=new Float32Array(FN*3),fL=new Float32Array(FN),fK=new Float32Array(FN*3);let fi=0;
+  const fGeo=new THREE.BufferGeometry();fGeo.setAttribute('position',new THREE.BufferAttribute(fP,3));fGeo.setAttribute('color',new THREE.BufferAttribute(fC,3));
+  const fPts=new THREE.Points(fGeo,new THREE.PointsMaterial({size:1,map:glowTex,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));fPts.frustumCulled=false;scene.add(fPts);
+  const tc=new THREE.Color();
+  function emit(x,z,n,c,spd){
+    tc.set(c);const y=satY(x,z);
+    for(let k=0;k<n;k++){const i=fi;fi=(fi+1)%FN;const a=rnd()*TAU,u=rnd()*spd;
+      fP[i*3]=x;fP[i*3+1]=y;fP[i*3+2]=z;fV[i*3]=Math.cos(a)*u;fV[i*3+1]=rnd()*spd*.7;fV[i*3+2]=Math.sin(a)*u;fL[i]=.5+rnd()*.5;fK[i*3]=tc.r;fK[i*3+1]=tc.g;fK[i*3+2]=tc.b}
+  }
+  /* 鏡頭 */
+  /* 視角：th 繞著中心轉、ph 從正上方(0)經側面到正下方(π)再繞回來，兩個方向都能轉一整圈 */
+  /* 鏡頭看著網子上的 (tgx,tgz)：兩指拖動會平移它，鎖定後點星球會讓它跟著那顆星球走 */
+  let th=-.42,ph=.87,phT=null,zoom=1,ox=0,oy=0,vw=2,vh=2,tgx=0,tgz=0,ttx=0,ttz=0,fol=null,folE=0,dist=30;
+  const ins={t:0,r:0,b:0},insT={t:0,r:0,b:0},TILT=.87;let insOn=false;
+  const wrapA=a=>{a%=TAU;return a>PI?a-TAU:a<-PI?a+TAU:a};
+  const label=()=>{$('view').textContent=Math.abs(wrapA((phT===null?ph:phT)-TILT))<.25?'俯視':'斜看'};
+  function place(k){
+    ins.t+=(insT.t-ins.t)*k;ins.r+=(insT.r-ins.r)*k;ins.b+=(insT.b-ins.b)*k;
+    let sp=Math.sin(ph);const cp=Math.cos(ph);if(Math.abs(sp)<.02)sp=sp<0?-.02:.02;
+    const fw=Math.max(.25,(vw-ins.r)/vw),fh=Math.max(.25,(vh-ins.t-ins.b)/vh);
+    cam.setViewOffset(vw,vh,ins.r/2,(ins.b-ins.t)/2,vw,vh);
+    const t17=Math.tan(17*PI/180),d=Math.max((R+.9)/(t17*cam.aspect*fw),(R+1.4)*(1-.3*Math.abs(sp))/(t17*fh))*zoom;
+    cam.up.set(0,sp<0?-1:1,0);
+    cam.position.set(tgx+d*sp*Math.sin(th),d*cp-1,tgz+d*sp*Math.cos(th));cam.lookAt(tgx,-1,tgz);dist=d;
+  }
+  const rc=new THREE.Raycaster(),nd=new THREE.Vector2(),pl=new THREE.Plane(new THREE.Vector3(0,1,0),0),hit=new THREE.Vector3(),tv=new THREE.Vector3();
+  function ray(cx,cy){const r=cv.getBoundingClientRect();nd.set((cx-r.left)/r.width*2-1,1-(cy-r.top)/r.height*2);cam.updateMatrixWorld();rc.setFromCamera(nd,cam)}
+  return{
+    is3d:true,addBody,removeBody,addSat,headOff,removeSat,emit,
+    resize(){const w=Math.max(2,box.clientWidth),h=Math.max(2,box.clientHeight);vw=w;vh=h;Rn.setPixelRatio(Math.min(window.devicePixelRatio||1,2));Rn.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()},
+    inset(t,r,b){insT.t=t;insT.r=r;insT.b=b;if(!insOn){insOn=true;ins.t=t;ins.r=r;ins.b=b}},
+    pick(cx,cy,y0){
+      ray(cx,cy);
+      if(y0!==undefined){pl.constant=-y0;return rc.ray.intersectPlane(pl,hit)?{x:hit.x,z:hit.z,y:y0}:null}
+      let y=0,p=null;
+      for(let k=0;k<4;k++){pl.constant=-y;if(!rc.ray.intersectPlane(pl,hit))return p;p={x:hit.x,z:hit.z,y};y=hAt(hit.x,hit.z)}
+      return p;
+    },
+    pickBody(cx,cy){ray(cx,cy);let best=null,bd=1e9;for(const b of bodies){tv.set(b.x,bodyY(b),b.z);const d=rc.ray.distanceToPoint(tv);if(d<Math.max(b.r*1.25,.6)){const t=tv.distanceTo(cam.position);if(t<bd){bd=t;best=b}}}return best},
+    pickSat(cx,cy){ray(cx,cy);for(const q of sats){if(q.dead)continue;tv.set(q.x,satY(q.x,q.z),q.z);if(rc.ray.distanceToPoint(tv)<.55)return q}return null},
+    orbitStart(e){ox=e.clientX;oy=e.clientY},
+    orbitMove(e){this.orbitBy(e.clientX-ox,e.clientY-oy);ox=e.clientX;oy=e.clientY},
+    orbitBy(dx,dy){th-=dx*.008*(Math.sin(ph)<0?-1:1);ph=wrapA(ph-dy*.006);phT=null;label()},
+    get zoom(){return zoom},set zoom(v){zoom=Math.max(.4,Math.min(3,v))},
+    toggleTop(){phT=Math.abs(wrapA((phT===null?ph:phT)-TILT))<.25?.02:TILT;label()},
+    /* 平移：畫面跟著手指走，所以鏡頭看的點往反方向移 */
+    panBy(dx,dy){
+      fol=null;cam.updateMatrixWorld();const e=cam.matrixWorld.elements,k=2*dist*Math.tan(17*PI/180)/vh;
+      let rx=e[0],rz=e[2];const rl=Math.hypot(rx,rz)||1;rx/=rl;rz/=rl;
+      let ux=e[4],uz=e[6];const ul=Math.hypot(ux,uz);
+      if(ul>.02){ux/=ul;uz/=ul}else{ux=-e[8];uz=-e[10];const l=Math.hypot(ux,uz)||1;ux/=l;uz/=l}
+      const f=k/Math.max(ul,.3);
+      let x=ttx-rx*dx*k+ux*dy*f,z=ttz-rz*dx*k+uz*dy*f;const r=Math.hypot(x,z);if(r>PANMAX){x*=PANMAX/r;z*=PANMAX/r}
+      tgx=ttx=x;tgz=ttz=z;
+    },
+    center(){fol=null;ttx=ttz=0},
+    follow(o){fol=o||null;folE=0},
+    get following(){return!!fol},
+    get off(){return!!fol||Math.hypot(ttx,ttz)>.3},
+    render(dt){
+      if(fol){if(fol.dead||(fol.mu!==undefined&&bodies.indexOf(fol)<0))fol=null;else{ttx=fol.x;ttz=fol.z;folE=Math.min(1,folE+dt*2)}}
+      {const k=fol?Math.max(Math.min(1,dt*8),folE*folE):Math.min(1,dt*9);tgx+=(ttx-tgx)*k;tgz+=(ttz-tgz)*k}
+      if(phT!==null){const g=wrapA(phT-ph);if(Math.abs(g)<.003){ph=phT;phT=null}else ph=wrapA(ph+g*Math.min(1,dt*9))}
+      place(Math.min(1,dt*10));
+      for(let i=0;i<MAXB;i++){const b=bodies[i];if(b){uB[i].set(b.x,b.z,b.dep,b.a);uG[i]=b.kind==='star'?1:0}else{uB[i].set(0,0,0,1);uG[i]=0}}
+      for(const b of bodies){b.o.position.set(b.x,bodyY(b),b.z);if(!reduce&&!paused)b.m.rotation.y+=dt*.35;ribSet(b.rb,b.tx,b.tz,.02,.035)}
+      for(const q of sats){
+        if(q.o)q.o.position.set(q.x,satY(q.x,q.z),q.z);
+        ribSet(q.rb,q.tx,q.tz,.018,.03);q.rb.ln.material.opacity=q.fade;
+      }
+      const on=aim.on;band.visible=grip.visible=ghost.visible=on;
+      if(on){
+        const y=aim.y+.14,dx=aim.cx-aim.ax,dz=aim.cz-aim.az,L=Math.hypot(dx,dz);
+        ghost.position.set(aim.ax,y,aim.az);grip.position.set(aim.cx,y,aim.cz);
+        band.position.set((aim.ax+aim.cx)/2,y,(aim.az+aim.cz)/2);band.scale.x=Math.max(.01,L);band.rotation.y=-Math.atan2(dz,dx);
+        const sp=Math.hypot(aim.vx,aim.vz);cone.visible=sp>0;
+        if(sp>0){const ux=aim.vx/sp,uz=aim.vz/sp,l=.5+sp*.07;cone.position.set(aim.ax+ux*l,y,aim.az+uz*l);cone.rotation.y=-Math.atan2(uz,ux)}
+        pv.visible=showPre&&aim.pn>1;
+        if(pv.visible){for(let i=0;i<aim.pn;i++){const x=aim.pv[i*2],z=aim.pv[i*2+1];pvP[i*3]=x;pvP[i*3+1]=satY(x,z)+.03;pvP[i*3+2]=z}pvG.setDrawRange(0,aim.pn);pvG.attributes.position.needsUpdate=true;
+          pvM.color.set(aim.out==='orbit'?0x8df0b6:aim.out==='hit'?0xff8a7a:0xffe2a0)}
+        endS.visible=pv.visible&&aim.out==='hit';
+        if(endS.visible){const i=aim.pn-1;endS.position.set(pvP[i*3],pvP[i*3+1]+.1,pvP[i*3+2])}
+      }else{cone.visible=pv.visible=endS.visible=false}
+      for(let i=0;i<FN;i++){
+        if(fL[i]<=0){fC[i*3]=fC[i*3+1]=fC[i*3+2]=0;continue}
+        fL[i]-=dt*1.3;const f=Math.max(0,fL[i]);
+        fP[i*3]+=fV[i*3]*dt;fP[i*3+1]+=fV[i*3+1]*dt;fP[i*3+2]+=fV[i*3+2]*dt;fV[i*3+1]-=dt*2.2;
+        fC[i*3]=fK[i*3]*f;fC[i*3+1]=fK[i*3+1]*f;fC[i*3+2]=fK[i*3+2]*f;
+      }
+      fGeo.attributes.position.needsUpdate=true;fGeo.attributes.color.needsUpdate=true;
+      Rn.render(scene,cam);
+    }
+  };
+}
+/* ---------- 沒有 WebGL 時的平面畫面 ---------- */
+function make2D(){
+  const c=cv.getContext('2d');let w=2,h=2,s=1,dpr=1,ox=1,oy=1,it=0,ir=0,ib=0,zm=1,panx=0,pany=0;
+  const X=x=>ox+x*s,Y=z=>oy+z*s,no=()=>{};
+  $('view').hidden=true;
+  const fit=()=>{const fw=Math.max(2,w-ir*dpr),fh=Math.max(2,h-(it+ib)*dpr);ox=fw/2+panx;oy=it*dpr+fh/2+pany;s=Math.min(fw,fh)/2/(R+1)/zm};
+  const pick=(cx,cy)=>{const r=cv.getBoundingClientRect();return{x:((cx-r.left)*dpr-ox)/s,z:((cy-r.top)*dpr-oy)/s,y:0}};
+  return{
+    is3d:false,addBody:no,removeBody:no,addSat:no,headOff:no,removeSat:no,emit:no,orbitStart:no,orbitMove:no,orbitBy:no,toggleTop:no,follow:no,following:false,pick,
+    get zoom(){return zm},set zoom(v){zm=Math.max(.4,Math.min(3,v));fit()},
+    panBy(dx,dy){panx+=dx*dpr;pany+=dy*dpr;fit()},center(){panx=pany=0;fit()},get off(){return panx!==0||pany!==0},
+    inset(t,r,b){it=t;ir=r;ib=b;fit()},
+    resize(){dpr=Math.min(window.devicePixelRatio||1,2);w=cv.width=Math.max(2,box.clientWidth*dpr|0);h=cv.height=Math.max(2,box.clientHeight*dpr|0);fit()},
+    pickBody(cx,cy){const p=pick(cx,cy);return bodies.find(b=>Math.hypot(p.x-b.x,p.z-b.z)<Math.max(b.r*1.25,.6))||null},
+    pickSat(cx,cy){const p=pick(cx,cy);return sats.find(q=>!q.dead&&Math.hypot(p.x-q.x,p.z-q.z)<.55)||null},
+    render(){
+      c.fillStyle='#0a0e13';c.fillRect(0,0,w,h);
+      c.fillStyle='#10161d';c.fillRect(0,0,w,h);
+      c.strokeStyle='rgba(120,150,180,.22)';c.lineWidth=dpr;c.beginPath();
+      for(let i=Math.floor(-ox/s);i<=(w-ox)/s;i++){c.moveTo(X(i),0);c.lineTo(X(i),h)}
+      for(let i=Math.floor(-oy/s);i<=(h-oy)/s;i++){c.moveTo(0,Y(i));c.lineTo(w,Y(i))}
+      c.stroke();
+      for(const b of bodies)for(let k=1;k<=4;k++){c.strokeStyle='rgba(226,176,90,'+(.5/k)+')';c.beginPath();c.arc(X(b.x),Y(b.z),b.a*k*.9*s,0,TAU);c.stroke()}
+      c.lineWidth=1.6*dpr;
+      for(const b of bodies){c.strokeStyle=b.tc;c.globalAlpha=.55;c.beginPath();c.moveTo(X(b.tx[0]),Y(b.tz[0]));for(let i=1;i<TB;i++)c.lineTo(X(b.tx[i]),Y(b.tz[i]));c.stroke()}
+      c.globalAlpha=1;
+      for(const q of sats){
+        c.strokeStyle=q.c;
+        for(let k=0;k<6;k++){c.globalAlpha=q.fade*(k+1)/6;c.beginPath();const i0=k*50,i1=Math.min(TN-1,i0+50);c.moveTo(X(q.tx[i0]),Y(q.tz[i0]));for(let i=i0+1;i<=i1;i++)c.lineTo(X(q.tx[i]),Y(q.tz[i]));c.stroke()}
+        c.globalAlpha=1;if(!q.dead){c.fillStyle='#fff';c.beginPath();c.arc(X(q.x),Y(q.z),3*dpr,0,TAU);c.fill()}
+      }
+      for(const b of bodies){const g=c.createRadialGradient(X(b.x)-b.r*s*.3,Y(b.z)-b.r*s*.3,0,X(b.x),Y(b.z),b.r*s);g.addColorStop(0,'#fff');g.addColorStop(.35,KINDS[b.kind].c);g.addColorStop(1,'#20262e');c.fillStyle=g;c.beginPath();c.arc(X(b.x),Y(b.z),b.r*s,0,TAU);c.fill()}
+      if(aim.on){
+        c.strokeStyle='#e2b05a';c.lineWidth=2.5*dpr;c.beginPath();c.moveTo(X(aim.ax),Y(aim.az));c.lineTo(X(aim.cx),Y(aim.cz));c.stroke();
+        if(showPre){c.fillStyle=aim.out==='orbit'?'#8df0b6':aim.out==='hit'?'#ff8a7a':'#ffe2a0';for(let i=0;i<aim.pn;i++){c.beginPath();c.arc(X(aim.pv[i*2]),Y(aim.pv[i*2+1]),1.6*dpr,0,TAU);c.fill()}}
+      }
+    }
+  };
+}
+
+/* ---------- 介面 ---------- */
+let toastT=0;
+function toast(msg,ms){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},ms||1700)}
+/* 速度表的刻度 */
+{
+  const pt=(a,r)=>[36+r*Math.cos(a*PI/180),38+r*Math.sin(a*PI/180)].map(v=>v.toFixed(2)).join(' ');
+  const arc=(a0,a1)=>'M'+pt(a0,27)+' A27 27 0 0 1 '+pt(a1,27);
+  $('zA').setAttribute('d',arc(150,310));$('zB').setAttribute('d',arc(310,390));
+  const tick=(el,a,r0,r1)=>{const p=pt(a,r0).split(' '),q=pt(a,r1).split(' ');el.setAttribute('x1',p[0]);el.setAttribute('y1',p[1]);el.setAttribute('x2',q[0]);el.setAttribute('y2',q[1])};
+  tick($('tkC'),150+240*.7071/1.5,22,31);tick($('tkE'),310,18,32);
+}
+const HINT={launch:'按住往後拉，放手就把衛星彈出去。兩指拖是平移',planet:'點網子放下星球，也可以直接拖動星球',erase:'點一下星球或衛星，把它擦掉'};
+const LOCKED='已鎖定，先按 🔒 解鎖';
+function setTool(t){tool=t;for(const b of document.querySelectorAll('[data-t]'))b.setAttribute('aria-pressed',b.dataset.t===t);if(lock)return;$('drag').textContent=HINT[t];$('drag').hidden=false;cv.style.cursor=t==='erase'?'cell':'crosshair'}
+for(const b of document.querySelectorAll('[data-t]'))b.addEventListener('click',()=>{audioInit();if(lock){toast(LOCKED);return}setTool(b.dataset.t)});
+/* 🔒 鎖定：觀察用。鎖定後手指只會動鏡頭，不會放下、丟出、拖動或擦掉任何東西；點一顆星球或衛星，鏡頭就跟著它 */
+function setLock(v){
+  lock=v;$('lock').setAttribute('aria-pressed',v);$('ctl').dataset.lock=v;
+  if(v){cancelAct();cv.style.cursor='grab';$('drag').textContent='已鎖定：一指轉視角，兩指平移和縮放，點星球就跟著它看';$('drag').hidden=false}
+  else{V.follow(null);setTool(tool)}
+}
+$('lock').addEventListener('click',()=>{audioInit();setLock(!lock)});
+$('home').addEventListener('click',()=>V.center());
+for(const k in KINDS){
+  const K=KINDS[k],b=document.createElement('button');b.type='button';b.className='kind';b.dataset.k=k;b.setAttribute('aria-pressed',k===kind);
+  b.innerHTML='<i style="--c:'+K.c+';width:'+K.dot+'px;height:'+K.dot+'px"></i>'+K.name;
+  b.addEventListener('click',()=>{audioInit();if(lock){toast(LOCKED);return}kind=k;for(const o of document.querySelectorAll('.kind'))o.setAttribute('aria-pressed',o.dataset.k===k);setTool('planet')});
+  $('kinds').appendChild(b);
+}
+for(const b of document.querySelectorAll('#scenes .btn'))b.addEventListener('click',()=>{audioInit();loadScene(b.dataset.s)});
+$('pre').addEventListener('click',()=>{showPre=!showPre;$('pre').setAttribute('aria-pressed',showPre)});
+$('mov').addEventListener('click',()=>{
+  moving=!moving;$('mov').setAttribute('aria-pressed',moving);
+  if(!moving)for(const b of bodies){b.vx=0;b.vz=0}
+  toast(moving?'星球開始互相吸引':'星球停在原地');
+});
+$('pause').addEventListener('click',()=>{paused=!paused;$('pause').setAttribute('aria-pressed',paused);$('pause').textContent=paused?'繼續':'暫停'});
+$('spd').addEventListener('click',()=>{speed=speed===1?2:speed===2?4:speed===4?.5:1;$('spd').textContent='速度 ×'+speed});
+$('snd').addEventListener('click',()=>{soundOn=!soundOn;$('snd').setAttribute('aria-pressed',soundOn);audioInit();if(master)master.gain.value=soundOn?.6:0});
+$('wipe').addEventListener('click',()=>{for(const q of sats)kill(q)});
+$('reset').addEventListener('click',()=>{audioInit();loadScene(scene)});
+$('view').addEventListener('click',()=>V.toggleTop());
+/* 操作面板收合：把面板佔掉的範圍告訴鏡頭，畫面中心會自己移到空出來的地方 */
+const ctl=$('ctl'),lab=$('lab'),dockQ=window.matchMedia?matchMedia('(orientation:landscape) and (min-width:700px)'):null;
+let panelOpen=true;
+function layout(){
+  const W=box.clientWidth,H=box.clientHeight,r=ctl.getBoundingClientRect(),dock=!!(dockQ&&dockQ.matches);
+  const pr=dock?Math.max(0,W-r.left):0,ir=dock&&panelOpen?pr+4:0,ib=dock?0:Math.max(0,H-r.top),it=$('bar').getBoundingClientRect().bottom+4;
+  lab.style.setProperty('--pr',pr+'px');lab.style.setProperty('--ir',ir+'px');lab.style.setProperty('--ib',ib+'px');
+  V.inset(it,ir,ib?ib+4:0);
+}
+$('fold').addEventListener('click',()=>{
+  panelOpen=!panelOpen;ctl.dataset.open=panelOpen;$('fold').textContent=panelOpen?'收合':'展開';$('fold').setAttribute('aria-expanded',panelOpen);layout();
+});
+/* 原理說明浮層 */
+let learnFrom=null;
+function openLearn(){learnFrom=document.activeElement;$('learn').hidden=false;$('learnX').focus()}
+function closeLearn(){if($('learn').hidden)return;$('learn').hidden=true;if(learnFrom&&learnFrom.focus)learnFrom.focus()}
+$('more').addEventListener('click',openLearn);$('learnX').addEventListener('click',closeLearn);$('learnBg').addEventListener('click',closeLearn);
+window.addEventListener('keydown',e=>{
+  if($('learn').hidden)return;
+  if(e.key==='Escape'){e.preventDefault();closeLearn()}
+  else if(e.key==='Tab'){e.preventDefault();(document.activeElement===$('learnX')?$('learnBody'):$('learnX')).focus()}
+});
+
+/* ---------- 手指與滑鼠 ---------- */
+const ptrs=new Map();let mode=null,pinchD=0,pinchZ=1,pcx=0,pcy=0,tap=null;
+const pdist=()=>{const a=[...ptrs.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};
+const pmid=()=>{const a=[...ptrs.values()];return[(a[0].x+a[1].x)/2,(a[0].y+a[1].y)/2]};
+function grab(b,e){
+  held=b;b.held=true;b.vx=b.vz=b.hvx=b.hvz=0;holdY=bodyY(b);holdT=performance.now();
+  const p=V.pick(e.clientX,e.clientY,holdY);holdOff.x=p?b.x-p.x:0;holdOff.z=p?b.z-p.z:0;
+}
+function release(){
+  const b=held;if(!b)return;b.held=false;held=null;
+  if(moving&&performance.now()-holdT<120){const s=Math.hypot(b.hvx,b.hvz),k=s>12?12/s:1;b.vx=b.hvx*k;b.vz=b.hvz*k}else{b.vx=0;b.vz=0}
+  trailReset(b);
+}
+function eraseAt(e){
+  const b=V.pickBody(e.clientX,e.clientY);if(b){V.emit(b.x,b.z,14,KINDS[b.kind].c,2);rmBody(b);return}
+  const q=V.pickSat(e.clientX,e.clientY);if(q)kill(q);
+}
+function cancelAct(){if(mode==='aim')aim.on=false;if(mode==='body')release();mode=null}
+cv.addEventListener('pointerdown',e=>{
+  e.preventDefault();audioInit();try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  /* 兩根手指：一起拖是平移，開合是縮放 */
+  if(ptrs.size===2){cancelAct();tap=null;mode='pinch';pinchD=pdist()||1;pinchZ=V.zoom;[pcx,pcy]=pmid();return}
+  if(ptrs.size>2)return;
+  tap=null;
+  if(e.button===1||e.altKey){mode='pan';pcx=e.clientX;pcy=e.clientY;return}
+  if(lock){mode='orbit';V.orbitStart(e);tap={x:e.clientX,y:e.clientY,t:performance.now()};return}
+  if(e.button===2||e.shiftKey){mode='orbit';V.orbitStart(e);return}
+  const b=V.pickBody(e.clientX,e.clientY),p=V.pick(e.clientX,e.clientY);
+  if(!b&&(!p||Math.hypot(p.x,p.z)>PLAY)){mode='orbit';V.orbitStart(e);return}
+  if(tool==='erase'){mode='erase';eraseAt(e);return}
+  if(b){mode='body';grab(b,e);return}
+  if(tool==='planet'){
+    if(bodies.length>=MAXB){toast('最多放 10 顆星球，先擦掉一顆');mode=null;return}
+    const nb=mkBody(kind,p.x,p.z);tone(160,110,.18,.16,'sine');mode='body';grab(nb,e);return;
+  }
+  mode='aim';aim.on=true;aim.ax=aim.cx=p.x;aim.az=aim.cz=p.z;aim.y=p.y;setAim();preview();
+});
+cv.addEventListener('pointermove',e=>{
+  const pt=ptrs.get(e.pointerId);if(!pt)return;pt.x=e.clientX;pt.y=e.clientY;
+  if(mode==='pinch'){if(ptrs.size>=2){V.zoom=pinchZ*pinchD/(pdist()||1);const[mx,my]=pmid();V.panBy(mx-pcx,my-pcy);pcx=mx;pcy=my}return}
+  if(mode==='pan'){V.panBy(e.clientX-pcx,e.clientY-pcy);pcx=e.clientX;pcy=e.clientY}
+  else if(mode==='orbit'){
+    /* 鎖定時，手指幾乎沒動就放開算「點一下」，先不要轉 */
+    if(tap){if(Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<8)return;tap=null;V.orbitStart(e)}
+    V.orbitMove(e);
+  }
+  else if(mode==='erase')eraseAt(e);
+  else if(mode==='aim'){const p=V.pick(e.clientX,e.clientY,aim.y);if(p){aim.cx=p.x;aim.cz=p.z;setAim()}}
+  else if(mode==='body'&&held){
+    const p=V.pick(e.clientX,e.clientY,holdY);if(!p)return;
+    let x=p.x+holdOff.x,z=p.z+holdOff.z;const r=Math.hypot(x,z),m=BMAX;if(r>m){x*=m/r;z*=m/r}
+    const now=performance.now(),dt=Math.max(.008,(now-holdT)/1000);holdT=now;
+    held.hvx+=((x-held.x)/dt-held.hvx)*.5;held.hvz+=((z-held.z)/dt-held.hvz)*.5;
+    held.x=x;held.z=z;held.vx=held.hvx;held.vz=held.hvz;
+  }
+});
+function up(e,cancel){
+  if(!ptrs.delete(e.pointerId))return;
+  if(mode==='pinch'){if(ptrs.size===0)mode=null;else if(ptrs.size>=2)[pcx,pcy]=pmid();return}
+  if(mode==='aim'){
+    aim.on=false;
+    if(!cancel){const sp=Math.hypot(aim.vx,aim.vz);mkSat(aim.ax,aim.az,aim.vx,aim.vz);sndLaunch(sp);V.emit(aim.ax,aim.az,8,'#ffe2a0',1.2);$('drag').hidden=true}
+  }else if(mode==='body')release();
+  else if(mode==='orbit'&&tap&&!cancel&&performance.now()-tap.t<500){
+    /* 鎖定時點一下：點到星球或衛星就跟著它，點空白就不跟了 */
+    const o=V.pickBody(e.clientX,e.clientY)||V.pickSat(e.clientX,e.clientY);
+    if(o){V.follow(o);toast('鏡頭跟著'+(o.name||'衛星'))}else if(V.following){V.follow(null);toast('鏡頭不跟了')}
+  }
+  tap=null;mode=null;
+}
+cv.addEventListener('pointerup',e=>up(e,false));
+cv.addEventListener('pointercancel',e=>up(e,true));
+cv.addEventListener('wheel',e=>{e.preventDefault();V.zoom=V.zoom*Math.exp(e.deltaY*.0012)},{passive:false});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('keydown',e=>{
+  const K={ArrowLeft:[-24,0],ArrowRight:[24,0],ArrowUp:[0,-24],ArrowDown:[0,24]}[e.key];
+  if(K){e.preventDefault();if(e.shiftKey)V.panBy(-K[0]*2,-K[1]*2);else V.orbitBy(K[0],K[1]);return}
+  if(e.key==='+'||e.key==='='){e.preventDefault();V.zoom=V.zoom/1.12;return}
+  if(e.key==='-'||e.key==='_'){e.preventDefault();V.zoom=V.zoom*1.12;return}
+  if(e.key!==' '&&e.key!=='Enter')return;e.preventDefault();audioInit();
+  if(lock){toast(LOCKED);return}
+  const b=bodies.slice().sort((a,c)=>c.mu-a.mu)[0];if(!b){toast('先放一顆星球');return}
+  const r=b.r+1.4+Math.random()*4,a=Math.random()*TAU;const q=orbitSat(b,r,a,1);q.pre=false;q.bonus=0;sndLaunch(Math.sqrt(b.mu/r));
+});
+
+/* ---------- 讀數 ---------- */
+function readout(){
+  let ratio=NaN,txt='等你發射',st='';
+  if(aim.on){
+    ratio=aim.ratio;
+    if(!bodies.length){txt='沒有星球，會直直飛走';st='warn'}
+    else if(aim.out==='orbit'){txt='會繞著轉';st='on'}
+    else if(aim.out==='hit'){txt='會撞上';st='warn'}
+    else if(aim.out==='out'){txt='會飛出去';st='warn'}
+    else txt='還在飛';
+  }else{
+    let q=null;for(let i=sats.length-1;i>=0;i--)if(!sats[i].dead){q=sats[i];break}
+    if(q){ratio=q.ratio;if(q.laps>=1){txt='已繞 '+q.laps+' 圈';st='on'}else txt='飛行中'}
+  }
+  $('deg').textContent=isFinite(ratio)?Math.min(999,Math.round(ratio*100)):'—';
+  const p=$('pill');p.textContent=txt;p.dataset.s=st;
+  const v=isFinite(ratio)?Math.min(1.5,ratio):0;$('needle').setAttribute('transform','rotate('+(150+240*v/1.5).toFixed(1)+' 36 38)');
+  let orb=0;for(const q of sats)if(!q.dead&&q.laps>=1)orb++;
+  $('st1').textContent='在軌 '+orb+'・飛走 '+stat.out;$('st2').textContent='撞上 '+stat.hit+'・彈弓 '+stat.sling;
+}
+
+/* ---------- 開始 ---------- */
+V=make3D()||make2D();
+loadScene('solar');
+const relayout=()=>{V.resize();layout()};
+if(window.ResizeObserver){const ro=new ResizeObserver(relayout);ro.observe(box);ro.observe(ctl)}else window.addEventListener('resize',relayout);
+relayout();
+let last=0,uiT=1;
+function frame(t){
+  const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;
+  if(held&&performance.now()-holdT>90){held.hvx*=.6;held.hvz*=.6;held.vx=held.hvx;held.vz=held.hvz}
+  if(!paused)step(dt*speed);
+  trailTick();
+  for(let i=sats.length-1;i>=0;i--){const q=sats[i];if(q.dead){q.fade-=dt/1.2;if(q.fade<=0){V.removeSat(q);sats.splice(i,1)}}}
+  if(aim.on)preview();
+  V.render(dt);
+  uiT+=dt;if(uiT>.1){uiT=0;readout();const h=!V.off;if($('home').hidden!==h)$('home').hidden=h}
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
