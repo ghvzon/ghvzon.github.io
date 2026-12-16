@@ -577,6 +577,29 @@ function init3D(){
   const S=mk(new THREE.PointsMaterial({size:CELL*1.85,vertexColors:true,map:disc(false),alphaTest:.5,sizeAttenuation:true}));
   /* 濺起來的水滴還是用小點 */
   const WtM=new THREE.PointsMaterial({size:CELL*1.6,vertexColors:true,map:disc(true),transparent:true,opacity:.85,depthWrite:false,sizeAttenuation:true}),Wt=mk(WtM);
+  /* 沙子：每一格沙都畫成兩顆有稜角的小立體顆粒（一顆貼著前面的玻璃、一顆在後面），
+     形狀、大小、轉向、深淺由沙粒本身的顏色決定，所以沙粒移動時長相不變 */
+  const GN=W*H*2+MAXP;
+  const grains=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),
+    new THREE.MeshStandardMaterial({roughness:.72,metalness:0,flatShading:true,envMap:env,envMapIntensity:.45}),GN);
+  grains.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  grains.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(GN*3),3);grains.instanceColor.setUsage(THREE.DynamicDrawUsage);
+  grains.count=0;grains.frustumCulled=false;roll.add(grains);
+  const GV=256,gRot=new Float32Array(GV*9),gBr=new Float32Array(GV);
+  {const q=new THREE.Quaternion(),e=new THREE.Euler(),m=new THREE.Matrix4(),sc=new THREE.Vector3();
+   for(let v=0;v<GV;v++){e.set(R()*TAU,R()*TAU,R()*TAU);q.setFromEuler(e);const r=CELL*(.5+R()*.22);
+     sc.set(r*(.95+R()*.25),r*(.72+R()*.2),r*(.8+R()*.25));m.compose(new THREE.Vector3(),q,sc);const t=m.elements;
+     gRot.set([t[0],t[1],t[2],t[4],t[5],t[6],t[8],t[9],t[10]],v*9);
+     const u=R();gBr[v]=u<.06?.55:u>.95?1.28:.82+R()*.34}}
+  const gA=grains.instanceMatrix.array,gC=grains.instanceColor.array;
+  function grain(n,x,y,z,c,v,f){
+    const o=n*16,r=(v&(GV-1))*9;
+    gA[o]=gRot[r];gA[o+1]=gRot[r+1];gA[o+2]=gRot[r+2];gA[o+3]=0;
+    gA[o+4]=gRot[r+3];gA[o+5]=gRot[r+4];gA[o+6]=gRot[r+5];gA[o+7]=0;
+    gA[o+8]=gRot[r+6];gA[o+9]=gRot[r+7];gA[o+10]=gRot[r+8];gA[o+11]=0;
+    gA[o+12]=x;gA[o+13]=y;gA[o+14]=z;gA[o+15]=1;
+    const k=n*3,b=gBr[v&(GV-1)]*f;gC[k]=lin[c&255]*b;gC[k+1]=lin[(c>>8)&255]*b;gC[k+2]=lin[(c>>16)&255]*b;
+  }
   let waterOK=true,frames=0;
   /* 水體：水格子先在 CPU 上模糊成平滑的場（R＝水，G＝水加沙和石頭），
      著色器再用雙三次（B-spline）取樣，水面就是一條平滑曲線，不會跟著格子一階一階。
@@ -862,11 +885,11 @@ void main(){
     inset(t,r,b){inT=t;inR=r;inB=b;applyInset()},
     draw(t,dt){
       const ph=t/1000,[ux,uy]=upDir();
-      S.n=0;Wt.n=0;
+      S.n=0;Wt.n=0;let G=0;
       if(waterOK){
         for(let i=0;i<W*H;i++){const tt=type[i];pA[i]=tt===EMPTY?0:tt===WATER?65537:65536}
         blurP(pA,pO);
-        for(let i=0,k=0;i<W*H;i++,k+=4){const v=pO[i],tt=type[i];wd[k]=((v&65535)*255)>>8;wd[k+1]=((v>>>16)*255)>>8;wd[k+2]=tt===SAND?255:0;wd[k+3]=tt===STONE?255:0;
+        for(let i=0,k=0;i<W*H;i++,k+=4){const v=pO[i],tt=type[i];wd[k]=((v&65535)*255)>>8;wd[k+1]=((v>>>16)*255)>>8;wd[k+2]=0;wd[k+3]=tt===STONE?255:0;
           if(tt===SAND||tt===STONE){const c=col[i];cd[k]=c&255;cd[k+1]=(c>>8)&255;cd[k+2]=(c>>16)&255;cd[k+3]=255}else{cd[k]=cd[k+1]=cd[k+2]=cd[k+3]=0}}
         wtex.needsUpdate=true;ctex.needsUpdate=true;
       }
@@ -874,13 +897,17 @@ void main(){
         const i=y*W+x,tt=type[i];if(tt===EMPTY)continue;
         /* 太細的水（單獨的水滴、細水柱）模糊後會不見，改用水滴點畫 */
         if(tt===WATER){if(!waterOK||(pO[i]&65535)<108)push(Wt,LX[x],ly,shadeCell(x,y,ux,uy,ph),waterOK?30:0);continue}
+        if(tt===SAND){const c=col[i],h=Math.imul(c^(c>>>15),2654435761)>>>0,w=waterOK?(pO[i]&65535)/65536:0,wf=w>.12?1-Math.min(.42,(w-.12)*1.1):1;
+          const jx=((h&255)/255-.5)*CELL*.5,jy=(((h>>>8)&255)/255-.5)*CELL*.5;
+          grain(G++,LX[x]+jx,ly+jy,ZS-CELL*(.15+((h>>>16)&15)/40),c,h>>>3,wf);
+          grain(G++,LX[x]-jy,ly+jx,-ZS*.25+(((h>>>20)&255)/255-.5)*ZS*1.3,c,(h>>>11)+77,wf*.72);continue}
         if(!solidOK)push(S,LX[x],ly,shadeCell(x,y,ux,uy,ph),0);
-        else if(tt===SAND){const l=x>0?type[i-1]:0,r=x<W-1?type[i+1]:0,a=y>0?type[i-W]:0,b=y<H-1?type[i+W]:0;
-          if(l!==SAND&&l!==STONE&&r!==SAND&&r!==STONE&&a!==SAND&&a!==STONE&&b!==SAND&&b!==STONE)push(S,LX[x],ly,shadeCell(x,y,ux,uy,ph),0)}
       }}
       WU.time.value=ph;
       {const mg=Math.hypot(g.x,g.y)||1;WU.up.value.set(-g.x/mg,-g.y/mg)}
-      for(const p of parts)push(p.t===WATER?Wt:S,p.x*CELL-FW/2,FH/2-p.y*CELL,p.c,p.t===WATER?50:20);
+      for(const p of parts){if(p.t===SAND){const c=p.c,h=Math.imul(c^(c>>>15),2654435761)>>>0;grain(G++,p.x*CELL-FW/2,FH/2-p.y*CELL,zOf(c),c,h>>>3,1.1);continue}
+        push(p.t===WATER?Wt:S,p.x*CELL-FW/2,FH/2-p.y*CELL,p.c,p.t===WATER?50:20)}
+      grains.count=G;grains.instanceMatrix.updateRange.count=G*16;grains.instanceColor.updateRange.count=G*3;grains.instanceMatrix.needsUpdate=true;grains.instanceColor.needsUpdate=true;
       for(const B of[S,Wt]){B.geo.setDrawRange(0,B.n);B.pa.updateRange.count=B.n*3;B.ca.updateRange.count=B.n*3;B.pa.needsUpdate=true;B.ca.needsUpdate=true}
       /* 彈珠 */
       const live=new Set();
