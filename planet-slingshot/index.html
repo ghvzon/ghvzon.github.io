@@ -98,6 +98,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .btn{min-height:40px;padding:4px 2px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);font-weight:500;font-size:13px;cursor:pointer;line-height:1.2;white-space:nowrap}
 .btn:hover{border-color:var(--accent)}
 .btn[aria-pressed="true"],.btn.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+.btn.multi{font-size:12px;letter-spacing:-.02em}
 .btn.tg[aria-pressed="true"]{background:var(--surface);color:var(--accent);box-shadow:inset 0 0 0 1.5px var(--accent)}
 @media (max-width:345px){.btn{font-size:11.5px}}
 .kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
@@ -158,7 +159,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
         <button class="sg" id="lock" type="button" aria-pressed="false" aria-label="鎖定畫面，只觀察">🔒 鎖定</button>
         <button class="sg" id="grid" type="button" aria-pressed="true" aria-label="顯示網格">網格</button>
         <button class="sg" id="view" type="button">俯視</button>
-        <button class="sg" id="home" type="button" aria-label="縮放到全部都看得到">全部</button>
+        <button class="sg" id="home" type="button" aria-pressed="false" aria-label="縮放到全部都看得到，長按持續追蹤">全部</button>
       </div>
     </div>
     <div class="plist" id="plist" role="list" aria-label="目前的星球"></div>
@@ -191,7 +192,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
         <p class="cap" id="capO">操作</p>
         <div class="btns four" role="group" aria-labelledby="capO">
           <button class="btn" type="button" id="oWatch" aria-pressed="false">觀察</button>
-          <button class="btn" type="button" id="oAdd" aria-pressed="true">新增</button>
+          <button class="btn" type="button" id="oAdd" aria-pressed="true" aria-label="新增，長按切換成連續新增">新增</button>
           <button class="btn" type="button" id="oMove" aria-pressed="false">移動</button>
           <button class="btn" type="button" id="oDel" aria-pressed="false">刪除</button>
         </div>
@@ -273,7 +274,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
           <ul>
             <li>面板分四組。「生成」選怎麼放：「拋出」是按住、往後拉、放手，照預測線飛出去；「定點」是點哪裡就放哪裡。「星球」選放什麼：衛星、隕石、小行星、行星、巨行星、恆星、黑洞，或一整個星系。</li>
             <li>「黑洞」是最重的一種：把網子壓出又深又大的洞，靠太近的衛星和星球都會被吞掉，吞得越多越重。恆星合併到夠重，也會塌成黑洞。「隕石」是最輕的一種，幾乎壓不出洞，很適合拿來拋。</li>
-            <li>「操作」選手指現在做什麼。「觀察」：只看不動手，拖是轉視角，點一顆星球或衛星，鏡頭焦點就鎖定在它身上、跟著它走，點空白處就放開。「新增」：在網子上建立一顆。建立之後會自動切到「移動」，不會連續新增；想再放一顆，再按一次「新增」。「移動」：拖星球搬位置，拖空白處轉視角。「刪除」：點到哪顆就刪哪顆，可以連續刪。</li>
+            <li>「操作」選手指現在做什麼。「觀察」：只看不動手，拖是轉視角，點一顆星球或衛星，鏡頭焦點就鎖定在它身上、跟著它走，點空白處就放開。「新增」：在網子上建立一顆。建立之後會自動切到「移動」，不會連續新增；想再放一顆，再按一次「新增」。想一顆接一顆放，就長按「新增」，按鈕會變成「連續新增」，建立之後留在新增；再長按一次改回來。「移動」：拖星球搬位置，拖空白處轉視角。「刪除」：點到哪顆就刪哪顆，可以連續刪。</li>
             <li>拋出時拉得越長，速度越快，星球會往拉的反方向飛。只點一下不拉，就沒有速度。把行星或星系拋出去時，「星球會動」會自動打開。</li>
             <li>「星系」是一顆太陽加水星、金星、地球和月球、火星、木星、土星，算 8 顆。最多放 30 顆星球、40 顆衛星。</li>
             <li>「控制」裡的「預測線」是拋出前先畫出會怎麼飛；「星球會動」打開後星球會互相吸引，拖著星球放手時它會帶著你手的速度飛出去。</li>
@@ -286,7 +287,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
             <li>這裡沒有邊界：網子往四面八方一直鋪出去，衛星和星球飛得再遠也不會消失。想追過去看，用兩指平移，或選「觀察」後點它讓鏡頭跟著走；按「全部」，就把所有星球和衛星收進同一個畫面。</li>
             <li>左下角第二排是鎖定、網格、俯視、全部。「🔒 鎖定」是觀察用的：鎖定後不會新增、拖動或刪除任何東西，手指只會動鏡頭。點一顆星球或衛星，鏡頭就跟著它；點空白處就不跟了。再按一次解鎖。它和操作裡的「觀察」一樣只動鏡頭，差別是鎖定時面板上動手的按鈕也一起鎖住。</li>
             <li>轉視角：操作選「觀察」或「移動」，或按了鎖定，用一根手指在空白處拖，上下左右都能轉一整圈，連網子底下也看得到。</li>
-            <li>平移和縮放：兩根手指一起拖是平移，兩指開合是縮放，範圍很大：可以貼到一顆星球旁邊，也可以退到很遠看一大片。退得很遠時，星球和軌跡會畫得比實際大一些，才看得見。按「全部」，鏡頭會移到正中間，縮放到剛好把所有星球和衛星都包進來；飛得太遠、放不進來的會先不算。</li>
+            <li>平移和縮放：兩根手指一起拖是平移，兩指開合是縮放，範圍很大：可以貼到一顆星球旁邊，也可以退到很遠看一大片。退得很遠時，星球和軌跡會畫得比實際大一些，才看得見。按「全部」，鏡頭會移到正中間，縮放到剛好把所有星球和衛星都包進來；飛得太遠、放不進來的會先不算。長按「全部」，按鈕會亮起來，鏡頭就持續追蹤全部：星球怎麼跑，鏡頭就跟著移動、跟著縮放；再長按一次，或自己平移、縮放、改跟某一顆，就停止追蹤。</li>
             <li>用滑鼠：按住右鍵拖是轉視角，按住 Alt 拖是平移，滾輪是縮放。</li>
             <li>「網格」亮著時看得到網子；按一下把整張網子收起來，只留星球、衛星和軌跡浮在星空裡。網子收起來時引力還在。</li>
             <li>按「俯視」從正上方看；視角轉亂了，按「斜看」就回到原本的角度。</li>
@@ -462,7 +463,7 @@ function loadScene(n){
   for(const q of sats)V.removeSat(q);sats=[];
   stat={out:0,hit:0,sling:0};aim.on=false;held=null;scene=n;
   SCENES[n]();
-  V.zoom=n==='solar'?1.3:n==='three'?1.65:1;V.center();
+  V.zoom=n==='solar'?1.3:n==='three'?1.65:1;V.center();if(trackOn)setTrack(false,true);
   for(const b of document.querySelectorAll('#scenes .btn'))b.setAttribute('aria-pressed',b.dataset.s===n);
   $('mov').setAttribute('aria-pressed',moving);
   if(n==='solar')toast('行星繞著太陽轉：越靠近太陽，轉得越快',3000);
@@ -848,6 +849,19 @@ gl_FragColor=vec4(col,1.);}`});
   /* 視角：th 繞著中心轉、ph 從正上方(0)經側面到正下方(π)再繞回來，兩個方向都能轉一整圈 */
   /* 鏡頭看著網子上的 (tgx,tgz)：兩指拖動會平移它，鎖定後點星球會讓它跟著那顆星球走 */
   const ZMIN=.1,ZMAX=20;
+  let trk=false;
+  function fitCalc(){
+    const P=[];for(const b of bodies)P.push([b.x,b.z,b.r+.7,b.mu]);for(const q of sats)if(!q.dead)P.push([q.x,q.z,.5,0]);
+    const all=P.length;if(!all)return null;
+    for(;;){
+      let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of P){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}
+      const cx=(x0+x1)/2,cz=(z0+z1)/2;let r=0;for(const q of P)r=Math.max(r,Math.hypot(q[0]-cx,q[1]-cz)+q[2]);
+      const z=(r+.9)/(R+.9);
+      if(z<=ZMAX||P.length<2)return{cx,cz,z:Math.max(ZMIN,Math.min(ZMAX,z)),n:P.length,out:all-P.length};
+      let mx=0,mz=0,mm=0;for(const q of P){const w=q[3]+.01;mx+=q[0]*w;mz+=q[1]*w;mm+=w}mx/=mm;mz/=mm;
+      let k=0,kd=-1;P.forEach((q,i)=>{const d=Math.hypot(q[0]-mx,q[1]-mz);if(d>kd){kd=d;k=i}});P.splice(k,1);
+    }
+  }
   let visS=1;
   let th=-.42,ph=.87,phT=null,zoom=1,ox=0,oy=0,vw=2,vh=2,tgx=0,tgz=0,ttx=0,ttz=0,fol=null,folE=0,dist=30;
   const ins={t:0,r:0,b:0},insT={t:0,r:0,b:0},TILT=.87;let insOn=false;
@@ -938,7 +952,7 @@ gl_FragColor=vec4(col,1.);}`});
     },
     get zoom(){return vm==='planet'?pz:vm==='surface'?sz:zoom},
     /* 縮放的範圍：上帝視角可以貼到一顆星球旁邊，也可以退到看得見兩百多格外；行星視角從貼著表面到退開很遠；地表視角是望遠鏡到廣角 */
-    set zoom(v){if(vm==='planet')pz=Math.max(.2,Math.min(14,v));else if(vm==='surface')sz=Math.max(.12,Math.min(1.5,v));else zoom=Math.max(ZMIN,Math.min(ZMAX,v))},
+    set zoom(v){if(vm==='planet')pz=Math.max(.2,Math.min(14,v));else if(vm==='surface')sz=Math.max(.12,Math.min(1.5,v));else{zoom=Math.max(ZMIN,Math.min(ZMAX,v));trk=false}},
     /* 換視角：m 是 god、planet 或 surface；o 是要跟的星球或衛星（不給就沿用上一顆，給 null 就清掉） */
     view(m,o){
       const was=vm,ws=sub;if(o!==undefined)sub=o;
@@ -982,31 +996,25 @@ gl_FragColor=vec4(col,1.);}`});
     get geo(){return vm==='surface'&&isEarth(sub)?{lat:slat*180/PI,lon:wrapA(sphi+slon)*180/PI}:null},
     panBy(dx,dy){
       if(vm==='surface'){this.walkBy(dx,dy);return}
-      if(vm!=='god')return;fol=null;cam.updateMatrixWorld();const e=cam.matrixWorld.elements,k=2*dist*Math.tan(17*PI/180)/vh;
+      if(vm!=='god')return;fol=null;trk=false;cam.updateMatrixWorld();const e=cam.matrixWorld.elements,k=2*dist*Math.tan(17*PI/180)/vh;
       let rx=e[0],rz=e[2];const rl=Math.hypot(rx,rz)||1;rx/=rl;rz/=rl;
       let ux=e[4],uz=e[6];const ul=Math.hypot(ux,uz);
       if(ul>.02){ux/=ul;uz/=ul}else{ux=-e[8];uz=-e[10];const l=Math.hypot(ux,uz)||1;ux/=l;uz/=l}
       const f=k/Math.max(ul,.3);
       tgx=ttx=ttx-rx*dx*k+ux*dy*f;tgz=ttz=ttz-rz*dx*k+uz*dy*f;
     },
-    center(){fol=null;ttx=ttz=0},
+    center(){fol=null;trk=false;ttx=ttz=0},
     /* 把全部星球和衛星收進畫面：找出包住它們的圓，鏡頭看圓心，縮放到剛好裝得下。
        有東西飛得太遠、退到最遠也裝不下時，從離大家最遠的那一個開始丟掉，直到裝得下為止 */
     fitAll(){
       if(vm!=='god')return null;
-      fol=null;
-      const P=[];for(const b of bodies)P.push([b.x,b.z,b.r+.7,b.mu]);for(const q of sats)if(!q.dead)P.push([q.x,q.z,.5,0]);
-      const all=P.length;if(!all){ttx=ttz=0;zoom=1;return{n:0,out:0}}
-      for(;;){
-        let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of P){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}
-        const cx=(x0+x1)/2,cz=(z0+z1)/2;let r=0;for(const q of P)r=Math.max(r,Math.hypot(q[0]-cx,q[1]-cz)+q[2]);
-        const z=(r+.9)/(R+.9);
-        if(z<=ZMAX||P.length<2){ttx=cx;ttz=cz;zoom=Math.max(ZMIN,Math.min(ZMAX,z));return{n:P.length,out:all-P.length}}
-        let mx=0,mz=0,mm=0;for(const q of P){const w=q[3]+.01;mx+=q[0]*w;mz+=q[1]*w;mm+=w}mx/=mm;mz/=mm;
-        let k=0,kd=-1;P.forEach((q,i)=>{const d=Math.hypot(q[0]-mx,q[1]-mz);if(d>kd){kd=d;k=i}});P.splice(k,1);
-      }
+      fol=null;const f=fitCalc();
+      if(!f){ttx=ttz=0;zoom=1;return{n:0,out:0}}
+      ttx=f.cx;ttz=f.cz;zoom=f.z;return{n:f.n,out:f.out};
     },
-    follow(o){fol=o||null;folE=0},
+    /* 持續追蹤全部：每一格都重新算一次包住全部的圓，鏡頭慢慢跟過去。手動平移、縮放，或改跟某一顆，就停止追蹤 */
+    track(v){trk=!!v;if(trk)fol=null},get tracking(){return trk},
+    follow(o){fol=o||null;folE=0;if(fol)trk=false},
     grid(v){gridOn=v},
     far(p){return vm!=='god'&&sub?Math.hypot(p.x-sub.x,p.z-sub.z)>70:Math.hypot(p.x-tgx,p.z-tgz)>PLAY*Math.max(1,zoom)},
     /* 還原、重做之後星球都換成新的：把鏡頭跟著的那一顆換成對應的新的那一顆 */
@@ -1015,6 +1023,7 @@ gl_FragColor=vec4(col,1.);}`});
     get off(){return vm==='god'&&(!!fol||Math.hypot(ttx,ttz)>.3)},
     render(dt){
       if(fol){if(fol.dead||(fol.mu!==undefined&&bodies.indexOf(fol)<0))fol=null;else{ttx=fol.x;ttz=fol.z;folE=Math.min(1,folE+dt*2)}}
+      if(trk&&vm==='god'){const f=fitCalc();if(f){ttx=f.cx;ttz=f.cz;zoom+=(Math.min(ZMAX,f.z*1.06)-zoom)*Math.min(1,dt*2.5)}}
       {const k=fol?Math.max(Math.min(1,dt*8),folE*folE):Math.min(1,dt*9);tgx+=(ttx-tgx)*k;tgz+=(ttz-tgz)*k}
       if(phT!==null){const g=wrapA(phT-ph);if(Math.abs(g)<.003){ph=phT;phT=null}else ph=wrapA(ph+g*Math.min(1,dt*9))}
       place(Math.min(1,dt*10),dt);netAt(PC.l.x,PC.l.z);
@@ -1079,7 +1088,7 @@ function make2D(){
   const pick=(cx,cy)=>{const r=cv.getBoundingClientRect();return{x:((cx-r.left)*dpr-ox)/s,z:((cy-r.top)*dpr-oy)/s,y:0}};
   return{
     is3d:false,addBody:no,removeBody:no,addSat:no,headOff:no,removeSat:no,emit:no,orbitStart:no,orbitMove:no,orbitBy:no,toggleTop:no,follow:no,following:false,view:no,rebind:no,mode:'god',subject:null,fol:null,pick,grid(v){gridOn=v},far:()=>false,
-    get zoom(){return zm},set zoom(v){zm=Math.max(.15,Math.min(8,v));fit()},fitAll(){panx=pany=0;fit();return{n:bodies.length,out:0}},
+    get zoom(){return zm},set zoom(v){zm=Math.max(.15,Math.min(8,v));fit()},fitAll(){panx=pany=0;fit();return{n:bodies.length,out:0}},track(){},tracking:false,
     panBy(dx,dy){panx+=dx*dpr;pany+=dy*dpr;fit()},center(){panx=pany=0;fit()},get off(){return panx!==0||pany!==0},
     inset(t,r,b){it=t;ir=r;ib=b;fit()},
     resize(){dpr=Math.min(window.devicePixelRatio||1,2);w=cv.width=Math.max(2,box.clientWidth*dpr|0);h=cv.height=Math.max(2,box.clientHeight*dpr|0);fit()},
@@ -1132,9 +1141,15 @@ function hint(keep){
   const look=lock,v=vmode!=='god',d=$('drag');
   d.textContent=lock?(v?'已鎖定：一指轉方向，兩指縮放'+(vmode==='surface'?'和走動':'')+'，點別顆星球就換過去':'已鎖定：一指轉視角，兩指平移和縮放，點星球就跟著它看')
     :(vmode==='planet'?'行星視角・':vmode==='surface'?'地表視角・':'')+(op==='watch'?(v?'觀察：拖是轉方向，點別顆星球就換過去'+(vmode==='surface'?'，兩指一起拖在地表走動':''):'觀察：點一下星球，鏡頭焦點就鎖定在它身上；拖是轉視角'):op==='move'?'移動：拖星球搬動它，拖空白處轉'+(v?'方向，點別顆星球就換過去':'視角。要再建立先按「新增」'):op==='del'?'刪除：點一下星球或衛星，把它刪掉'+(v?'，拖空白處轉方向':'')
-    :gen==='throw'?'新增：按住往後拉，放手就把'+kname(kind)+'拋出去':'新增：點一下，把'+kname(kind)+'放在那裡');
+    :(multi?'連續新增：':'新增：')+(gen==='throw'?'按住往後拉，放手就把'+kname(kind)+'拋出去':'點一下，把'+kname(kind)+'放在那裡'));
   if(!keep){d.hidden=false;clearTimeout(hintT);hintT=setTimeout(()=>{d.hidden=true},9000)}
   cv.style.cursor=look||op==='move'||op==='watch'?'grab':op==='del'?'cell':'crosshair';$('ctl').dataset.lock=look;
+}
+/* 長按「新增」：切換成連續新增，建立之後留在「新增」，可以一顆接一顆放；再長按一次改回來 */
+let multi=false;
+function setMulti(v){
+  multi=!!v;const b=$('oAdd');b.textContent=multi?'連續新增':'新增';b.classList.toggle('multi',multi);b.setAttribute('aria-label',multi?'連續新增，長按改回一次新增一顆':'新增，長按切換成連續新增');
+  setOp('add');toast(multi?'連續新增：建立之後不會切到「移動」，可以一顆接一顆放。再長按一次改回來':'改回一次新增一顆，建立之後會切到「移動」',3200);
 }
 function setOp(o){op=o;$('oWatch').setAttribute('aria-pressed',o==='watch');$('oAdd').setAttribute('aria-pressed',o==='add');$('oMove').setAttribute('aria-pressed',o==='move');$('oDel').setAttribute('aria-pressed',o==='del');hint()}
 function setGen(g){gen=g;$('gThrow').setAttribute('aria-pressed',g==='throw');$('gFixed').setAttribute('aria-pressed',g==='fixed');hint()}
@@ -1142,7 +1157,7 @@ function setKind(k){kind=k;for(const o of $('kinds').children)o.setAttribute('ar
 /* 面板上「生成」「星球」「操作」三組都是為了動手；鎖定中按了只會提醒 */
 const guard=f=>()=>{audioInit();const m=stop();if(m){toast(m);return}f()};
 $('gThrow').addEventListener('click',guard(()=>setGen('throw')));$('gFixed').addEventListener('click',guard(()=>setGen('fixed')));
-$('oWatch').addEventListener('click',guard(()=>setOp('watch')));$('oAdd').addEventListener('click',guard(()=>setOp('add')));$('oMove').addEventListener('click',guard(()=>setOp('move')));$('oDel').addEventListener('click',guard(()=>setOp('del')));
+$('oWatch').addEventListener('click',guard(()=>setOp('watch')));const lpAdd=longPress($('oAdd'),guard(()=>setMulti(!multi)));$('oAdd').addEventListener('click',e=>{if(lpAdd())return;guard(()=>setOp('add'))()});$('oMove').addEventListener('click',guard(()=>setOp('move')));$('oDel').addEventListener('click',guard(()=>setOp('del')));
 /* 「星球會動」：開了星球才會互相吸引、帶著速度飛 */
 function setMoving(v,quiet){
   if(moving===v)return;moving=v;$('mov').setAttribute('aria-pressed',v);
@@ -1154,7 +1169,7 @@ function room(k){
   const need=k==='sat'?0:k==='system'?SYSN:1;if(bodies.length+need<=MAXB)return true;
   toast(k==='system'?'放不下一整個星系：要 '+SYSN+' 顆的空位，現在 '+bodies.length+'/'+MAXB:'最多放 '+MAXB+' 顆星球，先刪掉一顆',2400);return false;
 }
-/* 建立成功就把「操作」切到「移動」，免得不小心連續新增。拋出去的星球要「星球會動」才飛得起來，所以順手打開；星系裡的行星要繞太陽轉，也一樣 */
+/* 建立成功就把「操作」切到「移動」，免得不小心連續新增；長按「新增」切成連續新增時就留在「新增」。拋出去的星球要「星球會動」才飛得起來，所以順手打開；星系裡的行星要繞太陽轉，也一樣 */
 function create(k,x,z,vx,vz){
   if(k!=='sat'&&!room(k))return null;
   mark();
@@ -1167,7 +1182,7 @@ function create(k,x,z,vx,vz){
     if(sp>0)sndLaunch(sp);else tone(160,110,.18,.16,'sine');
     V.emit(x,z,k==='system'?20:10,'#ffe2a0',1.6);
   }
-  setOp('move');listSync();return o;
+  if(!multi)setOp('move');listSync();return o;
 }
 /* ---------- 還原與重做 ----------
    每次動手（新增、拋出、拖動、刪除、清衛星、換場景、開關「星球會動」）之前，先把整個畫面記下來：每顆星球和衛星的位置、速度和走過的軌跡。
@@ -1227,7 +1242,7 @@ function setView(m,o,quiet){
   vmode=m;V.view(m,o);
   $('vGod').setAttribute('aria-pressed',m==='god');$('vPlanet').setAttribute('aria-pressed',m==='planet');$('vSurface').setAttribute('aria-pressed',m==='surface');
   /* 俯視和全部只在上帝視角有用；地表視角看的是外太空，網子會先收起來 */
-  $('view').disabled=m!=='god';$('home').disabled=m!=='god';$('grid').disabled=m==='surface';
+  $('view').disabled=m!=='god';$('home').disabled=m!=='god';if(m!=='god'&&trackOn)setTrack(false,true);$('grid').disabled=m==='surface';
   hint(quiet);listSync();
   if(!quiet)toast(m==='god'?'上帝視角':m==='planet'?'行星視角：跟著'+nameOf(o):'站在'+nameOf(o)+'上看外太空'+(slow?'，速度先放慢':'')+'。兩指一起拖可以在地表走動',2600);
 }
@@ -1265,7 +1280,25 @@ function listSync(){
 }
 $('lock').addEventListener('click',()=>{audioInit();setLock(!lock)});
 /* 「全部」：鏡頭移到正中間，縮放到剛好把所有星球和衛星都包進畫面。飛得太遠、怎麼縮都放不進來的，先不算 */
+/* 長按：按住半秒多就算。放開時瀏覽器還會送一次 click，所以回傳一個「剛剛是不是長按」的檢查，給 click 用來略過 */
+function longPress(el,fn){
+  let t=0,fired=false;const clr=()=>{if(t){clearTimeout(t);t=0}};
+  el.addEventListener('pointerdown',e=>{if(e.button)return;fired=false;clr();t=setTimeout(()=>{t=0;fired=true;if(typeof navigator!=='undefined'&&navigator.vibrate)navigator.vibrate(12);fn()},550)});
+  for(const n of['pointerup','pointercancel','pointerleave'])el.addEventListener(n,()=>{clr();if(fired)setTimeout(()=>{fired=false},400)});
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+  /* 鍵盤：Shift 加 Enter 或空白鍵，等於長按 */
+  el.addEventListener('keydown',e=>{if(e.shiftKey&&(e.key==='Enter'||e.key===' ')){e.preventDefault();fn()}});
+  return()=>{const f=fired;fired=false;return f};
+}
+/* 長按「全部」：鏡頭持續追蹤全部星球，它們怎麼跑，鏡頭就跟著移、跟著縮放。再長按一次，或自己平移、縮放、改跟某一顆，就停 */
+let trackOn=false;
+function setTrack(v,quiet){
+  V.track(v&&vmode==='god');trackOn=V.tracking;const b=$('home');b.setAttribute('aria-pressed',trackOn);b.setAttribute('aria-label',trackOn?'正在持續追蹤全部，長按停止':'縮放到全部都看得到，長按持續追蹤');
+  if(!quiet)toast(trackOn?'持續追蹤全部：鏡頭會一直跟著所有星球。再長按一次就停':'不再追蹤全部了',2800);listSync();
+}
+const lpHome=longPress($('home'),()=>{audioInit();if($('home').disabled)return;setTrack(!trackOn)});
 $('home').addEventListener('click',()=>{
+  if(lpHome())return;
   const r=V.fitAll();if(!r)return;
   toast(!r.n?'現在沒有星球，鏡頭回到中央':r.out?'有 '+r.out+' 個飛得太遠放不進來，其他的都在畫面裡了':'全部都在畫面裡了',r.out?2800:undefined);listSync();
 });
@@ -1485,7 +1518,7 @@ function frame(t){
   /* 跟著的那顆被撞掉或刪掉了，就回到上帝視角 */
   if(vmode!=='god'&&!alive(V.subject)){const n=V.subject?nameOf(V.subject):'它';setView('god',null,true);toast(n+'不在了，回到上帝視角',2400)}
   V.render(dt);
-  uiT+=dt;if(uiT>.1){uiT=0;readout();listSync()}
+  uiT+=dt;if(uiT>.1){uiT=0;readout();listSync();if(trackOn&&!V.tracking){trackOn=false;$('home').setAttribute('aria-pressed',false);if(vmode==='god')toast('不再追蹤全部了')}}
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
