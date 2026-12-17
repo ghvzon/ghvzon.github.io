@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>行星彈弓實驗室</title>
-<meta name="claude:search" content="行星彈弓實驗室：一整片往四面八方鋪開的 3D 引力網，星球把格線網子壓出凹洞。「太陽系」場景裡水星、金星、地球和月球、火星、木星、土星各自繞著太陽運行，並在網子上留下自己的軌跡。操作面板分四組：生成（拋出、定點）、星球（衛星、隕石、小行星、行星、巨行星、恆星、黑洞、一整個星系）、操作（觀察、新增、移動、刪除）、控制（預測線、星球會動）。選「拋出」再按「新增」，在網子上按住往後拉再放手，就把選的那種星球照預測線拋出去；選「定點」就直接放在點的地方；建立一顆之後自動切到「移動」，不會連續新增。看衛星繞著星球轉、撞上去，還是被甩得一去不回，練習重力彈弓加速；沒有邊界，最多 30 顆星球。左下角第一排切換上帝視角、行星視角、地表視角，第二排是鎖定、網格、俯視、中央；地表視角是站在星球表面一個定點看外太空，腳下有地平線，太陽、月球和行星會升起落下。旁邊是星球列表，點名字跟著它看，點 × 刪掉。有脫離速度表、七個場景（太陽系、三體星系、一顆太陽、彈弓練習、兩顆行星、雙星、空白），三體星系是三顆恆星走成 8 字形；黑洞會吞掉靠太近的東西；三種視角都能新增、移動、刪除；右上角有還原和重做，拋錯了可以讓星球回到原本的軌道，滿版畫面，一指轉視角、兩指平移和縮放，操作面板可以收合，直拿時拖動面板上方的橫槓調高度，按「說明」打開用頁籤分主題的原理浮層（軌道、重力彈弓、動手試試看、操作小提醒）。配色和聲波沙畫實驗室、傾斜沙盒同一套：冷灰實驗桌、黃銅強調色。">
+<meta name="claude:search" content="行星彈弓實驗室：一整片往四面八方鋪開的 3D 引力網，星球把格線網子壓出凹洞。「太陽系」場景裡水星、金星、地球和月球、火星、木星、土星各自繞著太陽運行，並在網子上留下自己的軌跡。操作面板分四組：生成（拋出、定點）、星球（衛星、隕石、小行星、行星、巨行星、恆星、黑洞、一整個星系）、操作（觀察、新增、移動、刪除）、控制（預測線、星球會動）。選「拋出」再按「新增」，在網子上按住往後拉再放手，就把選的那種星球照預測線拋出去；選「定點」就直接放在點的地方；建立一顆之後自動切到「移動」，不會連續新增。看衛星繞著星球轉、撞上去，還是被甩得一去不回，練習重力彈弓加速；沒有邊界，最多 30 顆星球。左下角第一排切換上帝視角、行星視角、地表視角，第二排是鎖定、網格、俯視、中央；地表視角是站在星球表面一個定點看外太空，腳下有地平線，太陽、月球和行星會升起落下。旁邊是星球列表，點名字跟著它看，點 × 刪掉。有脫離速度表、七個場景（太陽系、三體星系、一顆太陽、彈弓練習、兩顆行星、雙星、空白），三體星系是三顆恆星走成 8 字形；黑洞會吞掉靠太近的東西；三種視角都能新增、移動、刪除；右上角有還原和重做，拋錯了可以讓星球回到原本的軌道，滿版畫面，一指轉視角、兩指平移和縮放，操作面板可以收合，直拿時拖動面板上方的橫槓調高度，「星系相撞」場景照 NASA 一張兩個旋渦星系相遇的照片做成：兩盤藍白色的光點各自繞著核心轉，互相靠近、擦身而過、拉出長長的尾巴，來回幾趟後合成一個星系。按「說明」打開用頁籤分主題的原理浮層（軌道、重力彈弓、星系相撞、動手試試看、操作小提醒）。配色和聲波沙畫實驗室、傾斜沙盒同一套：冷灰實驗桌、黃銅強調色。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
@@ -231,6 +231,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
         <button class="btn" type="button" data-s="sling" aria-pressed="false">彈弓練習</button>
         <button class="btn" type="button" data-s="mini" aria-pressed="false">兩顆行星</button>
         <button class="btn" type="button" data-s="binary" aria-pressed="false">雙星</button>
+        <button class="btn" type="button" data-s="galaxy" aria-pressed="false">星系相撞</button>
         <button class="btn" type="button" data-s="empty" aria-pressed="false">空白</button>
       </div>
       </div>
@@ -270,6 +271,17 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
             <li>真的太空船也這樣省燃料。航海家號就是靠木星和土星一路甩，才飛出太陽系。</li>
           </ol>
         </section>
+        <section class="panel" data-tab="星系相撞">
+          <h3>兩個星系撞在一起會怎樣？</h3>
+          <ol>
+            <li><b>星系是一大盤繞著核心轉的恆星。</b>「星系相撞」場景裡每個光點代表一大群恆星，兩盤光點各自繞著自己的核心轉，排成兩條旋臂。</li>
+            <li><b>靠近時先擦身而過。</b>對方的引力把靠近的那一側拉過去、遠的那一側甩出去，旋臂就被拉成兩個星系之間的一座橋，和一條長長的尾巴。</li>
+            <li><b>恆星幾乎不會真的撞到。</b>星系裡絕大部分是空的，兩盤星星是互相穿過去，只是軌道全被打亂。</li>
+            <li><b>甩開之後又被拉回來。</b>穿過彼此時會被拖慢，所以一次比一次甩得近，來回幾趟後兩個核心合在一起，剩下一團比較圓、沒有旋臂的大星系。</li>
+            <li>真實的星系這樣走一趟要幾億到幾十億年。我們的銀河系和仙女座星系也正在靠近，大約四、五十億年後會這樣合在一起。</li>
+          </ol>
+          <p class="fine">這裡是簡化過的：每個光點代表很多恆星，光點之間不互相吸引；真的星系是被對方的恆星和暗物質拖慢，這裡直接在兩個核心之間加一點阻力來代替。情境參考 NASA 用韋伯和錢卓望遠鏡拍的一對相遇中的旋渦星系。</p>
+        </section>
         <section class="panel" data-tab="動手試試看">
           <h3>動手試試看</h3>
           <ul>
@@ -283,6 +295,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
             <li>在「雙星」裡，試試看能不能畫出 8 字形。</li>
             <li>在「空白」用「定點」放兩顆星球、按「星球會動」，再用「拋出」丟一顆行星過去，看它們互相繞還是撞在一起。</li>
             <li>星球選「星系」、生成選「拋出」，把一整個太陽系拋向另一個太陽系，看兩邊的行星被拉成什麼樣子。</li>
+            <li>打開「星系相撞」，速度切到 ×2，長按「全部」讓鏡頭一路跟著，看兩個旋渦星系擦身而過、拉出尾巴、最後合成一個。也可以按「重來」後，自己拋一顆黑洞穿過星系看看。</li>
             <li>把視角轉到網子底下，看星球把網子拉出多深的漏斗。</li>
             <li>關掉「預測線」，只靠感覺瞄準。</li>
           </ul>
@@ -301,6 +314,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
             <li>地球貼的是真實的衛星影像（NASA Blue Marble），大陸和海洋都在真實的位置上。站上地球時先落在台灣，走動時畫面會顯示現在的經緯度。</li>
             <li>三種視角都可以新增、移動、刪除。行星視角和地表視角裡，畫面跟著那顆星球跑，所以新放、新拋的東西會先跟它一樣快，預測線也畫成從它看出去的樣子。這兩種視角貼得很近，拋出的力道改看手指在畫面上拉了多長。點一下別顆星球或衛星就換過去，拖星球才是搬動，拖空白處轉方向，兩指開合縮放。地表視角裡人就站在軌道面附近，位置比較難放準，想放得準可以先切到行星視角。進地表視角時速度會先放慢到 ×0.25，離開就調回來。</li>
             <li>右上角的「還原」和「重做」：每次新增、拋出、拖動、刪除、換場景之前，都會先把整個畫面記下來。不小心把星球拋飛或撞歪了，按「還原」就回到動手前那一刻，星球回到原本的軌道上繼續跑，最多往回 24 步。「重做」回到按還原之前的樣子。</li>
+            <li>「星系相撞」場景：兩個旋渦星系沿著扁扁的橢圓互相靠近。大約 10 秒第一次擦身而過，之後來回幾趟，不到一分鐘兩個核心合在一起。光點只會被星球拉、不會撞到星球，但掉進黑洞會被吞掉。</li>
             <li>「三體星系」場景：三顆一樣重的恆星互相追著跑，剛好走成一個 8 字形，外圈一顆行星看著三個太陽。這個平衡很嬌貴，丟一顆重的東西進去，三顆恆星就會亂掉。</li>
             <li>這裡沒有邊界：網子往四面八方一直鋪出去，衛星和星球飛得再遠也不會消失。想追過去看，用兩指平移，或選「觀察」後點它讓鏡頭跟著走；按「全部」，就把所有星球和衛星收進同一個畫面。</li>
             <li>左下角第二排是鎖定、網格、俯視、全部。「🔒 鎖定」是觀察用的：鎖定後不會新增、拖動或刪除任何東西，手指只會動鏡頭。點一顆星球或衛星，鏡頭就跟著它；點空白處就不跟了。再按一次解鎖。它和操作裡的「觀察」一樣只動鏡頭，差別是鎖定時面板上動手的按鈕也一起鎖住。</li>
@@ -444,6 +458,49 @@ let stat={out:0,hit:0,sling:0};
 let lock=false,held=null,holdOff={x:0,z:0},holdY=0,holdT=0;
 const aim={on:false,k:'sat',ax:0,az:0,cx:0,cz:0,ox:0,oz:0,dx:0,dz:0,pp:false,px:0,py:0,pl:0,y:0,vx:0,vz:0,pv:new Float32Array(PN*2),pn:0,out:'fly',ratio:NaN};
 let V=null;
+/* ---------- 星系的星塵 ----------
+   一個星系有上千億顆恆星，這裡用幾千個光點代表：每個光點是一大群恆星，本身沒有重量，只被星球拉著走。
+   星系核心（b.gal 是它那一盤星星的半徑）拉光點的方式和一般星球不同：盤面裡越外圈拉得越「平」，所以內外圈轉得差不多快，
+   真的星系也是這樣（看不見的暗物質造成的）；出了盤面外一段距離才變回一般的引力 */
+const DN=6000,GHX=1.8,GRC2=.2025,GK=.06,GD0=8;
+const dust={n:0,x:new Float32Array(DN),z:new Float32Array(DN),vx:new Float32Array(DN),vz:new Float32Array(DN),c:new Float32Array(DN*3),s:new Float32Array(DN),k:new Uint8Array(DN)};
+const DPAL=[[.6,.76,1],[.25,.45,1],[.62,.9,1],[1,.42,.55],[1,.93,.8]],DCSS=['#b8d4ff','#5285ff','#9ee6ff','#ff6b8c','#ffedcc'];
+const DB=new Float64Array((MAXB+1)*5);
+function dustKill(i){
+  const l=--dust.n;if(i===l)return;
+  dust.x[i]=dust.x[l];dust.z[i]=dust.z[l];dust.vx[i]=dust.vx[l];dust.vz[i]=dust.vz[l];dust.s[i]=dust.s[l];dust.k[i]=dust.k[l];
+  dust.c[i*3]=dust.c[l*3];dust.c[i*3+1]=dust.c[l*3+1];dust.c[i*3+2]=dust.c[l*3+2];
+}
+/* 在星系核心 b 周圍撒一盤光點：兩條旋臂，每個光點照它那一圈該有的速度繞著核心轉。dir 是旋轉方向 */
+function dustDisk(b,n,dir){
+  const rh=b.gal,Rd=rh*.95;
+  for(let j=0;j<n&&dust.n<DN;j++){
+    const i=dust.n++,r=.5+(Rd-.5)*Math.pow(Math.random(),.75);
+    let th=(Math.random()<.5?0:PI)-dir*1.5*Math.log(r/.5)+(Math.random()+Math.random()+Math.random()-1.5)*.6;
+    if(Math.random()<.25)th=Math.random()*TAU;
+    const v=Math.sqrt(b.mu/rh*r*r/(r*r+GRC2)),u=Math.random();
+    dust.x[i]=b.x+r*Math.cos(th);dust.z[i]=b.z+r*Math.sin(th);dust.vx[i]=b.vx-dir*v*Math.sin(th);dust.vz[i]=b.vz+dir*v*Math.cos(th);
+    /* 顏色照那張照片：大多是藍白色，夾著比較藍的、幾顆特別亮的藍色星團，和零星的粉紅色光點；靠近核心偏暖白 */
+    const k=r<1.3&&u<.7?4:u<.56?0:u<.86?1:u<.94?2:u<.975?3:0,f=.55+Math.random()*.45,P=DPAL[k];
+    dust.k[i]=k;dust.s[i]=k===2?2.3:k===3?1.5:.8+Math.random()*.5;dust.c[i*3]=P[0]*f;dust.c[i*3+1]=P[1]*f;dust.c[i*3+2]=P[2]*f;
+  }
+}
+function dustStep(h){
+  const nb=bodies.length;if(!nb){for(let k=0;k<dust.n;k++){dust.x[k]+=dust.vx[k]*h;dust.z[k]+=dust.vz[k]*h}return}
+  for(let i=0;i<nb;i++){const b=bodies[i],o=i*5;DB[o]=b.x;DB[o+1]=b.z;DB[o+2]=b.mu;DB[o+3]=b.gal||0;DB[o+4]=b.kind==='hole'?b.r*b.r:0}
+  const X=dust.x,Z=dust.z,VX=dust.vx,VZ=dust.vz;
+  for(let k=0;k<dust.n;k++){
+    const x=X[k],z=Z[k];let ax=0,az=0,eat=false;
+    for(let i=0;i<nb;i++){
+      const o=i*5,dx=DB[o]-x,dz=DB[o+1]-z,d2=dx*dx+dz*dz,rh=DB[o+3];let g;
+      if(rh>0){const RH=rh*GHX;g=d2<RH*RH?DB[o+2]/rh/(d2+GRC2):DB[o+2]*GHX/(d2*Math.sqrt(d2))}
+      else{if(d2<DB[o+4]){eat=true;break}const e=d2+.09;g=DB[o+2]/(e*Math.sqrt(e))}
+      ax+=g*dx;az+=g*dz;
+    }
+    if(eat){dustKill(k);k--;continue}
+    VX[k]+=ax*h;VZ[k]+=az*h;X[k]+=VX[k]*h;Z[k]+=VZ[k]*h;
+  }
+}
 
 /* ---------- 聲音 ---------- */
 let ac=null,master=null,noiseB=null,soundOn=true,lastSnd=0;
@@ -483,11 +540,11 @@ const satY=(x,z)=>hAt(x,z)+.11;
 const bodyY=b=>hAt(b.x,b.z)+b.r*.85;
 
 /* ---------- 星球與衛星 ---------- */
-function shape(b){b.a=b.r*1.6;b.dep=.0152*b.mu/b.a}
+function shape(b){if(b.gal){b.a=b.gal*.4;b.dep=.03*b.mu/b.a}else{b.a=b.r*1.6;b.dep=.0152*b.mu/b.a}}
 /* o.f：這顆星球拉其他星球的力道比例（對衛星的拉力不受影響）；o.host：它繞著哪顆星球轉（衛星的衛星，例如月球） */
 function mkBody(k,x,z,vx,vz,mu,r,o){
   const K=KINDS[k];o=o||{};
-  const b={id:++bid,kind:k,mu:mu||K.mu,r:r||K.r,x,z,vx:vx||0,vz:vz||0,ax:0,az:0,held:false,hvx:0,hvz:0,
+  const b={id:++bid,kind:k,mu:mu||K.mu,r:r||K.r,x,z,vx:vx||0,vz:vz||0,ax:0,az:0,held:false,hvx:0,hvz:0,gal:o.gal||0,
     f:o.f===undefined?1:o.f,host:o.host||null,name:o.name||K.name+' '+(nameN[k]=(nameN[k]||0)+1),tint:o.tint||null,skin:o.skin||null,ring:o.ring===undefined?k==='giant':o.ring,
     tc:o.tc||o.tint||K.c,tx:new Float32Array(TB).fill(x),tz:new Float32Array(TB).fill(z),lx:x,lz:z,ds2:.0025};
   shape(b);bodies.push(b);V.addBody(b);return b;
@@ -570,19 +627,30 @@ const SCENES={
     for(const b of bodies){b.x-=cx/m;b.z-=cz/m;b.vx-=px/m;b.vz-=pz/m}
     orbitSat(s,1.7,.6,1);orbitSat(g,.95,1,-1);
   },
+  /* 星系相撞：照 NASA 那張兩個旋渦星系相遇的照片做的。小的在左上、大的在右下，沿著一條很扁的橢圓互相靠近，
+     先擦身而過、把對方的旋臂拉成長長的尾巴，甩開一段又被拉回來，幾次之後兩個核心合在一起 */
+  galaxy(){
+    moving=true;
+    const muA=120,muB=70,M=muA+muB,e=.85,rp=6,r0=30,p=rp*(1+e),hh=Math.sqrt(M*p),f=-Math.acos((p/r0-1)/e),vr=M/hh*e*Math.sin(f),vt=hh/r0;
+    const rx=r0*Math.cos(f),rz=r0*Math.sin(f),vx=vr*Math.cos(f)-vt*Math.sin(f),vz=vr*Math.sin(f)+vt*Math.cos(f);
+    const A=mkBody('star',-rx*muB/M,-rz*muB/M,-vx*muB/M,-vz*muB/M,muA,.7,{name:'大星系',tint:'#eef3ff',tc:'#8fb6ff',gal:8});
+    const B=mkBody('star',rx*muA/M,rz*muA/M,vx*muA/M,vz*muA/M,muB,.55,{name:'小星系',tint:'#eef3ff',tc:'#c4d8ff',gal:5.5});
+    dustDisk(A,3600,1);dustDisk(B,2400,1);
+  },
   empty(){moving=false}
 };
 function loadScene(n){
   setView('god',null,true);
-  while(bodies.length)rmBody(bodies[0]);nameN={};sysN=0;
+  while(bodies.length)rmBody(bodies[0]);nameN={};sysN=0;dust.n=0;
   for(const q of sats)V.removeSat(q);sats=[];
   stat={out:0,hit:0,sling:0};aim.on=false;held=null;scene=n;
   SCENES[n]();
-  V.zoom=n==='solar'?1.3:n==='three'?1.65:1;V.center();if(trackOn)setTrack(false,true);
+  V.zoom=n==='solar'?1.3:n==='three'?1.65:n==='galaxy'?2.4:1;V.center();if(trackOn)setTrack(false,true);
   for(const b of document.querySelectorAll('#scenes .btn'))b.setAttribute('aria-pressed',b.dataset.s===n);
   $('mov').setAttribute('aria-pressed',moving);
   if(n==='solar')toast('行星繞著太陽轉：越靠近太陽，轉得越快',3000);
   else if(n==='three')toast('三顆恆星互相追著跑，走成一個 8 字形',3200);
+  else if(n==='galaxy')toast('兩個旋渦星系互相靠近：先擦身而過，最後合成一個',3800);
   else if(n==='empty')toast('空白的網子：先放幾顆星球，再拋衛星',2600);
   else if(n==='sling')toast('瞄準巨行星的後方，讓它把衛星甩出去',2800);
 }
@@ -594,11 +662,14 @@ function accB(){
     const a=bodies[i],b=bodies[j],dx=b.x-a.x,dz=b.z-a.z,d2=dx*dx+dz*dz+.04,inv=1/(d2*Math.sqrt(d2));
     const mb=b.mu*(a.host===b?1:b.f),ma=a.mu*(b.host===a?1:a.f);
     a.ax+=mb*dx*inv;a.az+=mb*dz*inv;b.ax-=ma*dx*inv;b.az-=ma*dz*inv;
+    /* 兩個星系穿過彼此時，會被對方一大片的星星和暗物質拖慢（動力摩擦），所以甩不遠、最後合在一起。
+       這裡的光點沒有重量，拖不動核心，就直接在兩個核心之間加一點阻力來代替：靠得越近，拖得越用力 */
+    if(a.gal&&b.gal&&!a.held&&!b.held){const g=GK/Math.pow(1+d2/(GD0*GD0),1.5),M=a.mu+b.mu,rx=b.vx-a.vx,rz=b.vz-a.vz;a.ax+=g*b.mu/M*rx;a.az+=g*b.mu/M*rz;b.ax-=g*a.mu/M*rx;b.az-=g*a.mu/M*rz}
   }
 }
 function step(dt){
   /* 黑洞附近的東西衝得特別快，有黑洞時每一格多切幾步，才不會算歪 */
-  const n=Math.max(1,Math.ceil(dt*480*(bodies.some(b=>b.kind==='hole')?4:1))),h=dt/n,nb=bodies.length,ns=sats.length;
+  const n=Math.max(1,Math.ceil(dt*480*(bodies.some(b=>b.kind==='hole')?4:1))),h=dt/n,nb=bodies.length,ns=sats.length,de=Math.ceil(n/Math.max(1,Math.ceil(dt*60-.05)));let dh=0;
   for(let s=0;s<n;s++){
     if(moving&&nb>1){accB();for(let i=0;i<nb;i++){const b=bodies[i];if(b.held)continue;b.vx+=b.ax*h;b.vz+=b.az*h}}
     if(moving)for(let i=0;i<nb;i++){
@@ -616,6 +687,8 @@ function step(dt){
       if(q.hit)continue;
       q.vx+=ax*h;q.vz+=az*h;q.x+=q.vx*h;q.z+=q.vz*h;
     }
+    /* 光點轉得慢，不用切那麼細：大約每 1/60 秒算一次 */
+    dh+=h;if(dust.n&&((s+1)%de===0||s===n-1)){dustStep(dh);dh=0}
   }
   /* 沒有邊界：衛星飛得再遠也繼續飛。離得夠遠、速度又超過脫離速度，只記一筆「飛走」 */
   let gx=0,gz=0,gm=0,mt=0;for(let i=0;i<nb;i++){const b=bodies[i],w=b.mu*b.f;gx+=b.x*w;gz+=b.z*w;gm+=w;mt+=b.mu}
@@ -639,8 +712,9 @@ function collide(){
       const d=Math.hypot(a.x-b.x,a.z-b.z);if(d>(a.r+b.r)*.75)continue;
       const mu=a.mu+b.mu,big=a.mu>=b.mu?a:b,x=(a.x*a.mu+b.x*b.mu)/mu,z=(a.z*a.mu+b.z*b.mu)/mu;
       const vx=(a.vx*a.mu+b.vx*b.mu)/mu,vz=(a.vz*a.mu+b.vz*b.mu)/mu,r=Math.cbrt(a.r**3+b.r**3),wasH=a.kind==='hole'||b.kind==='hole',k=kindOf(mu,wasH?'hole':big.kind);
-      V.emit(x,z,40,KINDS[k].c,4.5);thud(.5);toast(k!=='hole'?'兩顆星球撞在一起，合成一顆':wasH?'被黑洞吞掉了':'太重了，塌成一個黑洞',k==='hole'&&!wasH?2600:undefined);
-      const same=big.kind===k,o=same?{f:big.f,name:big.name,tint:big.tint,tc:big.tc,ring:big.ring,skin:big.skin}:{f:big.f};
+      const two=!!(a.gal&&b.gal),gal=k==='hole'?0:two?Math.max(a.gal,b.gal)*1.1:big.gal;
+      V.emit(x,z,40,two?'#cfe0ff':KINDS[k].c,4.5);thud(.5);toast(two&&gal?'兩個星系的核心合在一起，變成一個更大的星系':k!=='hole'?'兩顆星球撞在一起，合成一顆':wasH?'被黑洞吞掉了':'太重了，塌成一個黑洞',two&&gal?3600:k==='hole'&&!wasH?2600:undefined);
+      const same=big.kind===k,o=same?{f:big.f,name:two&&gal?'合併後的星系':big.name,tint:big.tint,tc:big.tc,ring:big.ring,skin:big.skin,gal}:{f:big.f};
       const fs=V.subject===a||V.subject===b,ff=V.fol===a||V.fol===b;
       rmBody(a);rmBody(b);const nb=mkBody(k,x,z,vx,vz,mu,r,o);
       if(ff)V.follow(nb);if(fs)V.view(V.mode,nb);return;
@@ -904,8 +978,9 @@ gl_FragColor=vec4(col,1.);}`});
       const dk=new THREE.Mesh(diskG,new THREE.MeshBasicMaterial({map:diskTex,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,side:THREE.DoubleSide}));dk.rotation.x=-PI/2;m.add(dk);
       const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xff7a2a,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));sp.scale.set(4.4,4.4,1);g.add(sp);b.gl=sp;
     }else if(b.kind==='star'){
-      m=new THREE.Mesh(sph,new THREE.MeshBasicMaterial({map:tex('star'),color:b.tint?new THREE.Color(b.tint):0xffffff}));
-      const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffb14a,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));sp.scale.set(5.4,5.4,1);g.add(sp);b.gl=sp;
+      /* 星系核心：一團藍白色的光，不貼恆星的花紋 */
+      m=new THREE.Mesh(sph,new THREE.MeshBasicMaterial(b.gal?{color:new THREE.Color(b.tint||'#eef3ff')}:{map:tex('star'),color:b.tint?new THREE.Color(b.tint):0xffffff}));
+      const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:b.gal?0x9fc0ff:0xffb14a,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));sp.scale.setScalar(b.gal?5+b.gal*.5:5.4);g.add(sp);b.gl=sp;
     }else m=new THREE.Mesh(sph,new THREE.MeshPhongMaterial({map:isEarth(b)&&earthT?earthT:tex(b.kind),color:b.tint?new THREE.Color(b.tint):0xffffff,shininess:b.kind==='rock'||b.kind==='meteor'?3:16,specular:0x30363c}));
     /* 隕石不是圓的：壓扁一點，看起來像一塊石頭 */
     if(b.kind==='meteor')m.scale.set(1.2,.78,.94);
@@ -954,6 +1029,13 @@ gl_FragColor=vec4(col,1.);}`});
   const FN=260,fP=new Float32Array(FN*3),fC=new Float32Array(FN*3),fV=new Float32Array(FN*3),fL=new Float32Array(FN),fK=new Float32Array(FN*3);let fi=0;
   const fGeo=new THREE.BufferGeometry();fGeo.setAttribute('position',new THREE.BufferAttribute(fP,3));fGeo.setAttribute('color',new THREE.BufferAttribute(fC,3));
   const fPts=new THREE.Points(fGeo,new THREE.PointsMaterial({size:1,map:glowTex,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));fPts.frustumCulled=false;scene.add(fPts);
+  /* 星系的光點：一次畫完，每個光點有自己的顏色和大小，疊在一起會越疊越亮 */
+  const dP=new Float32Array(DN*3),dGeo=new THREE.BufferGeometry();
+  dGeo.setAttribute('position',new THREE.BufferAttribute(dP,3));dGeo.setAttribute('aCol',new THREE.BufferAttribute(dust.c,3));dGeo.setAttribute('aSize',new THREE.BufferAttribute(dust.s,1));
+  const dMat=new THREE.ShaderMaterial({uniforms:{uPx:{value:1},uMin:{value:1.5},uMap:{value:glowTex}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    vertexShader:'attribute vec3 aCol;attribute float aSize;varying vec3 vC;uniform float uPx;uniform float uMin;void main(){vC=aCol;vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=max(uMin*aSize,aSize*uPx/max(.1,-mv.z));}',
+    fragmentShader:'varying vec3 vC;uniform sampler2D uMap;void main(){float a=texture2D(uMap,gl_PointCoord).a;gl_FragColor=vec4(vC*.8,a);}'});
+  const dPts=new THREE.Points(dGeo,dMat);dPts.frustumCulled=false;dPts.visible=false;scene.add(dPts);let dN=-1;
   const tc=new THREE.Color();
   function emit(x,z,n,c,spd){
     tc.set(c);const y=satY(x,z);
@@ -966,7 +1048,7 @@ gl_FragColor=vec4(col,1.);}`});
   const ZMIN=.1,ZMAX=20;
   let trk=false;
   function fitCalc(){
-    const P=[];for(const b of bodies)P.push([b.x,b.z,b.r+.7,b.mu]);for(const q of sats)if(!q.dead)P.push([q.x,q.z,.5,0]);
+    const P=[];for(const b of bodies)P.push([b.x,b.z,b.gal&&dust.n?b.gal*1.25:b.r+.7,b.mu]);for(const q of sats)if(!q.dead)P.push([q.x,q.z,.5,0]);
     const all=P.length;if(!all)return null;
     for(;;){
       let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const q of P){x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);z0=Math.min(z0,q[1]);z1=Math.max(z1,q[1])}
@@ -1142,7 +1224,7 @@ gl_FragColor=vec4(col,1.);}`});
       {const k=fol?Math.max(Math.min(1,dt*8),folE*folE):Math.min(1,dt*9);tgx+=(ttx-tgx)*k;tgz+=(ttz-tgz)*k}
       if(phT!==null){const g=wrapA(phT-ph);if(Math.abs(g)<.003){ph=phT;phT=null}else ph=wrapA(ph+g*Math.min(1,dt*9))}
       place(Math.min(1,dt*10),dt);netAt(PC.l.x,PC.l.z);
-      uN.value=Math.min(bodies.length,MAXB);let ns=0;for(let i=0;i<MAXB;i++){const b=bodies[i];if(b){uB[i].set(b.x,b.z,b.dep,b.a);if((b.kind==='star'||b.kind==='hole')&&ns<NSG)uS[ns++].set(b.x,b.z,1/(b.a*b.a*5),b.kind==='hole'?.7:1)}else uB[i].set(0,0,0,1)}
+      uN.value=Math.min(bodies.length,MAXB);let ns=0;for(let i=0;i<MAXB;i++){const b=bodies[i];if(b){uB[i].set(b.x,b.z,b.dep,b.a);if((b.kind==='star'||b.kind==='hole')&&ns<NSG)uS[ns++].set(b.x,b.z,1/(b.a*b.a*5),b.kind==='hole'?.7:b.gal?.1:1)}else uB[i].set(0,0,0,1)}
       for(;ns<NSG;ns++)uS[ns].set(0,0,1,0);
       /* 站在星球上時，腳下這顆球、它的光暈和它自己的軌跡都不畫，換成一塊鋪在腳下的地面；看的是外太空，網子也收起來 */
       /* 上帝視角退得很遠時，星球、衛星和軌跡照實際大小畫會小到看不見，所以退過原本的最遠距離後，畫得比實際大一些；星空和網子淡出的範圍也跟著放大 */
@@ -1154,6 +1236,13 @@ gl_FragColor=vec4(col,1.);}`});
       for(const q of sats){
         if(q.o){q.o.position.set(q.x,satY(q.x,q.z),q.z);q.o.scale.setScalar(vis);q.o.visible=q!==mine}
         q.rb.ln.visible=q!==mine;ribSet(q.rb,q.tx,q.tz,.018*rw,.03*rw);q.rb.ln.material.opacity=q.fade;
+      }
+      dPts.visible=dust.n>0;
+      if(dust.n){
+        for(let i=0;i<dust.n;i++){const x=dust.x[i],z=dust.z[i];dP[i*3]=x;dP[i*3+1]=hAt(x,z)+.13;dP[i*3+2]=z}
+        dGeo.attributes.position.needsUpdate=true;dGeo.attributes.aCol.needsUpdate=true;dGeo.attributes.aSize.needsUpdate=true;
+        if(dN!==dust.n){dN=dust.n;dGeo.setDrawRange(0,dN)}
+        const px=Math.min(window.devicePixelRatio||1,2);dMat.uniforms.uPx.value=.34*vh*px/(2*Math.tan(cam.fov*PI/360));dMat.uniforms.uMin.value=2.*px;
       }
       gnd.visible=!!mine;
       if(mine){
@@ -1220,6 +1309,7 @@ function make2D(){
         c.stroke();
         for(const b of bodies)for(let k=1;k<=4;k++){c.strokeStyle='rgba(226,176,90,'+(.5/k)+')';c.beginPath();c.arc(X(b.x),Y(b.z),b.a*k*.9*s,0,TAU);c.stroke()}
       }
+      if(dust.n){const ps=Math.max(1,1.4*dpr);c.globalAlpha=.8;for(let k=0;k<DCSS.length;k++){c.fillStyle=DCSS[k];const e=k===2?ps*2:ps;for(let i=0;i<dust.n;i++)if(dust.k[i]===k)c.fillRect(X(dust.x[i])-e/2,Y(dust.z[i])-e/2,e,e)}c.globalAlpha=1}
       c.lineWidth=1.6*dpr;
       for(const b of bodies){c.strokeStyle=b.tc;c.globalAlpha=.55;c.beginPath();c.moveTo(X(b.tx[0]),Y(b.tz[0]));for(let i=1;i<TB;i++)c.lineTo(X(b.tx[i]),Y(b.tz[i]));c.stroke()}
       c.globalAlpha=1;
@@ -1228,7 +1318,7 @@ function make2D(){
         for(let k=0;k<6;k++){c.globalAlpha=q.fade*(k+1)/6;c.beginPath();const i0=k*50,i1=Math.min(TN-1,i0+50);c.moveTo(X(q.tx[i0]),Y(q.tz[i0]));for(let i=i0+1;i<=i1;i++)c.lineTo(X(q.tx[i]),Y(q.tz[i]));c.stroke()}
         c.globalAlpha=1;if(!q.dead){c.fillStyle='#fff';c.beginPath();c.arc(X(q.x),Y(q.z),3*dpr,0,TAU);c.fill()}
       }
-      for(const b of bodies){const g=c.createRadialGradient(X(b.x)-b.r*s*.3,Y(b.z)-b.r*s*.3,0,X(b.x),Y(b.z),b.r*s);g.addColorStop(0,'#fff');g.addColorStop(.35,KINDS[b.kind].c);g.addColorStop(1,'#20262e');c.fillStyle=g;c.beginPath();c.arc(X(b.x),Y(b.z),b.r*s,0,TAU);c.fill()}
+      for(const b of bodies){const g=c.createRadialGradient(X(b.x)-b.r*s*.3,Y(b.z)-b.r*s*.3,0,X(b.x),Y(b.z),b.r*s);g.addColorStop(0,'#fff');g.addColorStop(.35,b.gal?'#9fc0ff':KINDS[b.kind].c);g.addColorStop(1,'#20262e');c.fillStyle=g;c.beginPath();c.arc(X(b.x),Y(b.z),b.r*s,0,TAU);c.fill()}
       if(aim.on){
         c.strokeStyle='#e2b05a';c.lineWidth=2.5*dpr;c.beginPath();c.moveTo(X(aim.ax),Y(aim.az));c.lineTo(X(aim.cx),Y(aim.cz));c.stroke();
         if(showPre){c.fillStyle=aim.out==='orbit'?'#8df0b6':aim.out==='hit'?'#ff8a7a':'#ffe2a0';for(let i=0;i<aim.pn;i++){c.beginPath();c.arc(X(aim.pv[i*2]),Y(aim.pv[i*2+1]),1.6*dpr,0,TAU);c.fill()}}
@@ -1305,7 +1395,8 @@ function create(k,x,z,vx,vz){
 const UNDO=[],REDO=[],UMAX=24;
 function snap(){
   return{scene,moving,bid,sid,sysN,nameN:Object.assign({},nameN),stat:Object.assign({},stat),
-    B:bodies.map(b=>({id:b.id,kind:b.kind,mu:b.mu,r:b.r,x:b.x,z:b.z,vx:b.held?0:b.vx,vz:b.held?0:b.vz,f:b.f,host:b.host?b.host.id:0,name:b.name,tint:b.tint,skin:b.skin,ring:b.ring,tc:b.tc,tx:b.tx.slice(),tz:b.tz.slice(),lx:b.lx,lz:b.lz,ds2:b.ds2})),
+    B:bodies.map(b=>({id:b.id,kind:b.kind,mu:b.mu,r:b.r,x:b.x,z:b.z,vx:b.held?0:b.vx,vz:b.held?0:b.vz,f:b.f,host:b.host?b.host.id:0,name:b.name,tint:b.tint,skin:b.skin,ring:b.ring,tc:b.tc,gal:b.gal,tx:b.tx.slice(),tz:b.tz.slice(),lx:b.lx,lz:b.lz,ds2:b.ds2})),
+    D:dust.n?{n:dust.n,x:dust.x.slice(0,dust.n),z:dust.z.slice(0,dust.n),vx:dust.vx.slice(0,dust.n),vz:dust.vz.slice(0,dust.n),s:dust.s.slice(0,dust.n),k:dust.k.slice(0,dust.n),c:dust.c.slice(0,dust.n*3)}:null,
     S:sats.filter(q=>!q.dead).map(q=>({id:q.id,x:q.x,z:q.z,vx:q.vx,vz:q.vz,tx:q.tx.slice(),tz:q.tz.slice(),
       k:{tt:q.tt,dom:q.dom,ang:q.ang,pa:q.pa,angC:q.angC,pc:q.pc,laps:q.laps,enc:q.enc?Object.assign({},q.enc):null,away:q.away,pre:q.pre,bonus:q.bonus,fresh:q.fresh,ratio:q.ratio}}))};
 }
@@ -1316,9 +1407,10 @@ function restore(s){
   while(bodies.length)rmBody(bodies[0]);
   for(const q of sats)V.removeSat(q);sats=[];
   const map={};
-  for(const d of s.B){bid=d.id-1;const b=mkBody(d.kind,d.x,d.z,d.vx,d.vz,d.mu,d.r,{f:d.f,name:d.name,tint:d.tint,skin:d.skin,ring:d.ring,tc:d.tc});b.tx.set(d.tx);b.tz.set(d.tz);b.lx=d.lx;b.lz=d.lz;b.ds2=d.ds2;map['b'+d.id]=b}
+  for(const d of s.B){bid=d.id-1;const b=mkBody(d.kind,d.x,d.z,d.vx,d.vz,d.mu,d.r,{f:d.f,name:d.name,tint:d.tint,skin:d.skin,ring:d.ring,tc:d.tc,gal:d.gal});b.tx.set(d.tx);b.tz.set(d.tz);b.lx=d.lx;b.lz=d.lz;b.ds2=d.ds2;map['b'+d.id]=b}
   for(const d of s.B)if(d.host)map['b'+d.id].host=map['b'+d.host]||null;
   for(const d of s.S){sid=d.id-1;const q=mkSat(d.x,d.z,d.vx,d.vz,d.k.pre);Object.assign(q,d.k);if(d.k.enc)q.enc=Object.assign({},d.k.enc);q.tx.set(d.tx);q.tz.set(d.tz);map['s'+d.id]=q}
+  dust.n=0;if(s.D){const D=s.D;dust.n=D.n;dust.x.set(D.x);dust.z.set(D.z);dust.vx.set(D.vx);dust.vz.set(D.vz);dust.s.set(D.s);dust.k.set(D.k);dust.c.set(D.c)}
   bid=s.bid;sid=s.sid;sysN=s.sysN;nameN=Object.assign({},s.nameN);stat=Object.assign({},s.stat);scene=s.scene;moving=s.moving;
   for(const b of document.querySelectorAll('#scenes .btn'))b.setAttribute('aria-pressed',b.dataset.s===scene);
   $('mov').setAttribute('aria-pressed',moving);
