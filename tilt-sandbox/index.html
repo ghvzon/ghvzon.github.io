@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>傾斜沙盒實驗室</title>
-<meta name="claude:search" content="傾斜沙盒實驗室：一個擺在木桌上的 3D 玻璃沙畫框，架在黃銅轉軸上。傾斜 iPad（陀螺儀）或拖動鋼珠水平儀，框會在支架上轉動，一層層彩色沙、水和貓眼彈珠跟著重力流動、堆出斜坡。可以選八種沙色倒沙、加水、放彈珠、畫石牆、擦掉，搖一搖讓沙子跳起來，拖曳框外轉動視角。水用 Three.js 著色器畫成平滑的水面，有水面亮線、深淺色、波紋、水底光網和反光。滿版畫面，操作面板可以收合，按「說明」打開原理浮層（落沙格子模型、安息角）。配色和聲波沙畫實驗室同一套：冷灰實驗桌、黃銅強調色。">
+<meta name="claude:search" content="傾斜沙盒實驗室：一個擺在木桌上的 3D 玻璃沙畫框，架在黃銅轉軸上。傾斜 iPad（陀螺儀）或拖動鋼珠水平儀，框會在支架上轉動，一層層彩色沙、水和貓眼彈珠跟著重力流動、堆出斜坡。可以選八種沙色倒沙、加水、放彈珠、畫石牆、擦掉，搖一搖讓沙子跳起來，拖曳框外轉動視角。水用 Three.js 著色器畫成平滑的水面，有水面亮線、深淺色、波紋、水底光網和反光。滿版畫面，操作面板分工具、沙色、傾斜三組，可以收合、拖動橫槓調高度；兩指平移和縮放，左下角「正面」回到正面視角；按「說明」打開用頁籤分主題的原理浮層（落沙格子模型、安息角）。配色和聲波沙畫實驗室同一套：冷灰實驗桌、黃銅強調色。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
@@ -23,7 +23,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-.screen{position:fixed;inset:0;--pr:0px;--ir:0px;--ib:0px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.screen{position:fixed;inset:0;--pr:0px;--ir:0px;--ib:0px;--lh:0px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .box{position:absolute;inset:0;overflow:hidden}
 .box canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;outline-offset:-3px}
 .box.flat{background:var(--bg)}
@@ -33,7 +33,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 @media (max-width:419px){.bar h1{font-size:15px}}
 .view,.drag,.toast{position:absolute;z-index:1;font-size:12px;line-height:1.3;color:#fff;background:rgba(18,23,29,.74);border-radius:999px}
 .view{position:static;min-width:56px;min-height:38px;white-space:nowrap;padding:4px 12px;border:1px solid rgba(255,255,255,.28);font-weight:700;font-size:13px;cursor:pointer}
-.drag{left:max(10px,env(safe-area-inset-left));bottom:calc(max(var(--ib),env(safe-area-inset-bottom)) + 8px);padding:3px 10px;pointer-events:none;max-width:calc(100% - var(--ir) - 20px)}
+.drag{left:max(10px,env(safe-area-inset-left));bottom:calc(max(var(--ib),env(safe-area-inset-bottom)) + var(--lh) + 12px);padding:3px 10px;pointer-events:none;max-width:calc(100% - var(--ir) - 20px)}
 .toast{left:calc((100% - var(--ir))/2);top:calc(max(10px,env(safe-area-inset-top)) + 48px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:4px 4px 4px 14px;font-size:13px;max-width:calc(100% - var(--ir) - 24px);border:1px solid rgba(255,255,255,.28)}
 
 .note{position:absolute;left:12px;right:calc(var(--ir) + 12px);top:calc(max(10px,env(safe-area-inset-top)) + 52px);z-index:4;display:grid;gap:8px;padding:12px 14px;border-radius:10px;background:rgba(18,23,29,.9);color:#fff;font-size:14px;line-height:1.55;border:1px solid rgba(226,176,90,.6);max-width:520px;margin:0 auto}
@@ -44,17 +44,37 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .frameNote{margin:0;padding:10px 12px;border-radius:8px;border:1.5px solid var(--accent);color:var(--ink);font-size:14px;line-height:1.55}
 .toast button{border:0;border-radius:999px;background:#e2b05a;color:#1b1305;font-weight:700;font-size:13px;min-height:30px;padding:0 12px;cursor:pointer}
 
+/* 左下角的視角按鈕 */
+.dock{position:absolute;z-index:2;left:max(8px,env(safe-area-inset-left));bottom:calc(max(var(--ib),env(safe-area-inset-bottom)) + 6px);display:flex;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.28);background:rgba(18,23,29,.86)}
+.sg{flex:1 1 auto;min-width:56px;min-height:40px;padding:0 13px;border:0;background:none;color:#fff;font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer}
+.sg+.sg{border-left:1px solid rgba(255,255,255,.2)}
+.sg:focus-visible{outline-color:#e2b05a;outline-offset:-3px}
+/* 統一介面：面板上方的橫槓（直拿時拖它調整面板高度），說明浮層的頁籤 */
+.grip{flex:none;align-self:stretch;height:22px;display:flex;align-items:center;justify-content:center;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:10px}
+.grip i{display:block;width:46px;height:5px;border-radius:3px;background:var(--muted);opacity:.55;pointer-events:none}
+.grip:hover i,.grip.on i{opacity:1;background:var(--accent)}
+.grip:focus-visible{outline-offset:-3px}
+.ctl[data-open="false"]{height:auto!important}
+.tabs{flex:none;display:flex;gap:2px;padding:0 10px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);background:var(--surface)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:0;background:none;padding:8px 10px;min-height:44px;font:500 14px/1.3 var(--body);color:var(--muted);white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-1px;cursor:pointer}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);font-weight:700;border-bottom-color:var(--accent)}
+.tab:focus-visible{outline-offset:-3px}
+@media (max-width:420px){.tabs{padding:0 6px}.tab{padding:8px 7px;font-size:13px}}
+
 /* 操作面板：直放在下方、橫放靠右，可以收合成一條 */
-.ctl{position:absolute;z-index:3;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 16px));max-height:calc(100% - 64px);overflow:auto;overscroll-behavior:contain;display:grid;gap:8px;min-width:0;padding:10px 12px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.ctl-body{display:grid;gap:8px;min-width:0}
-.ctl[data-open="false"]{width:min(420px,calc(100% - 16px));padding:8px 12px}
+.ctl{position:absolute;z-index:3;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 16px));max-height:calc(100% - 64px);overflow:hidden;display:flex;flex-direction:column;gap:8px;min-width:0;padding:0 12px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.ctl-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;gap:8px;min-width:0;align-content:start;padding:2px;margin:-2px}
+.grip{margin-bottom:-6px}
+.ctl[data-open="false"]{width:min(420px,calc(100% - 16px));padding:0 12px 8px}
 .ctl[data-open="false"] .ctl-body{display:none}
 .ctl[data-open="false"] .deg{font-size:24px}
 .ctl[data-open="false"] .level{width:50px;height:50px}
 .ctl[data-open="false"] .level::before{inset:16px}
 .fold{align-self:center;flex:none;min-width:48px;min-height:44px;padding:4px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;font-size:13px;line-height:1.2;cursor:pointer;white-space:nowrap}
 .fold:hover{border-color:var(--accent)}
-.read{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:12px}
+.read{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:12px}
 .deg{font:600 30px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em;min-width:3.2ch}
 .deg small{font-size:13px;font-weight:500;color:var(--muted);margin-left:3px;letter-spacing:0;font-family:var(--body)}
 .state{display:grid;gap:2px;justify-items:start;font-size:12px;line-height:1.35;color:var(--muted);white-space:nowrap;overflow:hidden}
@@ -66,6 +86,11 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .level::after{content:"";position:absolute;left:50%;top:6px;bottom:6px;width:1px;background:rgba(255,255,255,.12)}
 .knob{position:absolute;width:22px;height:22px;border-radius:50%;left:50%;top:50%;margin:-11px;background:radial-gradient(circle at 34% 30%,#fff 0 12%,#dfe3e7 28%,#8a9099 70%,#424851);box-shadow:0 3px 4px rgba(0,0,0,.55);pointer-events:none}
 .btns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.btns.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.btns.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+/* 面板裡每一組一排：左邊是組名，右邊是按鈕 */
+.row{display:grid;grid-template-columns:2.5em minmax(0,1fr);align-items:center;gap:6px}
+.cap{font-size:12px;line-height:1.2;color:var(--muted);margin:0;letter-spacing:.04em;white-space:nowrap}
 .btn{min-height:42px;padding:4px 2px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);font-weight:500;font-size:13px;cursor:pointer;line-height:1.2;white-space:nowrap}
 .btn:hover{border-color:var(--accent)}
 .btn[aria-pressed="true"],.btn.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
@@ -77,7 +102,8 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 @media (max-height:700px) and (orientation:portrait){.btn{min-height:38px}.jar{padding:3px 1px 2px}.jar i{width:22px;height:22px}}
 @media (orientation:landscape) and (min-width:700px){
   .ctl,.ctl[data-open="false"]{left:auto;transform:none;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));bottom:auto;width:360px;max-height:calc(100% - 20px)}
-  .ctl{gap:12px;padding:12px 14px 14px}
+  .ctl{gap:12px;padding:12px 14px 14px;height:auto!important}
+  .grip{display:none}
   .ctl-body{gap:12px}
   .jars{grid-template-columns:repeat(4,minmax(0,1fr))}
   .jar{grid-auto-flow:column;justify-content:start;gap:8px;padding:6px 8px;font-size:13px}
@@ -89,13 +115,14 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 /* 原理說明浮層 */
 .modal{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 .modal-bg{position:absolute;inset:0;background:rgba(5,8,11,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-.modal-card{position:relative;width:min(980px,100%);max-height:100%;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.55);overflow:hidden}
+.modal-card{position:relative;width:min(640px,100%);height:min(720px,100%);max-height:100%;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.55);overflow:hidden}
 .modal-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line);background:var(--surface)}
 .modal-head h2{font:900 18px/1.3 var(--display);letter-spacing:.03em}
 .modal-body{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px;display:grid;gap:16px;align-content:start}
 .lede{margin:0;color:var(--muted);max-width:36em}
 .cols{display:grid;gap:16px}
-@media (min-width:760px){.modal-body{padding:20px}.cols{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}}
+@media (min-width:760px){.modal-body{padding:20px}}
+.modal-head{border-bottom:0}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:12px}
 .panel h2{font:700 17px/1.4 var(--body)}
 .panel ol,.panel ul{margin:0;padding-left:1.3em;display:grid;gap:8px}
@@ -118,14 +145,15 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
   <header class="bar" id="bar">
     <h1>傾斜沙盒實驗室</h1>
     <div class="tops">
-      <button class="view" id="view" type="button" hidden>正面</button>
       <button class="view" id="more" type="button" aria-haspopup="dialog">說明</button>
     </div>
   </header>
+  <nav class="dock" id="dock" aria-label="視角" hidden><button class="sg" id="view" type="button">正面</button></nav>
   <span class="drag" id="drag" hidden>拖曳框外可轉動視角</span>
   <div class="note" id="note" role="alert" hidden><p id="nmsg"></p><div><button class="main" id="nretry" type="button">再試一次</button><button id="nclose" type="button">先用水平儀</button></div></div>
   <div class="toast" id="toast" role="status" hidden><span id="tmsg"></span><button id="tbtn" type="button">復原</button></div>
 <section class="ctl" id="ctl" aria-label="操作面板" data-open="true">
+    <div class="grip" id="grip"><i></i></div>
     <div class="read">
       <div class="deg"><span id="deg">0</span><small id="side">° 正立</small></div>
       <div class="state"><span class="pill" id="pill">手動傾斜</span><span id="low">低處：下方</span></div>
@@ -133,17 +161,28 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
       <button class="fold" id="fold" type="button" aria-expanded="true" aria-controls="ctlBody">收合</button>
     </div>
     <div class="ctl-body" id="ctlBody">
-    <div class="btns" role="group" aria-label="工具">
-      <button class="btn" type="button" data-t="sand" aria-pressed="true">倒沙</button>
-      <button class="btn" type="button" data-t="water" aria-pressed="false">加水</button>
-      <button class="btn" type="button" data-t="marble" aria-pressed="false">彈珠</button>
-      <button class="btn" type="button" data-t="stone" aria-pressed="false">石牆</button>
-      <button class="btn" type="button" data-t="erase" aria-pressed="false">擦掉</button>
+    <div class="row">
+      <p class="cap" id="capT">工具</p>
+      <div class="btns" role="group" aria-labelledby="capT">
+        <button class="btn" type="button" data-t="sand" aria-pressed="true">倒沙</button>
+        <button class="btn" type="button" data-t="water" aria-pressed="false">加水</button>
+        <button class="btn" type="button" data-t="marble" aria-pressed="false">彈珠</button>
+        <button class="btn" type="button" data-t="stone" aria-pressed="false">石牆</button>
+        <button class="btn" type="button" data-t="erase" aria-pressed="false">擦掉</button>
+      </div>
     </div>
-    <div class="jars" id="jars" role="group" aria-label="八種沙色"></div>
-    <div class="btns">
-      <button class="btn main" id="shake" type="button">搖一搖</button>
-      <button class="btn" id="mode" type="button" aria-pressed="false">陀螺儀</button>
+    <div class="row">
+      <p class="cap" id="capJ">沙色</p>
+      <div class="jars" id="jars" role="group" aria-label="八種沙色"></div>
+    </div>
+    <div class="row">
+      <p class="cap" id="capL">傾斜</p>
+      <div class="btns two" role="group" aria-labelledby="capL">
+        <button class="btn main" id="shake" type="button">搖一搖</button>
+        <button class="btn" id="mode" type="button" aria-pressed="false">陀螺儀</button>
+      </div>
+    </div>
+    <div class="btns three">
       <button class="btn" id="snd" type="button" aria-pressed="true">聲音</button>
       <button class="btn" id="clear" type="button">清空</button>
       <button class="btn" id="reseed" type="button">重新擺設</button>
@@ -156,9 +195,9 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="learnT">
     <header class="modal-head"><h2 id="learnT">原理說明</h2><button class="fold" id="learnX" type="button">關閉</button></header>
     <div class="modal-body" id="learnBody" tabindex="0">
-  <p class="lede">框裡的沙子、水和彈珠都只聽重力的話。把框轉一個角度，它們就重新找低處，一層層的顏色也跟著流成新的花紋。</p>
+  <p class="lede" data-with="0">框裡的沙子、水和彈珠都只聽重力的話。把框轉一個角度，它們就重新找低處，一層層的顏色也跟著流成新的花紋。</p>
   <div class="cols">
-    <section class="panel">
+    <section class="panel" data-tab="沙子為什麼會這樣流">
       <h2>沙子為什麼會這樣流？</h2>
       <ol>
         <li><b>每一粒沙只看自己腳下。</b>畫面被切成很多小格子，每一格的沙先試著往重力方向掉；掉不下去，就改往斜下方滑。</li>
@@ -167,7 +206,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
         <li><b>沙比水重。</b>沙碰到水會沉下去，跟水交換位置。</li>
       </ol>
     </section>
-    <section class="panel">
+    <section class="panel" data-tab="動手試試看">
       <h2>動手試試看</h2>
       <ul>
         <li>把框慢慢轉到 45°，沙堆的坡面什麼時候開始崩？</li>
@@ -177,19 +216,20 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
         <li>把鋼珠拉到水平儀中間，框會往後躺平，沙子幾乎不動。</li>
       </ul>
     </section>
-    <section class="panel">
+    <section class="panel" data-tab="操作小提醒">
       <h2>操作小提醒</h2>
       <ul>
-        <li>在框裡拖曳可以倒沙、加水或畫石牆；在框外拖曳可以轉動視角，兩指開合或滾輪可以縮放；按「正面」從正前方看。</li>
+        <li>在框裡拖曳可以倒沙、加水或畫石牆；在框外拖曳可以轉動視角，兩指一起拖可以平移，兩指開合或滾輪可以縮放；按左下角的「正面」從正前方看，平移和縮放也會回到原位。</li>
         <li>拖面板上的鋼珠水平儀，框會在黃銅轉軸上轉；雙擊水平儀回到正立，方向鍵也能轉。</li>
         <li>開「陀螺儀」後直接歪 iPad：框固定在桌上，換成你手上的 iPad 在歪。用力搖 iPad，沙子會跳起來。</li>
         <li>iPhone 和 iPad 要按「開始」或「陀螺儀」再按允許。在 Claude 的預覽裡讀不到陀螺儀，要用網址單獨開。</li>
         <li>按「清空」後幾秒內，可以按「復原」拿回來。</li>
-        <li>面板右上角的「收合」可以把操作面板縮成一條，畫面就更大。</li>
+        <li>面板分三組：「工具」選手指在框裡做什麼，「沙色」選倒哪一色的沙，「傾斜」是搖一搖和陀螺儀。最下排是聲音、清空和重新擺設。</li>
+        <li>直拿時，面板上方的橫槓可以上下拖，調整面板高度；拖到最低就自動收合成一條。面板右上角的「收合」也能把面板縮成一條，畫面就更大。面板裡的按鈕放不下時，在面板裡上下捲動。</li>
       </ul>
     </section>
   </div>
-  <p class="fine">本頁用簡化的落沙格子模型（falling sand）計算，沙、水和彈珠的動作只是示意，不是真實的顆粒力學。</p>
+  <p class="fine" data-with="0">本頁用簡化的落沙格子模型（falling sand）計算，沙、水和彈珠的動作只是示意，不是真實的顆粒力學。</p>
     </div>
   </div>
 </div>
@@ -217,6 +257,103 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
   </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* 統一介面共用：直拿時操作面板可拖高度、說明浮層的頁籤 */
+var LabUI=(function(){
+  "use strict";
+  var DEF=1/3.3;
+  function panel(o){
+    var ctl=o.ctl,body=o.body,g=o.grip,ratio=DEF,drag=null,lastHead=0;
+    function screenH(){var p=ctl.offsetParent;return (p&&p.clientHeight)||window.innerHeight||document.documentElement.clientHeight}
+    function head(){
+      if(!o.isOpen()||body.offsetParent===null)return lastHead||ctl.getBoundingClientRect().height+16;
+      var cs=getComputedStyle(ctl);
+      lastHead=body.getBoundingClientRect().top-ctl.getBoundingClientRect().top+parseFloat(cs.paddingBottom||0)+parseFloat(cs.borderBottomWidth||0);
+      return lastHead;
+    }
+    function maxH(hd){return Math.min(Math.round(screenH()*0.8),Math.ceil(hd+body.scrollHeight+2))}
+    function aria(){
+      var open=o.isOpen();
+      g.setAttribute('aria-valuenow',open?Math.round(ratio*100):0);
+      g.setAttribute('aria-valuetext',open?'面板高度約畫面的 '+Math.round(ctl.getBoundingClientRect().height/screenH()*100)+'%':'已收合');
+    }
+    function fit(){
+      if(o.isDock()||!o.isOpen()){ctl.style.height='';aria();return}
+      var hd=head(),mx=Math.max(hd+40,maxH(hd)),h=Math.max(hd+40,Math.min(ratio*screenH(),mx));
+      ctl.style.height=Math.round(h)+'px';aria();
+      if(o.changed)o.changed();
+    }
+    function setH(h){
+      if(o.isDock())return;
+      var hd=head();
+      if(h<=hd+22){ratio=DEF;if(o.isOpen())o.setOpen(false);else aria();return}
+      ratio=Math.max(0.05,Math.min(0.8,h/screenH()));
+      if(!o.isOpen())o.setOpen(true);else fit();
+    }
+    g.setAttribute('role','slider');g.setAttribute('aria-orientation','vertical');g.setAttribute('aria-valuemin','0');g.setAttribute('aria-valuemax','80');
+    if(!g.hasAttribute('aria-label'))g.setAttribute('aria-label','面板高度，上下拖動調整，拖到底就收合');
+    g.tabIndex=0;
+    g.addEventListener('pointerdown',function(e){
+      if(o.isDock()||(e.pointerType==='mouse'&&e.button!==0))return;
+      e.preventDefault();try{g.setPointerCapture(e.pointerId)}catch(x){}
+      drag={id:e.pointerId,y:e.clientY,h:ctl.getBoundingClientRect().height};g.classList.add('on');
+    });
+    g.addEventListener('pointermove',function(e){if(drag&&e.pointerId===drag.id){e.preventDefault();setH(drag.h+(drag.y-e.clientY))}});
+    function end(e){if(drag&&e.pointerId===drag.id){drag=null;g.classList.remove('on')}}
+    g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);g.addEventListener('lostpointercapture',end);
+    g.addEventListener('keydown',function(e){
+      var k=e.key,h=o.isOpen()?ctl.getBoundingClientRect().height:head();
+      if(k==='ArrowUp')setH(o.isOpen()?h+24:h+40);
+      else if(k==='ArrowDown')setH(h-24);
+      else if(k==='Home')setH(0);
+      else if(k==='End')setH(1e5);
+      else return;
+      e.preventDefault();
+    });
+    var rt=0;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(fit,60)});
+    if(o.dockQ&&o.dockQ.addEventListener)o.dockQ.addEventListener('change',fit);
+    else if(o.dockQ&&o.dockQ.addListener)o.dockQ.addListener(fit);
+    return {fit:fit,reset:function(){ratio=DEF;fit()}};
+  }
+  function tabs(o){
+    var body=o.body,secs=[].slice.call(body.querySelectorAll('[data-tab]')),withs=[].slice.call(body.querySelectorAll('[data-with]'));
+    var list=document.createElement('div'),btns=[],cur=0,pre=o.prefix||'learn';
+    list.className='tabs';list.setAttribute('role','tablist');list.setAttribute('aria-label',o.label||'說明主題');
+    secs.forEach(function(s,i){
+      var b=document.createElement('button');b.type='button';b.className='tab';b.id=pre+'Tab'+i;
+      if(!s.id)s.id=pre+'Pane'+i;
+      b.setAttribute('role','tab');b.setAttribute('aria-controls',s.id);b.textContent=s.getAttribute('data-tab');
+      s.setAttribute('role','tabpanel');s.setAttribute('aria-labelledby',b.id);
+      b.addEventListener('click',function(){pick(i)});
+      list.appendChild(b);btns.push(b);
+    });
+    body.parentNode.insertBefore(list,body);
+    function pick(i,focus){
+      cur=(i+secs.length)%secs.length;
+      secs.forEach(function(s,j){s.hidden=j!==cur;btns[j].setAttribute('aria-selected',String(j===cur));btns[j].tabIndex=j===cur?0:-1});
+      withs.forEach(function(el){el.hidden=+el.getAttribute('data-with')!==cur});
+      body.scrollTop=0;
+      if(focus)btns[cur].focus();
+      var b=btns[cur];if(b.scrollIntoView&&list.scrollWidth>list.clientWidth)list.scrollLeft=Math.max(0,b.offsetLeft-(list.clientWidth-b.offsetWidth)/2);
+    }
+    list.addEventListener('keydown',function(e){
+      var k=e.key;
+      if(k==='ArrowRight')pick(cur+1,true);else if(k==='ArrowLeft')pick(cur-1,true);
+      else if(k==='Home')pick(0,true);else if(k==='End')pick(secs.length-1,true);else return;
+      e.preventDefault();
+    });
+    pick(0);
+    return {pick:pick,tab:function(){return btns[cur]}};
+  }
+  /* 浮層裡按 Tab：在「關閉」、目前的頁籤、內文三個地方輪流 */
+  function trap(e,items){
+    var i=items.indexOf(document.activeElement);
+    i=e.shiftKey?(i<=0?items.length-1:i-1):(i+1)%items.length;
+    e.preventDefault();items[i].focus();
+  }
+  return {panel:panel,tabs:tabs,trap:trap};
+})();
+</script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -832,14 +969,23 @@ void main(){
     const fw=Math.max(80,vw-inR),fh=Math.max(80,vh-inT-inB);
     cam.setViewOffset(vw,vh,inR/2,(inB-inT)/2,vw,vh);cam.userData.fit=Math.max(2.3*vh/fh,2.85*vh/fw);
   }
+  const tgt0=tgt.clone(),panR=new THREE.Vector3(),panU=new THREE.Vector3();let panBack=false;
+  function pan(dx,dy){
+    const k=2*cam.position.distanceTo(tgt)*Math.tan(cam.fov*PI/360)/Math.max(1,vh);
+    panR.setFromMatrixColumn(cam.matrixWorld,0);panU.setFromMatrixColumn(cam.matrixWorld,1);
+    tgt.addScaledVector(panR,-dx*k).addScaledVector(panU,dy*k);
+    const off=tgt.clone().sub(tgt0);if(off.length()>1.2)tgt.copy(tgt0).add(off.setLength(1.2));
+    panBack=false;
+  }
   function placeCam(){
+    if(panBack){tgt.lerp(tgt0,reduce?1:.14);if(tgt.distanceTo(tgt0)<.001){tgt.copy(tgt0);panBack=false}}
     const d=(cam.userData.fit||Math.max(2.3,2.85/cam.aspect))*zoom,c=Math.cos(el);
     cam.position.set(tgt.x+d*c*Math.sin(az),tgt.y+d*Math.sin(el),tgt.z+d*c*Math.cos(az));cam.lookAt(tgt);
   }
   function setFront(on){front0=on;viewBtn.textContent=on?'斜看':'正面'}
   viewBtn.addEventListener('click',()=>{
     setFront(!front0);tAz=front0?0:AZ0;tEl=front0?.06:EL0;
-    az=((az+PI)%TAU+TAU)%TAU-PI;zoom=1;
+    az=((az+PI)%TAU+TAU)%TAU-PI;zoom=1;panBack=true;
     if(reduce){az=tAz;el=tEl}else anim=true;
   });
   const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),pl=new THREE.Plane(),nrm=new THREE.Vector3(),ctr=new THREE.Vector3(),hit=new THREE.Vector3();
@@ -854,25 +1000,29 @@ void main(){
     if(gx<-2||gy<-2||gx>W+2||gy>H+2)return null;
     return[Math.min(W-.01,Math.max(0,gx)),Math.min(H-.01,Math.max(0,gy))];
   }
-  /* 框外拖曳：轉動視角、兩指縮放 */
-  const orb=new Map();let pinch0=0,zoom0=1;
+  /* 框外拖曳：一指轉動視角，兩指拖平移、開合縮放 */
+  const orb=new Map();let pinch0=0,zoom0=1,mid0=null;
   const pdist=()=>{const a=[...orb.values()];return a.length<2?0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};
-  function orbitDown(e){orb.set(e.pointerId,{x:e.clientX,y:e.clientY,m:0});if(orb.size===2){pinch0=pdist();zoom0=zoom}}
+  const pmid=()=>{const a=[...orb.values()];return {x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}};
+  function orbitDown(e){orb.set(e.pointerId,{x:e.clientX,y:e.clientY,m:0});if(orb.size===2){pinch0=pdist();zoom0=zoom;mid0=pmid()}}
   function orbitMove(e){
     const p=orb.get(e.pointerId);if(!p)return false;
     const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;p.m+=Math.abs(dx)+Math.abs(dy);
     if(orb.size===1){if(p.m>6){az-=dx*.008;el=clampEl(el+dy*.006);anim=false;if(front0&&(Math.abs(az)>.15||el>.2))setFront(false);dragHint.hidden=true}}
-    else if(orb.size===2&&pinch0>0){const d=pdist();if(d>0)zoom=Math.max(.55,Math.min(1.7,zoom0*pinch0/d))}
+    else if(orb.size===2&&pinch0>0){
+      const d=pdist();if(d>0)zoom=Math.max(.55,Math.min(1.7,zoom0*pinch0/d));
+      const m=pmid();if(mid0){pan(m.x-mid0.x,m.y-mid0.y);if(front0&&tgt.distanceTo(tgt0)>.02)setFront(false);dragHint.hidden=true}mid0=m;
+    }
     return true;
   }
-  function orbitUp(e){orb.delete(e.pointerId)}
+  function orbitUp(e){orb.delete(e.pointerId);mid0=null;for(const p of orb.values())p.m=0}
   cv.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.55,Math.min(1.7,zoom*Math.exp(e.deltaY*.0012)))},{passive:false});
   cv.addEventListener('keydown',e=>{
     const k=e.key,h=k==='ArrowLeft'?1:k==='ArrowRight'?-1:0,v=k==='ArrowUp'?1:k==='ArrowDown'?-1:0;
     if(!h&&!v)return;e.preventDefault();e.stopPropagation();az+=h*.12;el=clampEl(el+v*.08);anim=false;
   });
   cv.tabIndex=0;cv.setAttribute('role','img');cv.setAttribute('aria-label','桌上的 3D 玻璃沙畫框。在框裡拖曳可以倒沙，在框外拖曳或用方向鍵可以轉動視角。');
-  box.insertBefore(cv,box.firstChild);viewBtn.hidden=false;dragHint.hidden=false;
+  box.insertBefore(cv,box.firstChild);$('dock').hidden=false;dragHint.hidden=false;
   let t0=0,lowQ=false,ft=0,fn=0;
   /* 畫面太吃力時（每格超過約 26 毫秒）自動把解析度降一點，保持順暢 */
   function doResize(){
@@ -1093,26 +1243,32 @@ function layout(){
   const BW=box.clientWidth,BH=box.clientHeight,r=ctl.getBoundingClientRect(),dock=!!(dockQ&&dockQ.matches);
   const pr=dock?Math.max(0,BW-r.left):0,ir=dock&&panelOpen?pr+4:0,ib=dock?0:Math.max(0,BH-r.top);
   let it=$('bar').getBoundingClientRect().bottom+4;if(dock&&!panelOpen)it=Math.max(it,r.bottom+6);
-  lab.style.setProperty('--pr',pr+'px');lab.style.setProperty('--ir',ir+'px');lab.style.setProperty('--ib',ib+'px');
+  const lh=$('dock').hidden?0:Math.round($('dock').getBoundingClientRect().height);
+  lab.style.setProperty('--pr',pr+'px');lab.style.setProperty('--ir',ir+'px');lab.style.setProperty('--ib',ib+'px');lab.style.setProperty('--lh',lh+'px');
   V.inset(it,ir,ib?ib+4:0);
 }
-$('fold').addEventListener('click',()=>{
-  panelOpen=!panelOpen;ctl.dataset.open=panelOpen;$('fold').textContent=panelOpen?'收合':'展開';$('fold').setAttribute('aria-expanded',panelOpen);layout();
-});
+function setPanel(open){
+  panelOpen=open;ctl.dataset.open=panelOpen;$('fold').textContent=panelOpen?'收合':'展開';$('fold').setAttribute('aria-expanded',panelOpen);
+  if(panelP)panelP.fit();layout();
+}
+$('fold').addEventListener('click',()=>setPanel(!panelOpen));
+/* 直拿時拖面板上方的橫槓調整高度，拖到最低就收合 */
+const panelP=LabUI.panel({ctl,body:$('ctlBody'),grip:$('grip'),dockQ,isDock:()=>!!(dockQ&&dockQ.matches),isOpen:()=>panelOpen,setOpen:setPanel});
 /* 原理說明浮層 */
 let learnFrom=null;
+const learnTabs=LabUI.tabs({body:$('learnBody')});
 function openLearn(){learnFrom=document.activeElement;$('learn').hidden=false;$('learnX').focus()}
 function closeLearn(){if($('learn').hidden)return;$('learn').hidden=true;if(learnFrom&&learnFrom.focus)learnFrom.focus()}
 $('more').addEventListener('click',openLearn);$('learnX').addEventListener('click',closeLearn);$('learnBg').addEventListener('click',closeLearn);
 window.addEventListener('keydown',e=>{
   if($('learn').hidden)return;
   if(e.key==='Escape'){e.preventDefault();closeLearn()}
-  else if(e.key==='Tab'){e.preventDefault();(document.activeElement===$('learnX')?$('learnBody'):$('learnX')).focus()}
+  else if(e.key==='Tab')LabUI.trap(e,[$('learnX'),learnTabs.tab(),$('learnBody')]);
 },true);
 
 /* ---------- loop ---------- */
 seed();
-const ro=new ResizeObserver(()=>{V.resize();layout()});ro.observe(box);ro.observe(ctl);V.resize();layout();
+const ro=new ResizeObserver(()=>{V.resize();layout()});ro.observe(box);ro.observe(ctl);V.resize();layout();panelP.fit();
 let last=performance.now();
 function frame(t){
   const dt=Math.min(.033,Math.max(0,(t-last)/1000));last=t;

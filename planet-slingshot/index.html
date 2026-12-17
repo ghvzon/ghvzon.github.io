@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>行星彈弓實驗室</title>
-<meta name="claude:search" content="行星彈弓實驗室：一整片往四面八方鋪開的 3D 引力網，星球把格線網子壓出凹洞。「太陽系」場景裡水星、金星、地球和月球、火星、木星、土星各自繞著太陽運行，並在網子上留下自己的軌跡。操作面板分四組：生成（拋出、定點）、星球（衛星、隕石、小行星、行星、巨行星、恆星、黑洞、一整個星系）、操作（觀察、新增、移動、刪除）、控制（預測線、星球會動）。選「拋出」再按「新增」，在網子上按住往後拉再放手，就把選的那種星球照預測線拋出去；選「定點」就直接放在點的地方；建立一顆之後自動切到「移動」，不會連續新增。看衛星繞著星球轉、撞上去，還是被甩得一去不回，練習重力彈弓加速；沒有邊界，最多 30 顆星球。左下角第一排切換上帝視角、行星視角、地表視角，第二排是鎖定、網格、俯視、中央；地表視角是站在星球表面一個定點看外太空，腳下有地平線，太陽、月球和行星會升起落下。旁邊是星球列表，點名字跟著它看，點 × 刪掉。有脫離速度表、七個場景（太陽系、三體星系、一顆太陽、彈弓練習、兩顆行星、雙星、空白），三體星系是三顆恆星走成 8 字形；黑洞會吞掉靠太近的東西；三種視角都能新增、移動、刪除；右上角有還原和重做，拋錯了可以讓星球回到原本的軌道，滿版畫面，一指轉視角、兩指平移和縮放，操作面板可以收合，按「說明」打開軌道和重力彈弓的原理浮層。配色和聲波沙畫實驗室、傾斜沙盒同一套：冷灰實驗桌、黃銅強調色。">
+<meta name="claude:search" content="行星彈弓實驗室：一整片往四面八方鋪開的 3D 引力網，星球把格線網子壓出凹洞。「太陽系」場景裡水星、金星、地球和月球、火星、木星、土星各自繞著太陽運行，並在網子上留下自己的軌跡。操作面板分四組：生成（拋出、定點）、星球（衛星、隕石、小行星、行星、巨行星、恆星、黑洞、一整個星系）、操作（觀察、新增、移動、刪除）、控制（預測線、星球會動）。選「拋出」再按「新增」，在網子上按住往後拉再放手，就把選的那種星球照預測線拋出去；選「定點」就直接放在點的地方；建立一顆之後自動切到「移動」，不會連續新增。看衛星繞著星球轉、撞上去，還是被甩得一去不回，練習重力彈弓加速；沒有邊界，最多 30 顆星球。左下角第一排切換上帝視角、行星視角、地表視角，第二排是鎖定、網格、俯視、中央；地表視角是站在星球表面一個定點看外太空，腳下有地平線，太陽、月球和行星會升起落下。旁邊是星球列表，點名字跟著它看，點 × 刪掉。有脫離速度表、七個場景（太陽系、三體星系、一顆太陽、彈弓練習、兩顆行星、雙星、空白），三體星系是三顆恆星走成 8 字形；黑洞會吞掉靠太近的東西；三種視角都能新增、移動、刪除；右上角有還原和重做，拋錯了可以讓星球回到原本的軌道，滿版畫面，一指轉視角、兩指平移和縮放，操作面板可以收合，直拿時拖動面板上方的橫槓調高度，按「說明」打開用頁籤分主題的原理浮層（軌道、重力彈弓、動手試試看、操作小提醒）。配色和聲波沙畫實驗室、傾斜沙盒同一套：冷灰實驗桌、黃銅強調色。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
@@ -63,18 +63,33 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 .cx:hover{background:#b3402e;border-color:#b3402e}
 @media (max-width:419px){.sg{padding:0 9px;font-size:12px}}
 
+/* 統一介面：面板上方的橫槓（直拿時拖它調整面板高度），說明浮層的頁籤 */
+.grip{flex:none;align-self:stretch;height:22px;display:flex;align-items:center;justify-content:center;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:10px}
+.grip i{display:block;width:46px;height:5px;border-radius:3px;background:var(--muted);opacity:.55;pointer-events:none}
+.grip:hover i,.grip.on i{opacity:1;background:var(--accent)}
+.grip:focus-visible{outline-offset:-3px}
+.ctl[data-open="false"]{height:auto!important}
+.tabs{flex:none;display:flex;gap:2px;padding:0 10px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);background:var(--surface)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:0;background:none;padding:8px 10px;min-height:44px;font:500 14px/1.3 var(--body);color:var(--muted);white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-1px;cursor:pointer}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);font-weight:700;border-bottom-color:var(--accent)}
+.tab:focus-visible{outline-offset:-3px}
+@media (max-width:420px){.tabs{padding:0 6px}.tab{padding:8px 7px;font-size:13px}}
+
 /* 操作面板 */
-.ctl{position:absolute;z-index:3;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 16px));max-height:calc(100% - 64px);overflow:auto;overscroll-behavior:contain;display:grid;gap:7px;min-width:0;padding:10px 12px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
-.ctl-body{display:grid;gap:7px;min-width:0}
-.ctl[data-open="false"]{width:min(400px,calc(100% - 16px));padding:8px 12px}
+.ctl{position:absolute;z-index:3;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 16px));max-height:calc(100% - 64px);overflow:hidden;display:flex;flex-direction:column;gap:7px;min-width:0;padding:0 12px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.ctl-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;gap:7px;min-width:0;align-content:start;padding:2px;margin:-2px}
+.ctl[data-open="false"]{width:min(400px,calc(100% - 16px));padding:0 12px 8px}
 .ctl[data-open="false"] .ctl-body,.ctl[data-open="false"] .more2{display:none}
 .ctl[data-open="false"] .deg{font-size:24px}
 .ctl[data-open="false"] .dial{width:46px;height:46px}
 .fold{align-self:center;flex:none;min-width:48px;min-height:44px;padding:4px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;font-size:13px;line-height:1.2;cursor:pointer;white-space:nowrap}
 .fold:hover{border-color:var(--accent)}
 
-.ctl{display:grid;gap:7px;min-width:0}
-.read{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:12px}
+.ctl{gap:7px;min-width:0}
+.grip{margin-bottom:-5px}
+.read{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:12px}
 .deg{font:600 30px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em;min-width:2.6ch;display:grid;gap:3px}
 .deg small{font:500 12px/1.2 var(--body);color:var(--muted);letter-spacing:0;white-space:nowrap}
 .state{display:grid;gap:2px;justify-items:start;font-size:12px;line-height:1.35;color:var(--muted);white-space:nowrap;overflow:hidden;font-variant-numeric:tabular-nums}
@@ -112,7 +127,8 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 @media (max-height:700px) and (orientation:portrait){.btn{min-height:36px}.kind{min-height:32px}}
 @media (orientation:landscape) and (min-width:700px){
   .ctl,.ctl[data-open="false"]{left:auto;transform:none;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));bottom:auto;width:340px;max-height:calc(100% - 20px)}
-  .ctl{gap:10px;padding:12px 14px 14px}
+  .ctl{gap:10px;padding:12px 14px 14px;height:auto!important}
+  .grip{display:none}
   .ctl-body{gap:10px}
 }
 @media (orientation:landscape) and (min-width:700px) and (min-height:600px){.btn{min-height:44px}.kind{min-height:40px;font-size:13px}.deg{font-size:36px}.dial{width:76px;height:76px}}
@@ -121,13 +137,14 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
 /* 原理說明浮層 */
 .modal{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 .modal-bg{position:absolute;inset:0;background:rgba(5,8,11,.66);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
-.modal-card{position:relative;width:min(920px,100%);max-height:100%;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6);overflow:hidden}
+.modal-card{position:relative;width:min(640px,100%);height:min(720px,100%);max-height:100%;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6);overflow:hidden}
 .modal-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line);background:var(--surface)}
 .modal-head h2{font:900 18px/1.3 var(--display);letter-spacing:.03em}
 .modal-body{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px;display:grid;gap:16px;align-content:start}
 .lede{margin:0;color:var(--muted);max-width:36em}
 .cols{display:grid;gap:16px}
-@media (min-width:760px){.modal-body{padding:20px}.cols{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}}
+@media (min-width:760px){.modal-body{padding:20px}}
+.modal-head{border-bottom:0}
 
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:12px}
 .panel h3{font:700 17px/1.4 var(--body)}
@@ -167,6 +184,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
   <span class="drag" id="drag">新增：按住往後拉，放手就把衛星拋出去</span>
   <div class="toast" id="toast" role="status" hidden></div>
   <section class="ctl" id="ctl" aria-label="操作面板" data-open="true">
+    <div class="grip" id="grip"><i></i></div>
     <div class="read">
       <div class="deg"><span id="deg">—</span><small>% 脫離速度</small></div>
       <div class="state"><span class="pill" id="pill">等你拋出</span><span class="more2" id="st1">在軌 0・飛走 0</span><span class="more2" id="st2">撞上 0・彈弓 0</span></div>
@@ -231,9 +249,9 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="learnT">
     <header class="modal-head"><h2 id="learnT">原理說明</h2><button class="fold" id="learnX" type="button">關閉</button></header>
     <div class="modal-body" id="learnBody" tabindex="0">
-      <p class="lede">星球把這張網子壓出一個個凹洞，衛星就像在網子上滾的小鋼珠。丟得太慢會掉進洞裡，太快會一去不回，剛剛好就一圈一圈繞下去。</p>
+      <p class="lede" data-with="0">星球把這張網子壓出一個個凹洞，衛星就像在網子上滾的小鋼珠。丟得太慢會掉進洞裡，太快會一去不回，剛剛好就一圈一圈繞下去。</p>
       <div class="cols">
-        <section class="panel">
+        <section class="panel" data-tab="為什麼繞圈或飛走">
           <h3>為什麼有的繞圈、有的飛走？</h3>
           <ol>
             <li><b>引力一直把衛星往星球拉。</b>網子上的凹洞就是引力：星球越重，洞越深、越陡。</li>
@@ -243,7 +261,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
             <li><b>行星繞恆星也是同一回事。</b>在「太陽系」裡，每顆行星後面拖著自己走過的軌跡：水星離太陽近，一下就繞完一圈；土星離得遠，要慢慢走。月球則是一邊繞地球、一邊跟著地球繞太陽。</li>
           </ol>
         </section>
-        <section class="panel">
+        <section class="panel" data-tab="重力彈弓">
           <h3>重力彈弓是什麼？</h3>
           <ol>
             <li><b>星球要在動才有用。</b>衛星從一顆移動中的星球後面追上去、擦身而過，會被順手帶一把，飛出來比原來更快。</li>
@@ -252,7 +270,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
             <li>真的太空船也這樣省燃料。航海家號就是靠木星和土星一路甩，才飛出太陽系。</li>
           </ol>
         </section>
-        <section class="panel">
+        <section class="panel" data-tab="動手試試看">
           <h3>動手試試看</h3>
           <ul>
             <li>打開「太陽系」，操作選「觀察」再點一顆行星，鏡頭焦點會鎖定在它身上，跟著它繞太陽。比比看水星和土星誰轉得快；速度可以切到 ×4。</li>
@@ -269,7 +287,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
             <li>關掉「預測線」，只靠感覺瞄準。</li>
           </ul>
         </section>
-        <section class="panel">
+        <section class="panel" data-tab="操作小提醒">
           <h3>操作小提醒</h3>
           <ul>
             <li>面板分四組。「生成」選怎麼放：「拋出」是按住、往後拉、放手，照預測線飛出去；「定點」是點哪裡就放哪裡。「星球」選放什麼：衛星、隕石、小行星、行星、巨行星、恆星、黑洞，或一整個星系。</li>
@@ -291,16 +309,113 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent;touch-
             <li>用滑鼠：按住右鍵拖是轉視角，按住 Alt 拖是平移，滾輪是縮放。</li>
             <li>「網格」亮著時看得到網子；按一下把整張網子收起來，只留星球、衛星和軌跡浮在星空裡。網子收起來時引力還在。</li>
             <li>按「俯視」從正上方看；視角轉亂了，按「斜看」就回到原本的角度。</li>
-            <li>面板右上角的「收合」可以把操作面板縮成一條，畫面就更大。</li>
+            <li>直拿時，面板上方的橫槓可以上下拖，調整面板高度；拖到最低就自動收合成一條。面板右上角的「收合」也能把面板縮成一條，畫面就更大。面板裡的按鈕放不下時，在面板裡上下捲動。</li>
             <li>速度表：指針在綠色區，衛星會留在星球身邊；超過長刻度就飛走。它是照拉力最強的那顆星球算的。</li>
           </ul>
         </section>
       </div>
-      <p class="fine">本頁用牛頓萬有引力在平面上計算，衛星之間不會互相吸引。凹下去的網子只是幫助想像引力的比喻，星球的大小、重量和距離也不是真實比例。「太陽系」場景把行星彼此之間的拉力調得很小，軌道才排得穩；行星對衛星的拉力不變。</p>
+      <p class="fine" data-with="0">本頁用牛頓萬有引力在平面上計算，衛星之間不會互相吸引。凹下去的網子只是幫助想像引力的比喻，星球的大小、重量和距離也不是真實比例。「太陽系」場景把行星彼此之間的拉力調得很小，軌道才排得穩；行星對衛星的拉力不變。</p>
     </div>
   </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* 統一介面共用：直拿時操作面板可拖高度、說明浮層的頁籤 */
+var LabUI=(function(){
+  "use strict";
+  var DEF=1/3.3;
+  function panel(o){
+    var ctl=o.ctl,body=o.body,g=o.grip,ratio=DEF,drag=null,lastHead=0;
+    function screenH(){var p=ctl.offsetParent;return (p&&p.clientHeight)||window.innerHeight||document.documentElement.clientHeight}
+    function head(){
+      if(!o.isOpen()||body.offsetParent===null)return lastHead||ctl.getBoundingClientRect().height+16;
+      var cs=getComputedStyle(ctl);
+      lastHead=body.getBoundingClientRect().top-ctl.getBoundingClientRect().top+parseFloat(cs.paddingBottom||0)+parseFloat(cs.borderBottomWidth||0);
+      return lastHead;
+    }
+    function maxH(hd){return Math.min(Math.round(screenH()*0.8),Math.ceil(hd+body.scrollHeight+2))}
+    function aria(){
+      var open=o.isOpen();
+      g.setAttribute('aria-valuenow',open?Math.round(ratio*100):0);
+      g.setAttribute('aria-valuetext',open?'面板高度約畫面的 '+Math.round(ctl.getBoundingClientRect().height/screenH()*100)+'%':'已收合');
+    }
+    function fit(){
+      if(o.isDock()||!o.isOpen()){ctl.style.height='';aria();return}
+      var hd=head(),mx=Math.max(hd+40,maxH(hd)),h=Math.max(hd+40,Math.min(ratio*screenH(),mx));
+      ctl.style.height=Math.round(h)+'px';aria();
+      if(o.changed)o.changed();
+    }
+    function setH(h){
+      if(o.isDock())return;
+      var hd=head();
+      if(h<=hd+22){ratio=DEF;if(o.isOpen())o.setOpen(false);else aria();return}
+      ratio=Math.max(0.05,Math.min(0.8,h/screenH()));
+      if(!o.isOpen())o.setOpen(true);else fit();
+    }
+    g.setAttribute('role','slider');g.setAttribute('aria-orientation','vertical');g.setAttribute('aria-valuemin','0');g.setAttribute('aria-valuemax','80');
+    if(!g.hasAttribute('aria-label'))g.setAttribute('aria-label','面板高度，上下拖動調整，拖到底就收合');
+    g.tabIndex=0;
+    g.addEventListener('pointerdown',function(e){
+      if(o.isDock()||(e.pointerType==='mouse'&&e.button!==0))return;
+      e.preventDefault();try{g.setPointerCapture(e.pointerId)}catch(x){}
+      drag={id:e.pointerId,y:e.clientY,h:ctl.getBoundingClientRect().height};g.classList.add('on');
+    });
+    g.addEventListener('pointermove',function(e){if(drag&&e.pointerId===drag.id){e.preventDefault();setH(drag.h+(drag.y-e.clientY))}});
+    function end(e){if(drag&&e.pointerId===drag.id){drag=null;g.classList.remove('on')}}
+    g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);g.addEventListener('lostpointercapture',end);
+    g.addEventListener('keydown',function(e){
+      var k=e.key,h=o.isOpen()?ctl.getBoundingClientRect().height:head();
+      if(k==='ArrowUp')setH(o.isOpen()?h+24:h+40);
+      else if(k==='ArrowDown')setH(h-24);
+      else if(k==='Home')setH(0);
+      else if(k==='End')setH(1e5);
+      else return;
+      e.preventDefault();
+    });
+    var rt=0;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(fit,60)});
+    if(o.dockQ&&o.dockQ.addEventListener)o.dockQ.addEventListener('change',fit);
+    else if(o.dockQ&&o.dockQ.addListener)o.dockQ.addListener(fit);
+    return {fit:fit,reset:function(){ratio=DEF;fit()}};
+  }
+  function tabs(o){
+    var body=o.body,secs=[].slice.call(body.querySelectorAll('[data-tab]')),withs=[].slice.call(body.querySelectorAll('[data-with]'));
+    var list=document.createElement('div'),btns=[],cur=0,pre=o.prefix||'learn';
+    list.className='tabs';list.setAttribute('role','tablist');list.setAttribute('aria-label',o.label||'說明主題');
+    secs.forEach(function(s,i){
+      var b=document.createElement('button');b.type='button';b.className='tab';b.id=pre+'Tab'+i;
+      if(!s.id)s.id=pre+'Pane'+i;
+      b.setAttribute('role','tab');b.setAttribute('aria-controls',s.id);b.textContent=s.getAttribute('data-tab');
+      s.setAttribute('role','tabpanel');s.setAttribute('aria-labelledby',b.id);
+      b.addEventListener('click',function(){pick(i)});
+      list.appendChild(b);btns.push(b);
+    });
+    body.parentNode.insertBefore(list,body);
+    function pick(i,focus){
+      cur=(i+secs.length)%secs.length;
+      secs.forEach(function(s,j){s.hidden=j!==cur;btns[j].setAttribute('aria-selected',String(j===cur));btns[j].tabIndex=j===cur?0:-1});
+      withs.forEach(function(el){el.hidden=+el.getAttribute('data-with')!==cur});
+      body.scrollTop=0;
+      if(focus)btns[cur].focus();
+      var b=btns[cur];if(b.scrollIntoView&&list.scrollWidth>list.clientWidth)list.scrollLeft=Math.max(0,b.offsetLeft-(list.clientWidth-b.offsetWidth)/2);
+    }
+    list.addEventListener('keydown',function(e){
+      var k=e.key;
+      if(k==='ArrowRight')pick(cur+1,true);else if(k==='ArrowLeft')pick(cur-1,true);
+      else if(k==='Home')pick(0,true);else if(k==='End')pick(secs.length-1,true);else return;
+      e.preventDefault();
+    });
+    pick(0);
+    return {pick:pick,tab:function(){return btns[cur]}};
+  }
+  /* 浮層裡按 Tab：在「關閉」、目前的頁籤、內文三個地方輪流 */
+  function trap(e,items){
+    var i=items.indexOf(document.activeElement);
+    i=e.shiftKey?(i<=0?items.length-1:i-1):(i+1)%items.length;
+    e.preventDefault();items[i].focus();
+  }
+  return {panel:panel,tabs:tabs,trap:trap};
+})();
+</script>
 <script>
 {
 /* 地球的衛星影像（NASA Blue Marble，2048×1024 的 JPEG） */
@@ -1329,18 +1444,23 @@ function layout(){
   lab.style.setProperty('--pr',pr+'px');lab.style.setProperty('--ir',ir+'px');lab.style.setProperty('--ib',ib+'px');lab.style.setProperty('--lh',lh+'px');
   V.inset(it,ir,(ib?ib+4:0)+lh+8);
 }
-$('fold').addEventListener('click',()=>{
-  panelOpen=!panelOpen;ctl.dataset.open=panelOpen;$('fold').textContent=panelOpen?'收合':'展開';$('fold').setAttribute('aria-expanded',panelOpen);layout();
-});
+function setPanel(open){
+  panelOpen=open;ctl.dataset.open=panelOpen;$('fold').textContent=panelOpen?'收合':'展開';$('fold').setAttribute('aria-expanded',panelOpen);
+  if(panelP)panelP.fit();layout();
+}
+$('fold').addEventListener('click',()=>setPanel(!panelOpen));
+/* 直拿時拖面板上方的橫槓調整高度，拖到最低就收合 */
+const panelP=LabUI.panel({ctl,body:$('ctlBody'),grip:$('grip'),dockQ,isDock:()=>!!(dockQ&&dockQ.matches),isOpen:()=>panelOpen,setOpen:setPanel});
 /* 原理說明浮層 */
 let learnFrom=null;
+const learnTabs=LabUI.tabs({body:$('learnBody')});
 function openLearn(){learnFrom=document.activeElement;$('learn').hidden=false;$('learnX').focus()}
 function closeLearn(){if($('learn').hidden)return;$('learn').hidden=true;if(learnFrom&&learnFrom.focus)learnFrom.focus()}
 $('more').addEventListener('click',openLearn);$('learnX').addEventListener('click',closeLearn);$('learnBg').addEventListener('click',closeLearn);
 window.addEventListener('keydown',e=>{
   if($('learn').hidden)return;
   if(e.key==='Escape'){e.preventDefault();closeLearn()}
-  else if(e.key==='Tab'){e.preventDefault();(document.activeElement===$('learnX')?$('learnBody'):$('learnX')).focus()}
+  else if(e.key==='Tab')LabUI.trap(e,[$('learnX'),learnTabs.tab(),$('learnBody')]);
 });
 
 /* ---------- 手指與滑鼠 ---------- */
@@ -1505,7 +1625,7 @@ V=make3D()||make2D();
 loadScene('solar');
 const relayout=()=>{V.resize();layout()};
 if(window.ResizeObserver){const ro=new ResizeObserver(relayout);ro.observe(box);ro.observe(ctl);ro.observe($('dock'))}else window.addEventListener('resize',relayout);
-relayout();hint();
+relayout();panelP.fit();hint();
 let last=0,uiT=1;
 function frame(t){
   const dt=Math.min(.05,Math.max(0,(t-last)/1000));last=t;

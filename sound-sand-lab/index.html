@@ -2,14 +2,14 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>聲波沙畫實驗室</title>
-<meta name="claude:search" content="聲波沙畫互動實驗頁。振動板和頻率滑桿、共振圖案按鈕排在同一個畫面裡，拖動頻率時沙粒會在方形板上跳動，排成克拉尼圖形，也能播放對應頻率的聲音、自動掃頻，或用自己的聲音（錄音檔，獨立開啟時可用麥克風）讓沙子跟著音高排圖案。振動板以 3D 呈現，像擺在木桌上的實驗器材，可以拖曳轉動視角、縮放或切到俯視；打開「空間波動」開關，會把圖案延伸成立體駐波，板上的沙線成為空間節面的截面，還能用加減鈕增加空間裡的白色塵點，看節面成形。深色金屬板配金色沙粒，往下捲有原理說明。又稱 Chladni figures、cymatics、聲音可視化。">
+<meta name="claude:search" content="聲波沙畫互動實驗頁。振動板滿版，操作面板分頻率、來源、顯示三組，可以收合、拖動橫槓調高度；拖動頻率時沙粒會在方形板上跳動，排成克拉尼圖形，也能播放對應頻率的聲音、自動掃頻，或用自己的聲音（錄音檔，獨立開啟時可用麥克風）讓沙子跟著音高排圖案。振動板以 3D 呈現，像擺在木桌上的實驗器材，可以拖曳轉動視角、兩指平移縮放，或按左下角切到俯視；打開「空間波動」開關，會把圖案延伸成立體駐波，板上的沙線成為空間節面的截面，還能用加減鈕增加空間裡的白色塵點，看節面成形。深色金屬板配金色沙粒，按「說明」打開用頁籤分主題的原理浮層。又稱 Chladni figures、cymatics、聲音可視化。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
 <style>
-/* 版面：第一屏就是整個實驗台（板子在上、操作在下，剛好一個螢幕高）；原理說明在第二屏。寬螢幕改成左板右控。冷灰實驗桌、黃銅強調色，板子永遠是黑鋼板。 */
+/* 版面：和行星彈弓、傾斜沙盒同一套。場景滿版，標題浮在左上、「說明」在右上；操作面板直拿在下方（上方橫槓可拖高度）、橫拿靠右；原理說明是浮層，用頁籤分主題；視角按鈕在左下角。冷灰實驗桌、黃銅強調色，板子永遠是黑鋼板。 */
 :root{--bg:#e8ecf0;--surface:#f6f8fa;--ink:#16202b;--muted:#566473;--line:#c8d0d9;--accent:#95590c;--on-accent:#fff;--good:#1f7a4d;
   --plate:#12171d;--display:"Noto Serif TC","Songti TC",serif;--body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0c1116;--surface:#151c24;--ink:#e7ecf1;--muted:#93a1b0;--line:#2a3541;--accent:#e2b05a;--on-accent:#1b1305;--good:#5fd39a}}
@@ -17,7 +17,9 @@
 *{box-sizing:border-box}
 html,body{height:100%}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 var(--body)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 var(--body);overflow:hidden;overscroll-behavior:none}
+h3{text-wrap:balance;margin:0}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 h1,h2{text-wrap:balance;margin:0}
 button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
@@ -27,43 +29,53 @@ button{font:inherit;color:inherit}
 <body>
 
 <style>
-.screen{height:100%;min-height:430px;max-width:1100px;margin:0 auto;padding:10px 16px 12px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px}
-.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.bar h1{font:900 19px/1.3 var(--display);letter-spacing:.03em}
-.more{border:0;background:none;padding:4px 0 4px 8px;font-size:13px;font-weight:500;color:var(--accent);cursor:pointer;white-space:nowrap}
-.stage{container-type:size;display:grid;place-items:center;min-height:0;min-width:0;padding:6px}
+.screen{position:fixed;inset:0;--pr:0px;--pb:0px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.stage{position:absolute;inset:0;container-type:size;display:grid;place-items:center;min-height:0;min-width:0;padding:max(56px,calc(env(safe-area-inset-top) + 46px)) calc(var(--pr) + 12px) calc(var(--pb) + 12px) 12px}
 .plate{position:relative;width:min(100cqw,100cqh);aspect-ratio:1;background:var(--plate);border-radius:6px;overflow:hidden;box-shadow:0 0 0 1px #000,0 0 0 6px #2b333d,0 6px 18px rgba(0,0,0,.25)}
 .plate canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
 .plate::after{content:"";position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px;border-radius:50%;background:#5b6672;box-shadow:inset 0 0 0 2px #2b333d;pointer-events:none}
 .stage.is3d{padding:0}
-.is3d .plate{width:100%;height:100%;aspect-ratio:auto;background:none;box-shadow:none;border-radius:10px}
+.is3d .plate{width:100%;height:100%;aspect-ratio:auto;background:none;box-shadow:none;border-radius:0}
 .is3d .plate::after{display:none}
-.is3d .plate canvas{cursor:grab;touch-action:none}
+.is3d .plate canvas{cursor:grab;touch-action:none;outline-offset:-3px}
 .is3d .plate canvas:active{cursor:grabbing}
-.view,.drag{position:absolute;font-size:12px;line-height:1.3;color:#fff;background:rgba(18,23,29,.74);border-radius:999px}
-.view{top:8px;right:8px;min-width:56px;min-height:36px;padding:4px 12px;border:1px solid rgba(255,255,255,.28);font-weight:700;font-size:13px;cursor:pointer}
-.drag{left:8px;bottom:8px;padding:3px 10px;pointer-events:none}
-.sw{right:auto;left:8px;padding-left:44px}
-.sw::before{content:"";position:absolute;left:11px;top:50%;width:24px;height:14px;margin-top:-7px;border-radius:7px;background:rgba(255,255,255,.3)}
-.sw::after{content:"";position:absolute;left:13px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:#fff}
-.sw[aria-checked="true"]::before{background:#e2b05a}
-.sw[aria-checked="true"]::after{left:23px}
 .stage.space .plate{background:#090d12}
-.dust{position:absolute;left:8px;top:50px;display:flex;align-items:center;gap:2px;padding:2px;color:#fff;background:rgba(18,23,29,.74);border:1px solid rgba(255,255,255,.28);border-radius:999px;font-size:13px;font-variant-numeric:tabular-nums}
-.dust span{padding:0 4px;min-width:6.6em;text-align:center}
-.dust button{width:38px;height:32px;border:0;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-size:18px;font-weight:700;line-height:1;cursor:pointer}
-.dust button:disabled{opacity:.35;cursor:default}
-</style>
-<main class="screen" id="lab">
-  <header class="bar">
-    <h1>聲波沙畫實驗室</h1>
-    <button class="more" id="more" type="button">原理說明 ↓</button>
-  </header>
-  <div class="stage" id="stage"><div class="plate" id="box"><canvas id="plate" role="img" aria-label="沙粒在振動板上排出的圖案"></canvas><button class="view sw" id="space" type="button" role="switch" aria-checked="false" hidden>空間波動</button><div class="dust" id="dust" role="group" aria-label="空間塵點數量" hidden><button id="dustMinus" type="button" aria-label="減少塵點">－</button><span id="dustN">塵點 16,000</span><button id="dustPlus" type="button" aria-label="增加塵點">＋</button></div><button class="view" id="view" type="button" hidden>俯視</button><span class="drag" id="drag" hidden>拖曳可轉動視角</span></div></div>
+.bar{position:absolute;z-index:2;left:0;top:0;right:var(--pr);padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}
+.bar h1{font:900 19px/1.3 var(--display);letter-spacing:.03em;color:var(--ink);text-shadow:0 0 8px var(--bg),0 0 2px var(--bg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.stage.space~.bar h1{color:#f1f4f7;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.tops{display:flex;gap:6px;flex:none;pointer-events:auto}
+.view{min-width:56px;min-height:38px;white-space:nowrap;padding:4px 12px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:rgba(18,23,29,.74);color:#fff;font-weight:700;font-size:13px;line-height:1.3;cursor:pointer}
+.view:focus-visible{outline-color:#e2b05a}
+.drag{position:absolute;z-index:1;left:max(8px,env(safe-area-inset-left));bottom:calc(var(--pb) + 8px);padding:3px 10px;font-size:12px;line-height:1.3;color:#fff;background:rgba(18,23,29,.74);border-radius:999px;pointer-events:none}
+.dock:not([hidden])~.drag{bottom:calc(var(--pb) + 58px)}
+.dock{position:absolute;z-index:2;left:max(8px,env(safe-area-inset-left));bottom:calc(var(--pb) + 8px);display:flex;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.28);background:rgba(18,23,29,.86)}
+.sg{flex:1 1 auto;min-width:56px;min-height:40px;padding:0 13px;border:0;background:none;color:#fff;font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap;cursor:pointer}
+.sg+.sg{border-left:1px solid rgba(255,255,255,.2)}
+.sg:focus-visible{outline-color:#e2b05a;outline-offset:-3px}
 
-<style>
-.ctl{display:grid;gap:8px;min-width:0}
-.read{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px}
+/* 統一介面：面板上方的橫槓（直拿時拖它調整面板高度），說明浮層的頁籤 */
+.grip{flex:none;align-self:stretch;height:22px;display:flex;align-items:center;justify-content:center;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:10px}
+.grip i{display:block;width:46px;height:5px;border-radius:3px;background:var(--muted);opacity:.55;pointer-events:none}
+.grip:hover i,.grip.on i{opacity:1;background:var(--accent)}
+.grip:focus-visible{outline-offset:-3px}
+.ctl[data-open="false"]{height:auto!important}
+.tabs{flex:none;display:flex;gap:2px;padding:0 10px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);background:var(--surface)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:0;background:none;padding:8px 10px;min-height:44px;font:500 14px/1.3 var(--body);color:var(--muted);white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-1px;cursor:pointer}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{color:var(--ink);font-weight:700;border-bottom-color:var(--accent)}
+.tab:focus-visible{outline-offset:-3px}
+@media (max-width:420px){.tabs{padding:0 6px}.tab{padding:8px 7px;font-size:13px}}
+
+/* 操作面板：上排讀數＋收合，中間每組一排（左邊組名、右邊按鈕），最下排是通用按鈕 */
+.ctl{position:absolute;z-index:3;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 16px));max-height:calc(100% - 64px);overflow:hidden;display:flex;flex-direction:column;gap:8px;min-width:0;padding:0 12px 12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.grip{margin-bottom:-6px}
+.ctl-body{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;display:grid;gap:9px;min-width:0;align-content:start;padding:2px;margin:-2px}
+.ctl[data-open="false"]{padding:0 12px 8px}
+.ctl[data-open="false"] .ctl-body{display:none}
+.fold{flex:none;min-width:48px;min-height:44px;padding:4px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);font-weight:700;font-size:13px;line-height:1.2;cursor:pointer;white-space:nowrap}
+.fold:hover{border-color:var(--accent)}
+.read{flex:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px}
 .hz{font:600 30px/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.02em;min-width:4.6ch}
 .hz small{font-size:13px;font-weight:500;color:var(--muted);margin-left:3px}
 .read canvas{width:100%;height:34px;display:block}
@@ -71,25 +83,41 @@ button{font:inherit;color:inherit}
 .pill{font-size:12px;font-weight:700;padding:1px 9px;border-radius:999px;border:1.5px solid var(--line);color:var(--muted)}
 .pill[data-s="near"]{border-color:var(--accent);color:var(--accent)}
 .pill[data-s="on"]{border-color:var(--good);background:var(--good);color:var(--surface)}
-.meter{display:block;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
+.meter{flex:none;display:block;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
 .meter b{display:block;height:100%;width:0;background:var(--accent);border-radius:3px}
+.row{display:grid;grid-template-columns:2.5em minmax(0,1fr);align-items:center;gap:6px;min-width:0}
+.row.top{align-items:start}
+.row.top>.cap{padding-top:12px}
+.cap{font-size:12px;line-height:1.2;color:var(--muted);margin:0;letter-spacing:.04em;white-space:nowrap}
+.fcol{display:grid;gap:6px;min-width:0}
 .freq{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:6px;align-items:end}
 .track{display:grid;min-width:0}
 .ticks{position:relative;height:8px;margin:0 11px}
 .ticks s{position:absolute;bottom:0;width:2px;margin-left:-1px;height:7px;background:var(--muted);opacity:.55;border-radius:1px}
 .track input{width:100%;height:32px;margin:0;accent-color:var(--accent)}
-.btns{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
-.btns .btn{font-size:13px}
-@media (max-width:345px){.btns .btn{font-size:11.5px}}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;min-width:0}
+.btns.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .btn{min-height:42px;padding:4px 2px;border-radius:8px;border:1.5px solid var(--line);background:var(--surface);font-weight:500;font-size:14px;cursor:pointer;line-height:1.2;white-space:nowrap}
 .btn:hover{border-color:var(--accent)}
 .btn[aria-pressed="true"],.btn.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
 .btn:disabled{opacity:.5;cursor:default}
+@media (max-width:345px){.btn{font-size:12.5px}}
 .chips{display:flex;gap:6px;overflow-x:auto;min-width:0;padding:3px;margin:-3px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 50px;display:grid;gap:2px;justify-items:center;padding:4px 2px 3px;border-radius:7px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;font:500 11px/1.2 var(--mono);font-variant-numeric:tabular-nums}
 .chip canvas{width:38px;height:38px;border-radius:3px;display:block;background:var(--plate)}
 .chip[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.shows{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.tog{position:relative;flex:1 1 auto;padding:4px 10px 4px 44px;text-align:left}
+.tog::before{content:"";position:absolute;left:10px;top:50%;width:26px;height:16px;margin-top:-8px;border-radius:8px;background:var(--line)}
+.tog::after{content:"";position:absolute;left:12px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--surface);transition:left .15s}
+.tog[aria-checked="true"]{border-color:var(--accent)}
+.tog[aria-checked="true"]::before{background:var(--accent)}
+.tog[aria-checked="true"]::after{left:22px}
+.dust{flex:1 1 auto;display:flex;align-items:center;justify-content:space-between;gap:2px;padding:2px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;font-variant-numeric:tabular-nums}
+.dust span{padding:0 4px;min-width:6.6em;text-align:center}
+.dust button{width:40px;height:36px;border:0;border-radius:6px;background:var(--bg);font-size:18px;font-weight:700;line-height:1;cursor:pointer}
+.dust button:disabled{opacity:.35;cursor:default}
 .voice{display:grid;gap:6px;min-width:0}
 .voice p{margin:0;font-size:12.5px;line-height:1.45;color:var(--muted)}
 .vbtns{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
@@ -98,100 +126,236 @@ button{font:inherit;color:inherit}
 .pick:focus-within{outline:3px solid var(--accent);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip-path:inset(50%)}
 [hidden]{display:none!important}
-@media (min-width:880px) and (min-height:520px){
-  .screen{grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto minmax(0,1fr);column-gap:28px;padding:16px 24px 20px}
-  .bar{grid-column:1/-1}
-  .ctl{align-self:center;gap:14px}
-  .hz{font-size:40px}
-  .chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));overflow:visible}
-  .chip{flex:none}
-  .chip canvas{width:100%;height:auto;max-width:54px;aspect-ratio:1}
+@media (orientation:landscape) and (min-width:700px){
+  .ctl,.ctl[data-open="false"]{left:auto;transform:none;right:max(12px,env(safe-area-inset-right));top:max(10px,env(safe-area-inset-top));bottom:auto;width:380px;max-height:calc(100% - 20px)}
+  .ctl{gap:10px;padding:12px 14px 14px;height:auto!important}
+  .grip{display:none}
+  .ctl-body{gap:11px}
+  .hz{font-size:36px}
 }
+@media (orientation:landscape) and (max-height:480px){.btn{min-height:36px}.chip{flex-basis:44px}.chip canvas{width:32px;height:32px}}
+
+/* 原理說明浮層 */
+.modal{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.modal-bg{position:absolute;inset:0;background:rgba(5,8,11,.6);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.modal-card{position:relative;width:min(640px,100%);height:min(720px,100%);max-height:100%;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.55);overflow:hidden}
+.modal-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 16px;background:var(--surface)}
+.modal-head h2{font:900 18px/1.3 var(--display);letter-spacing:.03em}
+.modal-body{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px;display:grid;gap:16px;align-content:start;-webkit-user-select:text;user-select:text}
+@media (min-width:760px){.modal-body{padding:20px}}
+.lede{margin:0;color:var(--muted);max-width:36em}
+.cols{display:grid;gap:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:12px}
+.panel h3{font:700 17px/1.4 var(--body)}
+.panel ol,.panel ul{margin:0;padding-left:1.3em;display:grid;gap:8px}
+.fine{margin:0;font-size:13px;color:var(--muted);max-width:60em}
 </style>
-  <section class="ctl" aria-label="操作">
+<main class="screen" id="lab">
+  <div class="stage" id="stage"><div class="plate" id="box"><canvas id="plate" role="img" aria-label="沙粒在振動板上排出的圖案"></canvas><nav class="dock" id="dock" aria-label="視角" hidden><button class="sg" id="view" type="button">俯視</button></nav><span class="drag" id="drag" hidden>拖曳可轉動視角</span></div></div>
+  <header class="bar">
+    <h1>聲波沙畫實驗室</h1>
+    <div class="tops"><button class="view" id="more" type="button" aria-haspopup="dialog">說明</button></div>
+  </header>
+  <section class="ctl" id="ctl" data-open="true" aria-label="操作面板">
+    <div class="grip" id="grip"><i></i></div>
     <div class="read">
       <div class="hz"><span id="hz">687</span><small>Hz</small></div>
       <canvas id="wave" aria-hidden="true"></canvas>
       <div class="state"><span class="pill" id="pill" data-s="on">共振中</span><span id="mode">圖案 2×3 正</span></div>
+      <button class="fold" id="fold" type="button" aria-expanded="true" aria-controls="ctlBody">收合</button>
     </div>
     <span class="meter" role="img" aria-label="共振強度"><b id="meter"></b></span>
-    <div class="freq">
-      <button class="btn" id="prev" type="button" aria-label="上一個共振頻率">◀</button>
-      <div class="track">
-        <div class="ticks" id="ticks" aria-hidden="true"></div>
-        <input id="freq" type="range" min="180" max="2450" step="1" value="687" aria-label="頻率（赫茲）">
+    <div class="ctl-body" id="ctlBody">
+      <div class="row top">
+        <span class="cap" id="capF">頻率</span>
+        <div class="fcol" role="group" aria-labelledby="capF">
+          <div class="freq">
+            <button class="btn" id="prev" type="button" aria-label="上一個共振頻率">◀</button>
+            <div class="track">
+              <div class="ticks" id="ticks" aria-hidden="true"></div>
+              <input id="freq" type="range" min="180" max="2450" step="1" value="687" aria-label="頻率（赫茲）">
+            </div>
+            <button class="btn" id="next" type="button" aria-label="下一個共振頻率">▶</button>
+          </div>
+          <div class="chips" id="chips" role="group" aria-label="25 種共振圖案"></div>
+        </div>
       </div>
-      <button class="btn" id="next" type="button" aria-label="下一個共振頻率">▶</button>
-    </div>
-    <div class="btns">
-      <button class="btn main" id="sound" type="button" aria-pressed="false">播放聲音</button>
-      <button class="btn" id="sweep" type="button" aria-pressed="false">自動掃頻</button>
-      <button class="btn" id="voice" type="button" aria-pressed="false">我的聲音</button>
-      <button class="btn" id="pause" type="button" aria-pressed="false">暫停振動</button>
-      <button class="btn" id="sand" type="button">重新撒沙</button>
-    </div>
-    <div class="chips" id="chips" role="group" aria-label="25 種共振圖案"></div>
-    <div class="voice" id="vpanel" hidden>
-      <p id="vmsg"></p>
-      <div class="vbtns">
-        <label class="btn pick" id="pick"><input class="sr" type="file" id="vfile" accept="audio/*"><span id="pickT">錄音／選音檔</span></label>
-        <button class="btn main" id="vplay" type="button" hidden>播放錄音</button>
-        <button class="btn" id="vmic" type="button" hidden>開啟麥克風</button>
-        <button class="btn" id="vexit" type="button">返回圖案</button>
+      <div class="row">
+        <span class="cap" id="capS">來源</span>
+        <div class="btns" role="group" aria-labelledby="capS">
+          <button class="btn" id="sweep" type="button" aria-pressed="false">自動掃頻</button>
+          <button class="btn" id="voice" type="button" aria-pressed="false">我的聲音</button>
+        </div>
+      </div>
+      <div class="voice" id="vpanel" hidden>
+        <p id="vmsg"></p>
+        <div class="vbtns">
+          <label class="btn pick" id="pick"><input class="sr" type="file" id="vfile" accept="audio/*"><span id="pickT">錄音／選音檔</span></label>
+          <button class="btn main" id="vplay" type="button" hidden>播放錄音</button>
+          <button class="btn" id="vmic" type="button" hidden>開啟麥克風</button>
+          <button class="btn" id="vexit" type="button">返回圖案</button>
+        </div>
+      </div>
+      <div class="row" id="showRow" hidden>
+        <span class="cap" id="capV">顯示</span>
+        <div class="shows" role="group" aria-labelledby="capV">
+          <button class="btn tog" id="space" type="button" role="switch" aria-checked="false">空間波動</button>
+          <div class="dust" id="dust" role="group" aria-label="空間塵點數量" hidden><button id="dustMinus" type="button" aria-label="減少塵點">－</button><span id="dustN">塵點 16,000</span><button id="dustPlus" type="button" aria-label="增加塵點">＋</button></div>
+        </div>
+      </div>
+      <div class="btns three">
+        <button class="btn" id="pause" type="button" aria-pressed="false">暫停振動</button>
+        <button class="btn main" id="sound" type="button" aria-pressed="false">播放聲音</button>
+        <button class="btn" id="sand" type="button">重新撒沙</button>
       </div>
     </div>
   </section>
 </main>
 
-<style>
-.learn{max-width:1100px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:16px}
-.lede{margin:0;color:var(--muted);max-width:36em}
-.cols{display:grid;gap:16px}
-@media (min-width:880px){.learn{padding:28px 24px 56px}.cols{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}}
-.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:12px}
-.panel h2{font:700 17px/1.4 var(--body)}
-.panel ol,.panel ul{margin:0;padding-left:1.3em;display:grid;gap:8px}
-.fine{margin:0;font-size:13px;color:var(--muted);max-width:60em}
-</style>
-<div class="learn" id="learn">
-  <p class="lede">換一個頻率，板子的振動方式就跟著變。沙粒會被彈離振動的地方，停在不動的線上，排成圖案。</p>
-  <div class="cols">
-    <section class="panel">
-      <h2>為什麼沙子會排隊？</h2>
-      <ol>
-        <li><b>聲音讓板子振動。</b>聲波一下一下地推著金屬板，板子跟著上下抖動。</li>
-        <li><b>板子不是每個地方都在動。</b>頻率剛好對上時會發生共振，板子上出現固定的振動形狀：有些地方跳得很大，叫做<b>波腹</b>；有些線條幾乎不動，叫做<b>節線</b>。</li>
-        <li><b>沙子逃到不動的地方。</b>波腹會把沙粒彈開，沙粒一路跳，最後停在節線上。你看到的圖案，就是節線的形狀。</li>
-      </ol>
-    </section>
-    <section class="panel">
-      <h2>動手試試看</h2>
-      <ul>
-        <li>把頻率慢慢拉高，線條變多還是變少？</li>
-        <li>哪些頻率下沙子跳得最快？那就是共振頻率。</li>
-        <li>停在兩個刻度中間，沙子還跳得動嗎？</li>
-        <li>打開聲音，聽聽看每個圖案是什麼音高。</li>
-      </ul>
-    </section>
-    <section class="panel">
-      <h2>操作小提醒</h2>
-      <ul>
-        <li>滑桿上方的刻度是會共振的頻率，◀ ▶ 可以直接跳過去。</li>
-        <li>數字下方的橫條是共振強度，越長沙子跳得越兇。</li>
-        <li>拖曳畫面可以轉動視角，兩指開合或滾輪可以縮放；按「俯視」從正上方看圖案。</li>
-        <li>點一下板子，可以在那裡撒一把沙。</li>
-        <li>「空間波動」把板子的圖案延伸成立體的駐波：白色塵點聚在空間裡不振動的節面上，橘色和藍色光團是來回振動的區域（動作已放慢）。板上的沙線，就是這些節面被板子切開的截面。這是幫助想像的概念模擬；真實的克拉尼圖形來自板子本身的振動。</li>
-        <li>開關下方的 ＋ 可以往空間裡再撒白色塵點（一次 8,000，超過 64,000 後一次 32,000，最多 320,000）。塵點越多，節面越像一片片立體的邊界；新撒的塵點要幾秒才會聚過去。</li>
-        <li>「我的聲音」會讓沙子跟著你的音高排圖案，越大聲跳得越兇；低於 180 Hz 的聲音會先升高八度。在 Claude 裡要先錄音或選音檔；把這頁放到自己的 https 網址單獨開啟，就能直接用麥克風。</li>
-        <li>用麥克風時，下方有「關閉麥克風／開啟麥克風」按鈕可以隨時停止或恢復收音；按「返回圖案」也會關掉麥克風。</li>
-        <li>用麥克風時，數字下方的橫條會顯示收到的音量。橫條有動但圖案沒變，代表聲音太短或太雜，試著拉長一個穩定的音；橫條完全不動，代表麥克風沒有訊號。</li>
-        <li id="soundNote">聲音較尖，請先把音量調小。手機沒聲音時，請關掉靜音模式。</li>
-      </ul>
-    </section>
+<div class="modal" id="learn" hidden>
+  <div class="modal-bg" id="learnBg"></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="learnT">
+    <header class="modal-head"><h2 id="learnT">原理說明</h2><button class="fold" id="learnX" type="button">關閉</button></header>
+    <div class="modal-body" id="learnBody" tabindex="0">
+      <p class="lede" data-with="0">換一個頻率，板子的振動方式就跟著變。沙粒會被彈離振動的地方，停在不動的線上，排成圖案。</p>
+      <div class="cols">
+      <section class="panel" data-tab="為什麼沙子會排隊">
+        <h3>為什麼沙子會排隊？</h3>
+        <ol>
+          <li><b>聲音讓板子振動。</b>聲波一下一下地推著金屬板，板子跟著上下抖動。</li>
+          <li><b>板子不是每個地方都在動。</b>頻率剛好對上時會發生共振，板子上出現固定的振動形狀：有些地方跳得很大，叫做<b>波腹</b>；有些線條幾乎不動，叫做<b>節線</b>。</li>
+          <li><b>沙子逃到不動的地方。</b>波腹會把沙粒彈開，沙粒一路跳，最後停在節線上。你看到的圖案，就是節線的形狀。</li>
+        </ol>
+      </section>
+      <section class="panel" data-tab="動手試試看">
+        <h3>動手試試看</h3>
+        <ul>
+          <li>把頻率慢慢拉高，線條變多還是變少？</li>
+          <li>哪些頻率下沙子跳得最快？那就是共振頻率。</li>
+          <li>停在兩個刻度中間，沙子還跳得動嗎？</li>
+          <li>打開聲音，聽聽看每個圖案是什麼音高。</li>
+        </ul>
+      </section>
+      <section class="panel" data-tab="操作小提醒">
+        <h3>操作小提醒</h3>
+        <ul>
+          <li>滑桿上方的刻度是會共振的頻率，◀ ▶ 可以直接跳過去。</li>
+          <li>數字下方的橫條是共振強度，越長沙子跳得越兇。</li>
+          <li>拖曳畫面可以轉動視角，兩指拖動可以平移，兩指開合或滾輪可以縮放；按左下角的「俯視」從正上方看圖案，平移和縮放也會歸位。</li>
+          <li>點一下板子，可以在那裡撒一把沙。</li>
+          <li>面板分成「頻率、來源、顯示」三排，最下排是暫停振動、播放聲音、重新撒沙。</li>
+          <li>直拿時，面板上方的橫槓可以上下拖，調整面板高度；拖到最低就自動收合成一條。面板右上角的「收合」也能把面板縮成一條，畫面就更大。面板裡的按鈕放不下時，在面板裡上下捲動。</li>
+          <li>「空間波動」把板子的圖案延伸成立體的駐波：白色塵點聚在空間裡不振動的節面上，橘色和藍色光團是來回振動的區域（動作已放慢）。板上的沙線，就是這些節面被板子切開的截面。這是幫助想像的概念模擬；真實的克拉尼圖形來自板子本身的振動。</li>
+          <li>面板「顯示」那一排的 ＋ 可以往空間裡再撒白色塵點（打開「空間波動」才會出現）（一次 8,000，超過 64,000 後一次 32,000，最多 320,000）。塵點越多，節面越像一片片立體的邊界；新撒的塵點要幾秒才會聚過去。</li>
+          <li>「我的聲音」會讓沙子跟著你的音高排圖案，越大聲跳得越兇；低於 180 Hz 的聲音會先升高八度。在 Claude 裡要先錄音或選音檔；把這頁放到自己的 https 網址單獨開啟，就能直接用麥克風。</li>
+          <li>用麥克風時，下方有「關閉麥克風／開啟麥克風」按鈕可以隨時停止或恢復收音；按「返回圖案」也會關掉麥克風。</li>
+          <li>用麥克風時，數字下方的橫條會顯示收到的音量。橫條有動但圖案沒變，代表聲音太短或太雜，試著拉長一個穩定的音；橫條完全不動，代表麥克風沒有訊號。</li>
+          <li id="soundNote">聲音較尖，請先把音量調小。手機沒聲音時，請關掉靜音模式。</li>
+        </ul>
+      </section>
+      </div>
+      <p class="fine" data-with="0">這種圖案由德國物理學家克拉尼（Ernst Chladni）在 1787 年發表，所以叫克拉尼圖形。本頁用簡化的方形板數學模型計算，頻率數字只是示意；真實金屬板的共振頻率會隨材質、厚度和固定方式而不同。</p>
+    </div>
   </div>
-  <p class="fine">這種圖案由德國物理學家克拉尼（Ernst Chladni）在 1787 年發表，所以叫克拉尼圖形。本頁用簡化的方形板數學模型計算，頻率數字只是示意；真實金屬板的共振頻率會隨材質、厚度和固定方式而不同。</p>
 </div>
 
+<script>
+/* 統一介面共用：直拿時操作面板可拖高度、說明浮層的頁籤 */
+var LabUI=(function(){
+  "use strict";
+  var DEF=1/3.3;
+  function panel(o){
+    var ctl=o.ctl,body=o.body,g=o.grip,ratio=DEF,drag=null,lastHead=0;
+    function screenH(){var p=ctl.offsetParent;return (p&&p.clientHeight)||window.innerHeight||document.documentElement.clientHeight}
+    function head(){
+      if(!o.isOpen()||body.offsetParent===null)return lastHead||ctl.getBoundingClientRect().height+16;
+      var cs=getComputedStyle(ctl);
+      lastHead=body.getBoundingClientRect().top-ctl.getBoundingClientRect().top+parseFloat(cs.paddingBottom||0)+parseFloat(cs.borderBottomWidth||0);
+      return lastHead;
+    }
+    function maxH(hd){return Math.min(Math.round(screenH()*0.8),Math.ceil(hd+body.scrollHeight+2))}
+    function aria(){
+      var open=o.isOpen();
+      g.setAttribute('aria-valuenow',open?Math.round(ratio*100):0);
+      g.setAttribute('aria-valuetext',open?'面板高度約畫面的 '+Math.round(ctl.getBoundingClientRect().height/screenH()*100)+'%':'已收合');
+    }
+    function fit(){
+      if(o.isDock()||!o.isOpen()){ctl.style.height='';aria();return}
+      var hd=head(),mx=Math.max(hd+40,maxH(hd)),h=Math.max(hd+40,Math.min(ratio*screenH(),mx));
+      ctl.style.height=Math.round(h)+'px';aria();
+      if(o.changed)o.changed();
+    }
+    function setH(h){
+      if(o.isDock())return;
+      var hd=head();
+      if(h<=hd+22){ratio=DEF;if(o.isOpen())o.setOpen(false);else aria();return}
+      ratio=Math.max(0.05,Math.min(0.8,h/screenH()));
+      if(!o.isOpen())o.setOpen(true);else fit();
+    }
+    g.setAttribute('role','slider');g.setAttribute('aria-orientation','vertical');g.setAttribute('aria-valuemin','0');g.setAttribute('aria-valuemax','80');
+    if(!g.hasAttribute('aria-label'))g.setAttribute('aria-label','面板高度，上下拖動調整，拖到底就收合');
+    g.tabIndex=0;
+    g.addEventListener('pointerdown',function(e){
+      if(o.isDock()||(e.pointerType==='mouse'&&e.button!==0))return;
+      e.preventDefault();try{g.setPointerCapture(e.pointerId)}catch(x){}
+      drag={id:e.pointerId,y:e.clientY,h:ctl.getBoundingClientRect().height};g.classList.add('on');
+    });
+    g.addEventListener('pointermove',function(e){if(drag&&e.pointerId===drag.id){e.preventDefault();setH(drag.h+(drag.y-e.clientY))}});
+    function end(e){if(drag&&e.pointerId===drag.id){drag=null;g.classList.remove('on')}}
+    g.addEventListener('pointerup',end);g.addEventListener('pointercancel',end);g.addEventListener('lostpointercapture',end);
+    g.addEventListener('keydown',function(e){
+      var k=e.key,h=o.isOpen()?ctl.getBoundingClientRect().height:head();
+      if(k==='ArrowUp')setH(o.isOpen()?h+24:h+40);
+      else if(k==='ArrowDown')setH(h-24);
+      else if(k==='Home')setH(0);
+      else if(k==='End')setH(1e5);
+      else return;
+      e.preventDefault();
+    });
+    var rt=0;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(fit,60)});
+    if(o.dockQ&&o.dockQ.addEventListener)o.dockQ.addEventListener('change',fit);
+    else if(o.dockQ&&o.dockQ.addListener)o.dockQ.addListener(fit);
+    return {fit:fit,reset:function(){ratio=DEF;fit()}};
+  }
+  function tabs(o){
+    var body=o.body,secs=[].slice.call(body.querySelectorAll('[data-tab]')),withs=[].slice.call(body.querySelectorAll('[data-with]'));
+    var list=document.createElement('div'),btns=[],cur=0,pre=o.prefix||'learn';
+    list.className='tabs';list.setAttribute('role','tablist');list.setAttribute('aria-label',o.label||'說明主題');
+    secs.forEach(function(s,i){
+      var b=document.createElement('button');b.type='button';b.className='tab';b.id=pre+'Tab'+i;
+      if(!s.id)s.id=pre+'Pane'+i;
+      b.setAttribute('role','tab');b.setAttribute('aria-controls',s.id);b.textContent=s.getAttribute('data-tab');
+      s.setAttribute('role','tabpanel');s.setAttribute('aria-labelledby',b.id);
+      b.addEventListener('click',function(){pick(i)});
+      list.appendChild(b);btns.push(b);
+    });
+    body.parentNode.insertBefore(list,body);
+    function pick(i,focus){
+      cur=(i+secs.length)%secs.length;
+      secs.forEach(function(s,j){s.hidden=j!==cur;btns[j].setAttribute('aria-selected',String(j===cur));btns[j].tabIndex=j===cur?0:-1});
+      withs.forEach(function(el){el.hidden=+el.getAttribute('data-with')!==cur});
+      body.scrollTop=0;
+      if(focus)btns[cur].focus();
+      var b=btns[cur];if(b.scrollIntoView&&list.scrollWidth>list.clientWidth)list.scrollLeft=Math.max(0,b.offsetLeft-(list.clientWidth-b.offsetWidth)/2);
+    }
+    list.addEventListener('keydown',function(e){
+      var k=e.key;
+      if(k==='ArrowRight')pick(cur+1,true);else if(k==='ArrowLeft')pick(cur-1,true);
+      else if(k==='Home')pick(0,true);else if(k==='End')pick(secs.length-1,true);else return;
+      e.preventDefault();
+    });
+    pick(0);
+    return {pick:pick,tab:function(){return btns[cur]}};
+  }
+  /* 浮層裡按 Tab：在「關閉」、目前的頁籤、內文三個地方輪流 */
+  function trap(e,items){
+    var i=items.indexOf(document.activeElement);
+    i=e.shiftKey?(i<=0?items.length-1:i-1):(i+1)%items.length;
+    e.preventDefault();items[i].focus();
+  }
+  return {panel:panel,tabs:tabs,trap:trap};
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function(){
@@ -520,7 +684,26 @@ $("sweep").addEventListener("click",function(){
 function togglePause(){running=!running;var b=$("pause");b.setAttribute("aria-pressed",!running);b.textContent=running?"暫停振動":"繼續振動";if(!running)stopSweep()}
 $("pause").addEventListener("click",togglePause);
 $("sand").addEventListener("click",function(){scatterAll();pu.fill(0);if(!T3)render()});
-$("more").addEventListener("click",function(){$("learn").scrollIntoView({behavior:reduce?"auto":"smooth",block:"start"})});
+/* 原理說明浮層 */
+var learn=$("learn"),learnFrom=null,learnTabs=LabUI.tabs({body:$("learnBody")});
+function openLearn(){learnFrom=document.activeElement;learn.hidden=false;$("learnX").focus()}
+function closeLearn(){if(learn.hidden)return;learn.hidden=true;if(learnFrom&&learnFrom.focus)learnFrom.focus()}
+$("more").addEventListener("click",openLearn);$("learnX").addEventListener("click",closeLearn);$("learnBg").addEventListener("click",closeLearn);
+document.addEventListener("keydown",function(e){if(learn.hidden)return;if(e.key==="Escape")closeLearn();else if(e.key==="Tab")LabUI.trap(e,[$("learnX"),learnTabs.tab(),$("learnBody")])});
+/* 操作面板：直拿在下方、可拖高度；橫拿靠右。場景只畫在面板以外的地方 */
+var lab=$("lab"),ctl=$("ctl"),panelOpen=true,panelP=null,dockQ=window.matchMedia?matchMedia("(orientation:landscape) and (min-width:700px)"):null;
+function isDock(){return !!(dockQ&&dockQ.matches)}
+function layout(){
+  var r=ctl.getBoundingClientRect(),W=lab.clientWidth,H=lab.clientHeight;
+  if(isDock()){lab.style.setProperty("--pr",Math.max(0,Math.round(W-r.left))+"px");lab.style.setProperty("--pb","0px")}
+  else{lab.style.setProperty("--pr","0px");lab.style.setProperty("--pb",Math.max(0,Math.round(H-r.top))+"px")}
+  if(T3)T3.inset(isDock()?Math.max(0,W-r.left):0,isDock()?0:Math.max(0,H-r.top));
+}
+function setPanel(open){panelOpen=open;ctl.setAttribute("data-open",String(open));$("fold").textContent=open?"收合":"展開";$("fold").setAttribute("aria-expanded",String(open));if(panelP)panelP.fit();layout()}
+$("fold").addEventListener("click",function(){setPanel(!panelOpen)});
+panelP=LabUI.panel({ctl:ctl,body:$("ctlBody"),grip:$("grip"),dockQ:dockQ,isDock:isDock,isOpen:function(){return panelOpen},setOpen:setPanel});
+if(window.ResizeObserver)new ResizeObserver(function(){layout();sizeWave();drawWave()}).observe(ctl);
+if(dockQ){var dq=function(){layout()};if(dockQ.addEventListener)dockQ.addEventListener("change",dq);else if(dockQ.addListener)dockQ.addListener(dq)}
 function dropSand(cx,cy){
   for(var k=0;k<900;k++){var i=(Math.random()*N)|0,a=Math.random()*2*PI,d=Math.sqrt(Math.random())*0.07;
     px[i]=Math.min(1,Math.max(0,cx+Math.cos(a)*d));py[i]=Math.min(1,Math.max(0,cy+Math.sin(a)*d));pu[i]=0}
@@ -635,22 +818,32 @@ function init3D(){
   /* 視角 */
   var az=-0.55,el=0.95,zoom=1,tAz=az,tEl=el,anim=false,topView=false,vphase=0,viewBtn=$("view");
   function clampEl(v){return Math.max(0.16,Math.min(1.5,v))}
+  /* 兩指拖動平移：位移量另外記，按「俯視／斜看」會慢慢歸位 */
+  var off=new THREE.Vector3(),panR=new THREE.Vector3(),panU=new THREE.Vector3(),panBack=false;
+  function pan(dx,dy){
+    var d=cam.position.distanceTo(tgt),k=2*d*Math.tan(cam.fov*PI/360)/Math.max(1,vfh);
+    panR.setFromMatrixColumn(cam.matrixWorld,0);panU.setFromMatrixColumn(cam.matrixWorld,1);
+    off.addScaledVector(panR,-dx*k).addScaledVector(panU,dy*k);if(off.length()>0.9)off.setLength(0.9);panBack=false;
+  }
   function placeCam(){
-    var d=2.45*zoom*(1+0.2*spaceK)/Math.min(1,cam.aspect),c=Math.cos(el);tgt.y=0.2+0.26*spaceK;
+    if(panBack){off.multiplyScalar(reduce?0:0.86);if(off.length()<0.001){off.set(0,0,0);panBack=false}}
+    var d=2.45*zoom*(1+0.2*spaceK)/Math.min(1,cam.aspect),c=Math.cos(el);tgt.set(off.x,0.2+0.26*spaceK+off.y,off.z);
     cam.position.set(tgt.x+d*c*Math.sin(az),tgt.y+d*Math.sin(el),tgt.z+d*c*Math.cos(az));cam.lookAt(tgt);
   }
   function setTop(on){topView=on;viewBtn.textContent=on?"斜看":"俯視"}
   viewBtn.addEventListener("click",function(){
     setTop(!topView);tAz=topView?0:-0.55;tEl=topView?1.5:0.95;
-    az=((az+PI)%(2*PI)+2*PI)%(2*PI)-PI;zoom=1;
+    az=((az+PI)%(2*PI)+2*PI)%(2*PI)-PI;zoom=1;panBack=true;
     if(reduce){az=tAz;el=tEl}else anim=true;
   });
   var ptrs={},nPtr=0,moved=0,downT=0,pinch0=0,zoom0=1,ray=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),-H),hit=new THREE.Vector3(),ndc=new THREE.Vector2();
   function pdist(){var k=Object.keys(ptrs);if(k.length<2)return 0;var a=ptrs[k[0]],b=ptrs[k[1]];return Math.hypot(a.x-b.x,a.y-b.y)}
+  var mid0=null;
+  function pmid(){var k=Object.keys(ptrs);if(k.length<2)return null;var a=ptrs[k[0]],b=ptrs[k[1]];return {x:(a.x+b.x)/2,y:(a.y+b.y)/2}}
   cv.addEventListener("pointerdown",function(e){
     try{cv.setPointerCapture(e.pointerId)}catch(err){}
     ptrs[e.pointerId]={x:e.clientX,y:e.clientY};nPtr=Object.keys(ptrs).length;
-    if(nPtr===1){moved=0;downT=e.timeStamp}else{moved=99;pinch0=pdist();zoom0=zoom}
+    if(nPtr===1){moved=0;downT=e.timeStamp}else{moved=99;pinch0=pdist();zoom0=zoom;mid0=pmid()}
   });
   cv.addEventListener("pointermove",function(e){
     var p=ptrs[e.pointerId];if(!p)return;
@@ -658,12 +851,17 @@ function init3D(){
     if(nPtr===1){
       moved+=Math.abs(dx)+Math.abs(dy);
       if(moved>6){az-=dx*0.008;el=clampEl(el+dy*0.006);anim=false;if(topView&&el<1.35)setTop(false);$("drag").hidden=true}
-    }else if(nPtr===2&&pinch0>0){var d=pdist();if(d>0)zoom=Math.max(0.55,Math.min(1.7,zoom0*pinch0/d))}
+    }else if(nPtr===2&&pinch0>0){
+      var d=pdist();if(d>0)zoom=Math.max(0.55,Math.min(1.7,zoom0*pinch0/d));
+      var m=pmid();if(m&&mid0){pan(m.x-mid0.x,m.y-mid0.y);mid0=m}
+      $("drag").hidden=true;
+    }
   });
   function up(e){
     if(!ptrs[e.pointerId])return;
     var tap=nPtr===1&&moved<=6&&e.type==="pointerup"&&e.timeStamp-downT<450;
     delete ptrs[e.pointerId];nPtr=Object.keys(ptrs).length;
+    if(nPtr<2){mid0=null;pinch0=0}
     if(!tap)return;
     var r=cv.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height*2-1));
     ray.setFromCamera(ndc,cam);
@@ -675,14 +873,17 @@ function init3D(){
     var k=e.key,h=k==="ArrowLeft"?1:k==="ArrowRight"?-1:0,v=k==="ArrowUp"?1:k==="ArrowDown"?-1:0;
     if(!h&&!v)return;e.preventDefault();az+=h*0.12;el=clampEl(el+v*0.08);anim=false;
   });
-  cv.tabIndex=0;cv.setAttribute("role","img");cv.setAttribute("aria-label","桌上的 3D 振動板。拖曳或用方向鍵轉動視角，點板子可以撒沙。");
-  plate.hidden=true;box.insertBefore(cv,box.firstChild);stage.classList.add("is3d");viewBtn.hidden=false;spaceBtn.hidden=false;$("drag").hidden=false;
-  var arr=pg.attributes.position.array,nv=arr.length/3;
+  cv.tabIndex=0;cv.setAttribute("role","img");cv.setAttribute("aria-label","桌上的 3D 振動板。拖曳或用方向鍵轉動視角，兩指拖動平移，點板子可以撒沙。");
+  plate.hidden=true;box.insertBefore(cv,box.firstChild);stage.classList.add("is3d");$("dock").hidden=false;$("showRow").hidden=false;$("drag").hidden=false;
+  var arr=pg.attributes.position.array,nv=arr.length/3,vw=1,vh=1,vr=0,vb=0,vfh=1;
+  /* 畫布滿版；鏡頭中心放在面板以外那一塊的正中間 */
+  function applyView(){var fw=Math.max(60,vw-vr),fh=Math.max(60,vh-vb);vfh=fh;cam.aspect=fw/fh;cam.setViewOffset(fw,fh,0,0,vw,vh)}
   return {
+    inset:function(r,b){r=Math.round(r);b=Math.round(b);if(r===vr&&b===vb)return;vr=r;vb=b;applyView()},
     isSpace:function(){return space},
     resize:function(){
       var w=Math.max(60,box.clientWidth),h=Math.max(60,box.clientHeight);
-      R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+      R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));R.setSize(w,h,false);vw=w;vh=h;applyView();
     },
     draw:function(dt){
       var L=active.length,k,a,x,z,u,v;
@@ -746,7 +947,7 @@ if(window.ResizeObserver)new ResizeObserver(resize).observe(stage);
 scatterAll();setFreq(687);
 try{T3=init3D()}catch(e){T3=null}
 for(var i=0;i<140;i++)step();
-readColors();resize();
+readColors();panelP.fit();resize();layout();
 if(reduce)togglePause();
 requestAnimationFrame(loop);
 })();
